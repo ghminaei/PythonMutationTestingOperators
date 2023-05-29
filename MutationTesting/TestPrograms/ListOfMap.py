@@ -1,0 +1,13 @@
+def addition(n):
+    return n + n
+
+
+def mapping(a):
+    if a == 0:
+        return map
+    else:
+        return None
+
+
+numbers = (1, 2, 3, 4)
+print(list(mapping(0)(addition, numbers)))
