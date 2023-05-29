@@ -1,0 +1,16 @@
+[tool.poetry]
+name = "pythonspecificmutationoperators"
+version = "0.1.0"
+description = ""
+authors = ["Ghazal Neisi Minaei <ghminaei1037@gmail.com>"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.9"
+dynapyt = "^0.2.2"
+
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
