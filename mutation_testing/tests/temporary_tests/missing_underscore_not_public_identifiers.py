@@ -44,7 +44,7 @@ class TestNotPublicIdentifiers(unittest.TestCase):
         code_after_mutation = """
         class Test:
             def __init__(self):
-                self.test = 1
+                self.tests = 1
         """
         result = None
         self.assertEqual(result, code_after_mutation)

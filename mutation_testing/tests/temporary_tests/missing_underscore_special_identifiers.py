@@ -16,4 +16,3 @@ class TestSpecialIdentifiers(unittest.TestCase):
         """
         result = None
         self.assertEqual(result, code_after_mutation)
-
