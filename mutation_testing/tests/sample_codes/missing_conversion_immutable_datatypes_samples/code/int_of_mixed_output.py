@@ -8,4 +8,5 @@ def maybe_generate_string_of_numbers():
         return "123"
 
 
-print(int(maybe_generate_string_of_numbers()))
+def func():
+    print(int(maybe_generate_string_of_numbers()))

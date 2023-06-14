@@ -8,4 +8,5 @@ def maybe_integer():
         return 'a'
 
 
-print(str(maybe_integer()))
+def func():
+    print(str(maybe_integer()))

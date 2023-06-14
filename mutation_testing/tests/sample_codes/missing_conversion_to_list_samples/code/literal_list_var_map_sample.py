@@ -9,5 +9,6 @@ def mapping(a):
         return None
 
 
-numbers = (1, 2, 3, 4)
-print(list(mapping(0)(addition, numbers)))
+def func():
+    numbers = (1, 2, 3, 4)
+    print(list(mapping(0)(addition, numbers)))
