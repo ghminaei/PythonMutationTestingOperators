@@ -1,2 +1,2 @@
 def func():
-    print(int(1.3))
+    return int(1.3)

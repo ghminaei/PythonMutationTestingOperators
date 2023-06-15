@@ -9,4 +9,4 @@ def maybe_generate_string_of_numbers():
 
 
 def func():
-    print(int(maybe_generate_string_of_numbers()))
+    return int(maybe_generate_string_of_numbers())

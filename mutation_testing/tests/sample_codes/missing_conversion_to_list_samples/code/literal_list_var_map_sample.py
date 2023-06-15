@@ -11,4 +11,4 @@ def mapping(a):
 
 def func():
     numbers = (1, 2, 3, 4)
-    print(list(mapping(0)(addition, numbers)))
+    return list(mapping(0)(addition, numbers))

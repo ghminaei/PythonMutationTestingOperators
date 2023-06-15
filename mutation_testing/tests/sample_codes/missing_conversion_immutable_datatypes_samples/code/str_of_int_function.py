@@ -6,4 +6,4 @@ def generate_random_number():
 
 
 def func():
-    print(str(generate_random_number()))
+    return str(generate_random_number())

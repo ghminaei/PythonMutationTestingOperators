@@ -4,4 +4,4 @@ def addition(n):
 
 def func():
     numbers = (1, 2, 3, 4)
-    print(list(map(addition, numbers)))
+    return list(map(addition, numbers))

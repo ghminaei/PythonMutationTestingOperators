@@ -1,2 +1,2 @@
 def func():
-    print(float('1.4'))
+    return float('1.4')

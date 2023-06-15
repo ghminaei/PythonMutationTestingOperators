@@ -1,2 +1,2 @@
 def func():
-    int('45')
+    return int('45')

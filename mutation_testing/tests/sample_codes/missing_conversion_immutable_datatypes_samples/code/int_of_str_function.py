@@ -3,4 +3,4 @@ def generate_string_of_numbers():
 
 
 def func():
-    print(int(generate_string_of_numbers()))
+    return int(generate_string_of_numbers())

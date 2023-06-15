@@ -3,4 +3,5 @@ def get_range():
 
 
 def func():
-    a = [get_range()]
+    a = list(get_range())
+    return a

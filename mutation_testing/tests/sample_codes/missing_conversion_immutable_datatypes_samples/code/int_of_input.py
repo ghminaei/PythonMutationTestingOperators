@@ -1,2 +1,3 @@
 def func():
-    print(int(input()))
+    a = int(input())
+    return a
