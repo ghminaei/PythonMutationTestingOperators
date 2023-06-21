@@ -1,3 +1,8 @@
+def change_source_file(source_file, new_code):
+    with open(source_file, 'w') as f:
+        f.write(new_code)
+
+
 def revert_source_file(source_file):
     import os
 
