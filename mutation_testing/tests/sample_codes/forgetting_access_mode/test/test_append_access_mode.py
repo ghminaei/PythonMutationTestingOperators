@@ -1,4 +1,5 @@
 import unittest
+import os
 
 from ..code.write_access_mode import func
 
@@ -12,3 +13,7 @@ class TestWriteAccessMode(unittest.TestCase):
         func()
         with open('test.txt', 'r') as f:
             self.assertEqual(f.read(), 'Hi\tHello, world!')
+
+    def tearDown(self):
+        if os.path.exists('test.txt'):
+            os.remove('test.txt')

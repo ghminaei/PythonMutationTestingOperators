@@ -1,4 +1,5 @@
 import unittest
+import os
 
 from ..code.binary_read_access_mode import func
 
@@ -11,3 +12,7 @@ class TestBinaryReadAccessMode(unittest.TestCase):
 
     def test_binary_read_access_mode(self):
         self.assertEqual(func(), b'Hello, world!')
+
+    def tearDown(self):
+        if os.path.exists('test.txt'):
+            os.remove('test.txt')
