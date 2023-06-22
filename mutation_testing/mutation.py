@@ -44,5 +44,6 @@ class MutationTesting:
         for pattern in self.pattern_detector.get_patterns():
             copy_source_file(self.source_code_path)
             change_source_file(self.source_code_path, self.mutate_code(pattern))
+            print(pattern.operator)
             print(self.get_test_result())
             revert_source_file(self.source_code_path)

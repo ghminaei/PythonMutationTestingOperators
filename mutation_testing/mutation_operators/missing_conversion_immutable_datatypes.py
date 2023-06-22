@@ -33,3 +33,6 @@ class MissingConversionImmutableDatatypes(BaseOperator):
     @staticmethod
     def mutate(node):
         return node.args[0]
+
+    def __repr__(self):
+        return 'Missing Conversion Immutable Datatypes'

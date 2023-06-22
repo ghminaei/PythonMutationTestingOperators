@@ -14,6 +14,9 @@ class MissingConversionGeneratorToList(BaseOperator):
     def mutate(node):
         return node.args[0]
 
+    def __repr__(self):
+        return 'Missing Conversion Generator To List'
+
 
 def is_node_map_or_range(node):
     return is_node_type_call(node, 'map') or is_node_type_call(node, 'range')
