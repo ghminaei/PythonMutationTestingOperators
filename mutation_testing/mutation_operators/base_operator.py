@@ -1,6 +1,3 @@
-import ast
-
-
 class BaseOperator:
     @staticmethod
     def is_pattern(node):
