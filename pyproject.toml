@@ -1,5 +1,5 @@
 [tool.poetry]
-name = "pythonspecificmutationoperators"
+name = "mutation_testing"
 version = "0.1.0"
 description = ""
 authors = ["Ghazal Neisi Minaei <ghminaei1037@gmail.com>"]
@@ -16,3 +16,5 @@ ipython = "^8.14.0"
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
 
+[tool.poetry.scripts]
+pymeow = 'mutation_testing.command_line_interface:main'

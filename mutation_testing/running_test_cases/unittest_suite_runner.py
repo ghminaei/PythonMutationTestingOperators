@@ -1,5 +1,6 @@
 from unittest.result import TestResult
 from unittest.loader import TestLoader
+from unittest.suite import TestSuite
 
 from .utils import get_module_from_path
 
@@ -7,18 +8,36 @@ from .utils import get_module_from_path
 class UnittestRunner:
 
     def __init__(self):
-        self.test_suite = None
-        self.test_result = TestResult()
+        self._initialize()
 
-    def create_test_suite(self, test_module_path):
-        self._create_test_suite_from_module(get_module_from_path(test_module_path))
+    def _initialize(self):
+        self.test_suite = TestSuite()
+        self.test_result = TestResult()
+        self.test_loader = TestLoader()
+
+    def create_test_suite(self, test_paths, test_file_pattern='test_*.py'):
+        self._initialize()
+        test_directories = test_paths.get('directories', [])
+        test_files = test_paths.get('files', [])
+        if test_files is None:
+            test_files = []
+        if test_directories is None:
+            test_directories = []
+
+        self._add_tests_from_directories(test_directories, test_file_pattern)
+        self._add_tests_from_files(test_files)
 
     def run_tests(self):
         self.test_suite.run(self.test_result)
 
-    def _create_test_suite_from_module(self, test_module):
-        test_loader = TestLoader()
-        self.test_suite = test_loader.loadTestsFromModule(test_module)
+    def _add_tests_from_files(self, test_files):
+        for test_file in test_files:
+            module = self.test_loader.loadTestsFromName(test_file)
+            self.test_suite.addTests(module)
+
+    def _add_tests_from_directories(self, test_directories, test_file_pattern='test_*.py'):
+        for test_dir in test_directories:
+            self.test_suite.addTests(self.test_loader.discover(test_dir, pattern=test_file_pattern))
 
     def get_result(self):
         # for now, it returns the ratio of passed/all test cases and a list of failed test cases
