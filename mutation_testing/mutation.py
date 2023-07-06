@@ -9,19 +9,19 @@ from mutation_testing.mutator import mutate_source_tree
 from mutation_testing.utils import revert_source_file, copy_source_file, change_source_file
 
 
-def get_python_files(root_directory, exclude_files=None, exclude_paths=None):
+def get_python_files(root_directory, exclude_directories):
+    if exclude_directories is None:
+        exclude_directories = []
     python_files = []
-    if exclude_files is None:
-        exclude_files = []
-    if exclude_paths is None:
-        exclude_paths = []
+    abs_exclude_directories = []
+    for ex_dir in exclude_directories:
+        abs_exclude_directories.append(os.path.join(root_directory, ex_dir))
 
-    for root, dirs, files in os.walk(root_directory):
-        dirs[:] = [d for d in dirs if os.path.join(root, d) not in exclude_paths]
-
-        for file in files:
-            if file.endswith('.py') and file not in exclude_files:
-                python_files.append(os.path.join(root, file))
+    for path, sub_dirs, files in os.walk(root_directory):
+        if not any([path.startswith(i) for i in abs_exclude_directories]):
+            for name in files:
+                if name.endswith('.py'):
+                    python_files.append(os.path.join(path, name))
     return python_files
 
 
@@ -29,7 +29,8 @@ class MutationTesting:
     """
     test_paths: a dictionary with two keys: 'directories' and 'files'
     """
-    def __init__(self, root_directory, test_paths, test_file_pattern='test_*.py'):
+    def __init__(self, root_directory, test_paths=None, test_file_pattern='test_*.py', test_script_file=None, exclude_directories=None):
+        self.test_script_file = test_script_file
         self.current_source_ast_tree = None
         self.current_source_code = None
         self.ast_extractor = ASTExtractor()
@@ -38,13 +39,14 @@ class MutationTesting:
         self.test_paths = test_paths
         self.test_file_pattern = test_file_pattern
         self.test_runner = UnittestRunner()
+        self.exclude_directories = exclude_directories
 
     def __initialize_source_code(self, source_code_path):
         self.current_source_code = open(source_code_path, 'r').read()
         self.current_source_ast_tree = ast.parse(self.current_source_code)
 
     def __initialize_test_runner(self):
-        self.test_runner.create_test_suite(self.test_paths, self.test_file_pattern)
+        self.test_runner.create_test_suite(self.root_directory, self.test_file_pattern)
 
     def detect_patterns(self):
         self.ast_extractor.visit(self.current_source_ast_tree)
@@ -62,7 +64,8 @@ class MutationTesting:
         return self.test_runner.get_result()
 
     def run(self):
-        python_files = get_python_files(self.root_directory, self.test_paths['files'], self.test_paths['directories'])
+        python_files = get_python_files(self.root_directory, self.exclude_directories)
+        print(python_files)
         for source_code_path in python_files:
             self.__initialize_source_code(source_code_path)
             self.detect_patterns()
@@ -70,5 +73,8 @@ class MutationTesting:
                 copy_source_file(source_code_path)
                 change_source_file(source_code_path, self.mutate_code(pattern))
                 print(pattern.operator)
-                print(self.get_test_result())
+                if self.test_script_file:
+                    os.system(f'python {self.test_script_file}')
+                else:
+                    print(self.get_test_result())
                 revert_source_file(source_code_path)

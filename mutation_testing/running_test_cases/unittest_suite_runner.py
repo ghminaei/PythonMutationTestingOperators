@@ -15,17 +15,9 @@ class UnittestRunner:
         self.test_result = TestResult()
         self.test_loader = TestLoader()
 
-    def create_test_suite(self, test_paths, test_file_pattern='test_*.py'):
+    def create_test_suite(self, project_root=None, test_file_pattern='test_*.py'):
         self._initialize()
-        test_directories = test_paths.get('directories', [])
-        test_files = test_paths.get('files', [])
-        if test_files is None:
-            test_files = []
-        if test_directories is None:
-            test_directories = []
-
-        self._add_tests_from_directories(test_directories, test_file_pattern)
-        self._add_tests_from_files(test_files)
+        self._add_tests_from_directories(project_root, test_file_pattern)
 
     def run_tests(self):
         self.test_suite.run(self.test_result)
