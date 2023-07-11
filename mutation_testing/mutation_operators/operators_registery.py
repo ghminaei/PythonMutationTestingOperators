@@ -2,10 +2,12 @@ from .missing_conversion_generator_to_list import MissingConversionGeneratorToLi
 from .missing_conversion_immutable_datatypes import MissingConversionImmutableDatatypes
 from .forgetting_access_mode import ForgettingAccessMode
 from .forgetting_encoding import ForgettingEncoding
+from .accessing_by_brackets import AccessingByBrackets
 
 ALL_OPERATORS = [
     MissingConversionGeneratorToList,
     MissingConversionImmutableDatatypes,
     ForgettingAccessMode,
-    ForgettingEncoding
+    ForgettingEncoding,
+    AccessingByBrackets
 ]
