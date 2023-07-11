@@ -1,3 +1,3 @@
 def func():
     s = "😺😸😹😻😼😽🙀😿😾"
-    return s.encode("utf-16")
+    return s.encode("utf-16")[0]
