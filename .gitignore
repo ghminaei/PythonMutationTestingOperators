@@ -13,6 +13,7 @@
 .idea/**/shelf
 .idea
 mutation_testing/scrapers
+stuff.py
 # AWS User-specific
 .idea/**/aws.xml
 
