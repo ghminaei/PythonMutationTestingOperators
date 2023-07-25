@@ -63,18 +63,42 @@ class MutationTesting:
         self.test_runner.run_tests()
         return self.test_runner.get_result()
 
+    def get_test_result_for_one_file(self, test_module_path):
+        self.test_runner.create_test_suite(is_module=True, test_module_path=test_module_path)
+        self.test_runner.run_tests()
+        return self.test_runner.get_result()
+
+    def get_covered_lines(self):
+        self.test_runner.calculate_coverage(self.root_directory, self.test_file_pattern)
+        self.test_runner.print_coverage_report()
+        return self.test_runner.get_covered_lines()
+
     def run(self):
         python_files = get_python_files(self.root_directory, self.exclude_directories)
         print(python_files)
+
         for source_code_path in python_files:
             self.__initialize_source_code(source_code_path)
             self.detect_patterns()
+            print(self.pattern_detector.get_patterns())
             for pattern in self.pattern_detector.get_patterns():
+                print("pattern: ")
                 copy_source_file(source_code_path)
                 change_source_file(source_code_path, self.mutate_code(pattern))
+                print(pattern)
                 print(pattern.operator)
                 if self.test_script_file:
                     os.system(f'python {self.test_script_file}')
                 else:
                     print(self.get_test_result())
                 revert_source_file(source_code_path)
+
+    def run_for_one_file(self, source_code_path, test_module_path):
+        self.__initialize_source_code(source_code_path)
+        self.detect_patterns()
+        for pattern in self.pattern_detector.get_patterns():
+            copy_source_file(source_code_path)
+            change_source_file(source_code_path, self.mutate_code(pattern))
+            print(pattern.operator)
+            print(self.get_test_result_for_one_file(test_module_path))
+            revert_source_file(source_code_path)

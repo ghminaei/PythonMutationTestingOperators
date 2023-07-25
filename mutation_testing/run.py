@@ -17,7 +17,8 @@ sample_file_names = get_all_file_names_in_dir(sample_code_dir + '/code')
 test_file_names = get_all_file_names_in_dir(sample_code_dir + '/test')
 
 for sample_file in sample_file_names:
+    print('Sample file: ', sample_file)
     test_code_file = sample_code_dir + '/test/' + 'test_' + sample_file
     source_code_file = sample_code_dir + '/code/' + sample_file
-    mutation_testing = MutationTesting(source_code_file, test_code_file)
-    mutation_testing.run()
+    mutation_testing = MutationTesting(root_directory=sample_code_dir)
+    mutation_testing.run_for_one_file(source_code_file, test_code_file)
