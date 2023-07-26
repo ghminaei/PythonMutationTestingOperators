@@ -17,6 +17,10 @@ stuff.py
 # AWS User-specific
 .idea/**/aws.xml
 
+
+op_results*.csv
+.DS_Store
+
 # Generated files
 .idea/**/contentModel.xml
 

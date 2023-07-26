@@ -29,7 +29,9 @@ class MutationTesting:
     """
     test_paths: a dictionary with two keys: 'directories' and 'files'
     """
-    def __init__(self, root_directory, test_paths=None, test_file_pattern='test_*.py', test_script_file=None, exclude_directories=None):
+
+    def __init__(self, root_directory, test_paths=None, test_file_pattern='test_*.py', test_script_file=None,
+                 exclude_directories=None):
         self.test_script_file = test_script_file
         self.current_source_ast_tree = None
         self.current_source_code = None
@@ -93,12 +95,40 @@ class MutationTesting:
                     print(self.get_test_result())
                 revert_source_file(source_code_path)
 
-    def run_for_one_file(self, source_code_path, test_module_path):
+    def run_for_one_file(self, source_code_path, test_module_path, operator_name):
         self.__initialize_source_code(source_code_path)
         self.detect_patterns()
         for pattern in self.pattern_detector.get_patterns():
+            print("pattern: ", pattern.operator)
             copy_source_file(source_code_path)
             change_source_file(source_code_path, self.mutate_code(pattern))
-            print(pattern.operator)
-            print(self.get_test_result_for_one_file(test_module_path))
+            test_result = self.get_test_result_for_one_file(test_module_path)
+            print("results ratio : ", test_result[0])
+            print("failed : ", test_result[1])
             revert_source_file(source_code_path)
+            write_to_csv(
+                [operator_name, source_code_path.split('/')[-1], len(self.pattern_detector.get_patterns()) > 0, test_result[0]])
+        else:
+            write_to_csv(
+                [operator_name, source_code_path.split('/')[-1], len(self.pattern_detector.get_patterns()) > 0, 0])
+        print("Done!")
+
+
+
+
+import csv
+
+
+def init_csv():
+    fieldnames = ['operator', 'source_code_path', 'is_detected', 'results_ratio']
+    if os.path.exists('op_results1.csv'):
+        os.remove('op_results1.csv')
+    with open('op_results1.csv', 'w') as f:
+        writer = csv.writer(f)
+        writer.writerow(fieldnames)
+
+
+def write_to_csv(data):
+    with open('op_results1.csv', 'a') as f:
+        writer = csv.writer(f)
+        writer.writerow(data)
