@@ -1,5 +1,6 @@
 from os import walk
-from mutation import MutationTesting, init_csv
+from mutation import MutationTesting
+from utils import init_csv
 
 
 def get_all_file_names_in_dir(dir_path):

@@ -6,7 +6,7 @@ from mutation_testing.mutation_operators import ALL_OPERATORS
 from mutation_testing.detection import PatternDetector
 from mutation_testing.running_test_cases import UnittestRunner
 from mutation_testing.mutator import mutate_source_tree
-from mutation_testing.utils import revert_source_file, copy_source_file, change_source_file
+from mutation_testing.utils import revert_source_file, copy_source_file, change_source_file, write_to_csv
 
 
 def get_python_files(root_directory, exclude_directories):
@@ -112,23 +112,3 @@ class MutationTesting:
             write_to_csv(
                 [operator_name, source_code_path.split('/')[-1], len(self.pattern_detector.get_patterns()) > 0, 0])
         print("Done!")
-
-
-
-
-import csv
-
-
-def init_csv():
-    fieldnames = ['operator', 'source_code_path', 'is_detected', 'results_ratio']
-    if os.path.exists('op_results1.csv'):
-        os.remove('op_results1.csv')
-    with open('op_results1.csv', 'w') as f:
-        writer = csv.writer(f)
-        writer.writerow(fieldnames)
-
-
-def write_to_csv(data):
-    with open('op_results1.csv', 'a') as f:
-        writer = csv.writer(f)
-        writer.writerow(data)
