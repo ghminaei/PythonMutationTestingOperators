@@ -1,7 +1,7 @@
 import unittest
 import os
 
-from ..code.write_read_function_call import func
+from mutation_testing.tests.sample_codes.forgetting_access_mode.code.write_read_function_call import func
 
 
 class TestWriteReadFunctionCall(unittest.TestCase):

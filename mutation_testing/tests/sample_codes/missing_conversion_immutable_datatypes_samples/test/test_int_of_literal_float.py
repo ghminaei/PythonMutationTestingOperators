@@ -1,6 +1,8 @@
 import unittest
 
-from ..code.int_of_literal_float import func
+from \
+    mutation_testing.tests.sample_codes.missing_conversion_immutable_datatypes_samples.code.int_of_literal_float \
+    import func
 
 
 class TestIntOfLiteralFloat(unittest.TestCase):

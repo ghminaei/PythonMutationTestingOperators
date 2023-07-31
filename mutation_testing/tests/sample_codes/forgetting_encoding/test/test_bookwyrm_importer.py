@@ -1,7 +1,7 @@
 import unittest
 import os
 
-from ..code.bookwyrm_importer import post
+from mutation_testing.tests.sample_codes.forgetting_encoding.code.bookwyrm_importer import post
 
 
 class TestBookwyrmImporter(unittest.TestCase):

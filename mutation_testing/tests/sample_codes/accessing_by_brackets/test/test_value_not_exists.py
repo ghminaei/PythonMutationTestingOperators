@@ -1,6 +1,6 @@
 import unittest
 
-from ..code.value_not_exists import func
+from mutation_testing.tests.sample_codes.accessing_by_brackets.code.value_not_exists import func
 
 
 class TestValueNotExists(unittest.TestCase):

@@ -1,7 +1,7 @@
 import unittest
 import os
 
-from ..code.var_access_mode_function import func
+from mutation_testing.tests.sample_codes.forgetting_access_mode.code.var_access_mode_function import func
 
 
 class TestVarAccessModeFunction(unittest.TestCase):

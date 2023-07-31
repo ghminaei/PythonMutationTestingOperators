@@ -1,7 +1,7 @@
 import unittest
 import os
 
-from ..code.default_access_mode import func
+from mutation_testing.tests.sample_codes.forgetting_access_mode.code.default_access_mode import func
 
 
 class TestDefaultAccessMode(unittest.TestCase):

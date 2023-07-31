@@ -1,7 +1,7 @@
 import unittest
 import os
 
-from ..code.binary_read_access_mode import func
+from mutation_testing.tests.sample_codes.forgetting_access_mode.code.binary_read_access_mode import func
 
 
 class TestBinaryReadAccessMode(unittest.TestCase):

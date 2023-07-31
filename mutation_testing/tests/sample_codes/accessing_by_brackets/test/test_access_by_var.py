@@ -1,6 +1,6 @@
 import unittest
 
-from ..code.access_by_var import func
+from mutation_testing.tests.sample_codes.accessing_by_brackets.code.access_by_var import func
 
 
 class TestAccessByVar(unittest.TestCase):

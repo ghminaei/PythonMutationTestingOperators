@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 
-from ..code.float_of_input import func
+from mutation_testing.tests.sample_codes.missing_conversion_immutable_datatypes_samples.code.float_of_input import func
 
 
 class TestFloatOfInput(unittest.TestCase):

@@ -1,5 +1,6 @@
 import ast
 import os
+import coverage
 
 from mutation_testing.ast_extractor import ASTExtractor
 from mutation_testing.mutation_operators import ALL_OPERATORS
@@ -26,9 +27,6 @@ def get_python_files(root_directory, exclude_directories):
 
 
 class MutationTesting:
-    """
-    test_paths: a dictionary with two keys: 'directories' and 'files'
-    """
 
     def __init__(self, root_directory, test_paths=None, test_file_pattern='test_*.py', test_script_file=None,
                  exclude_directories=None):
@@ -70,6 +68,15 @@ class MutationTesting:
         self.test_runner.run_tests()
         return self.test_runner.get_result()
 
+    def get_coverage_for_one_file(self, test_module_path):
+        cov = coverage.Coverage()
+        cov.start()
+        self.test_runner.create_test_suite(is_module=True, test_module_path=test_module_path)
+        self.test_runner.run_tests()
+        cov.stop()
+        cov.save()
+        return cov.get_data()
+
     def get_covered_lines(self):
         self.test_runner.calculate_coverage(self.root_directory, self.test_file_pattern)
         self.test_runner.print_coverage_report()
@@ -100,8 +107,19 @@ class MutationTesting:
         self.detect_patterns()
         for pattern in self.pattern_detector.get_patterns():
             print("pattern: ", pattern.operator)
-            copy_source_file(source_code_path)
-            change_source_file(source_code_path, self.mutate_code(pattern))
+            coverage_data = self.get_coverage_for_one_file(test_module_path)
+            covered_lines = coverage_data.lines(os.path.abspath(source_code_path))
+            print("coverage lines : ", covered_lines)
+            if covered_lines is None:
+                print("coverage is None")
+                continue
+            if pattern.line in covered_lines:
+                print("line is covered")
+                copy_source_file(source_code_path)
+                change_source_file(source_code_path, self.mutate_code(pattern))
+            else:
+                print("line is not covered")
+                continue
             test_result = self.get_test_result_for_one_file(test_module_path)
             print("results ratio : ", test_result[0])
             print("failed : ", test_result[1])

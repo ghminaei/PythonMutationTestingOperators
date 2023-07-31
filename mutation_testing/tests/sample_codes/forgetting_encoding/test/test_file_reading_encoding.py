@@ -1,7 +1,7 @@
 import unittest
 import os
 
-from ..code.file_reading_encoding import func
+from mutation_testing.tests.sample_codes.forgetting_encoding.code.file_reading_encoding import func
 
 
 class TestFileReadingEncoding(unittest.TestCase):

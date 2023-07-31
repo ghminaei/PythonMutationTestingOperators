@@ -1,6 +1,6 @@
 import unittest
 
-from ..code.list_of_constants_sample import func
+from mutation_testing.tests.sample_codes.missing_conversion_to_list_samples.code.list_of_constants_sample import func
 
 
 class TestListOfConstantsSample(unittest.TestCase):

@@ -1,7 +1,7 @@
 import unittest
 import os
 
-from ..code.append_function_call import func
+from mutation_testing.tests.sample_codes.forgetting_access_mode.code.append_function_call import func
 
 
 class TestAppendFunctionCall(unittest.TestCase):

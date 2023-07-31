@@ -1,6 +1,6 @@
 import unittest
 
-from ..code.var_dict import func
+from mutation_testing.tests.sample_codes.accessing_by_brackets.code.var_dict import func
 
 
 class TestVarDict(unittest.TestCase):

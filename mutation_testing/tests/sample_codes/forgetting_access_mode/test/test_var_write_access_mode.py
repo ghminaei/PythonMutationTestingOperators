@@ -1,6 +1,7 @@
 import unittest
 import os
-from ..code.var_write_access_mode import func
+
+from mutation_testing.tests.sample_codes.forgetting_access_mode.code.var_write_access_mode import func
 
 
 class TestWriteAccessMode(unittest.TestCase):

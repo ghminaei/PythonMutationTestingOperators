@@ -1,6 +1,6 @@
 import unittest
 
-from ..code.default_encoding import func
+from mutation_testing.tests.sample_codes.forgetting_encoding.code.default_encoding import func
 
 
 class TestDefaultEncoding(unittest.TestCase):

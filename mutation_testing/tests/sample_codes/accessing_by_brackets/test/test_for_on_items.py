@@ -1,6 +1,6 @@
 import unittest
 
-from ..code.for_on_items import func
+from mutation_testing.tests.sample_codes.accessing_by_brackets.code.for_on_items import func
 
 
 class TestForOnItems(unittest.TestCase):

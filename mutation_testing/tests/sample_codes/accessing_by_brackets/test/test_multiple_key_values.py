@@ -1,6 +1,6 @@
 import unittest
 
-from ..code.multiple_key_values import func
+from mutation_testing.tests.sample_codes.accessing_by_brackets.code.multiple_key_values import func
 
 
 class TestMultipleKeyValues(unittest.TestCase):

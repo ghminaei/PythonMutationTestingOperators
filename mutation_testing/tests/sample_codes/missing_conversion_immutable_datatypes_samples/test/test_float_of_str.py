@@ -1,6 +1,6 @@
 import unittest
 
-from ..code.float_of_str import func
+from mutation_testing.tests.sample_codes.missing_conversion_immutable_datatypes_samples.code.float_of_str import func
 
 
 class TestFloatOfStr(unittest.TestCase):

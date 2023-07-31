@@ -1,6 +1,6 @@
 import unittest
 
-from ..code.emoji_encoding import func
+from mutation_testing.tests.sample_codes.forgetting_encoding.code.emoji_encoding import func
 
 
 class TestEmojiEncoding(unittest.TestCase):

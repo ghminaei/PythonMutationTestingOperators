@@ -1,6 +1,6 @@
 import unittest
 
-from ..code.var_list_var_map_sample import func
+from mutation_testing.tests.sample_codes.missing_conversion_to_list_samples.code.var_list_var_map_sample import func
 
 
 class TestVarListVarMapSample(unittest.TestCase):
