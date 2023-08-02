@@ -1,3 +1,5 @@
+import os
+
 import coverage
 
 from unittest.result import TestResult
@@ -57,20 +59,15 @@ class UnittestRunner:
         self.run_tests()
         cov.stop()
         cov.save()
-        cov.html_report(directory='coverage_report')
         self.coverage_data = cov.get_data()
 
     def print_coverage_report(self):
         print("\nCoverage Report:")
-        for filename in self.coverage_data.measured_files():
-            lines_total = self.coverage_data.lines(filename)
-            lines_covered = self.coverage_data.lines(filename, True)
-            coverage_percentage = round(lines_covered / lines_total * 100, 2) if lines_total > 0 else 0
-            print(f"{filename}: {coverage_percentage}% coverage")
+        print(self.get_covered_lines())
 
     def get_covered_lines(self):
         covered_lines = {}
         for filename in self.coverage_data.measured_files():
-            lines_covered = self.coverage_data.lines(filename, True)
+            lines_covered = self.coverage_data.lines(os.path.abspath(filename))
             covered_lines[filename] = lines_covered
         return covered_lines

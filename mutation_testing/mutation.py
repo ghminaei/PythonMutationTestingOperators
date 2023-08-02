@@ -84,23 +84,41 @@ class MutationTesting:
 
     def run(self):
         python_files = get_python_files(self.root_directory, self.exclude_directories)
-        print(python_files)
+        # print(python_files)
+        covered_lines_files = self.get_covered_lines()
+        for key, value in covered_lines_files.items():
+            print("file: {}, covered: {}".format(key, value))
 
         for source_code_path in python_files:
+            print("********************************************************************************")
+            print("source code path: ", source_code_path)
             self.__initialize_source_code(source_code_path)
             self.detect_patterns()
             print(self.pattern_detector.get_patterns())
             for pattern in self.pattern_detector.get_patterns():
-                print("pattern: ")
-                copy_source_file(source_code_path)
-                change_source_file(source_code_path, self.mutate_code(pattern))
-                print(pattern)
-                print(pattern.operator)
-                if self.test_script_file:
-                    os.system(f'python {self.test_script_file}')
+                print("**********************************")
+                print("pattern {} at {}".format(pattern.operator, pattern.line))
+                covered_lines = covered_lines_files.get(os.path.abspath(source_code_path))
+                print("coverage lines : ", covered_lines)
+                print('pattern line: ', pattern.line)
+                if not covered_lines:
+                    print("coverage is None")
+                elif pattern.line in covered_lines:
+                    print("line is covered")
+                    self.mutate_and_test(pattern, source_code_path)
                 else:
-                    print(self.get_test_result())
-                revert_source_file(source_code_path)
+                    print("line is not covered")
+
+                print("\n\n\n")
+
+    def mutate_and_test(self, pattern, source_code_path):
+        copy_source_file(source_code_path)
+        change_source_file(source_code_path, self.mutate_code(pattern))
+        if self.test_script_file:
+            os.system(f'python {self.test_script_file}')
+        else:
+            print(self.get_test_result())
+        revert_source_file(source_code_path)
 
     def run_for_one_file(self, source_code_path, test_module_path, operator_name):
         self.__initialize_source_code(source_code_path)
