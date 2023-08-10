@@ -7,23 +7,25 @@ from mutation_testing.mutation_operators import ALL_OPERATORS
 from mutation_testing.detection import PatternDetector
 from mutation_testing.running_test_cases import UnittestRunner, PytestRunner
 from mutation_testing.mutator import mutate_source_tree
-from mutation_testing.utils import revert_source_file, copy_source_file, change_source_file, write_to_csv, \
-    MutationLogger, get_python_files
+from mutation_testing.utils import revert_source_file, copy_source_file, change_source_file, MutationLogger, \
+    get_python_files
+
+DEFAULT_TEST_PATTERN = 'test_*.py'
+UNITTEST = 'unittest'
+PYTEST = 'pytest'
 
 
 class MutationTesting:
 
-    def __init__(self, root_directory, test_paths=None, test_file_pattern='test_*.py', test_script_file=None,
-                 exclude_directories=None, test_runner='unittest'):
-        self.test_script_file = test_script_file
+    def __init__(
+            self, root_directory, test_file_pattern=DEFAULT_TEST_PATTERN, exclude_directories=None, test_runner=UNITTEST):
         self.current_source_ast_tree = None
         self.current_source_code = None
         self.ast_extractor = ASTExtractor()
         self.pattern_detector = PatternDetector(ALL_OPERATORS)
         self.root_directory = root_directory
-        self.test_paths = test_paths
         self.test_file_pattern = test_file_pattern
-        if test_runner == 'pytest':
+        if test_runner == PYTEST:
             self.test_runner = PytestRunner()
         else:
             self.test_runner = UnittestRunner()
@@ -103,14 +105,8 @@ class MutationTesting:
     def mutate_and_test(self, pattern, source_code_path):
         copy_source_file(source_code_path)
         change_source_file(source_code_path, self.mutate_code(pattern))
-        result = None
-        if self.test_script_file:
-            os.system(f'python {self.test_script_file}')
-        else:
-            result = self.get_test_result()
-            # print("results : ", result)
         revert_source_file(source_code_path)
-        return result
+        return self.get_test_result()
 
     def run_for_one_file(self, source_code_path, test_module_path, operator_name):
         self.__initialize_source_code(source_code_path)
@@ -134,10 +130,10 @@ class MutationTesting:
             print("results ratio : ", test_result[0])
             print("failed : ", test_result[1])
             revert_source_file(source_code_path)
-            write_to_csv(
+            self.logger.write_to_csv(
                 [operator_name, source_code_path.split('/')[-1], len(self.pattern_detector.get_patterns()) > 0,
                  test_result[0]])
         else:
-            write_to_csv(
+            self.logger.write_to_csv(
                 [operator_name, source_code_path.split('/')[-1], len(self.pattern_detector.get_patterns()) > 0, 0])
         print("Done!")

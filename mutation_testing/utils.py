@@ -25,24 +25,16 @@ def copy_source_file(source_file):
     shutil.copyfile(original, target)
 
 
-def init_csv(filename='op_results.csv'):
-    fieldnames = ['operator', 'source_code_path', 'is_detected', 'results_ratio']
-    if os.path.exists(filename):
-        os.remove(filename)
-    with open(filename, 'w') as f:
-        writer = csv.writer(f)
-        writer.writerow(fieldnames)
-
-
-def write_to_csv(data, filename='op_results.csv'):
-    with open(filename, 'a') as f:
-        writer = csv.writer(f)
-        writer.writerow(data)
+DEFAULT_FIELDNAMES = ['operator', 'source_code_path', 'is_detected', 'results_ratio']
 
 
 class MutationLogger:
-    def __init__(self, scv_filename='csv_results.csv', txt_filename='txt_results.txt'):
-        fieldnames = ['operator', 'source_code_path', 'is_detected', 'results_ratio']
+    def __init__(self,
+                 scv_filename='csv_results.csv',
+                 txt_filename='txt_results.txt',
+                 fieldnames=None):
+        if fieldnames is None:
+            fieldnames = DEFAULT_FIELDNAMES
         if os.path.exists(scv_filename):
             os.remove(scv_filename)
         with open(scv_filename, 'w') as f:

@@ -35,11 +35,6 @@ class UnittestRunner:
         test_loader = TestLoader()
         self.test_suite = test_loader.loadTestsFromModule(test_module)
 
-    def _add_tests_from_files(self, test_files):
-        for test_file in test_files:
-            module = self.test_loader.loadTestsFromName(test_file)
-            self.test_suite.addTests(module)
-
     def _add_tests_from_directories(self, test_directories, test_file_pattern='test_*.py'):
         for test_dir in test_directories:
             self.test_suite.addTests(self.test_loader.discover(test_dir, pattern=test_file_pattern))

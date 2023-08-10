@@ -1,6 +1,11 @@
+"""
+This file is used to run the mutation testing for all the operators over sample codes.
+This is NOT a part of the mutation testing framework. This is just a script to run the mutation testing
+for all the test cases.
+"""
+
 from os import walk
 from mutation import MutationTesting
-from utils import init_csv
 
 
 def get_all_file_names_in_dir(dir_path):
@@ -26,7 +31,6 @@ def run_for_operator(op_name_arg):
         mutation_testing.run_for_one_file(source_code_file, test_code_file, op_name_arg)
 
 
-init_csv()
 op_names = [
     'accessing_by_brackets', 'forgetting_access_mode', 'forgetting_encoding',
     'missing_conversion_to_list_samples', 'missing_conversion_immutable_datatypes_samples']

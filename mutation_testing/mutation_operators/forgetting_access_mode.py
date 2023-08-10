@@ -55,9 +55,3 @@ def change_access_mode(mode_node, new_mode):
         mode_node.s = new_mode
     elif isinstance(mode_node, ast.Name):
         mode_node = ast.Str(s=new_mode)
-
-
-"""
-mode is the second argument of open function
-it can be in keywords or in args
-"""

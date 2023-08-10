@@ -9,5 +9,5 @@ ALL_OPERATORS = [
     MissingConversionImmutableDatatypes,
     ForgettingAccessMode,
     ForgettingEncoding,
-    AccessingByBrackets
+    AccessingByBrackets,
 ]
