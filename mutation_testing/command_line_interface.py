@@ -13,6 +13,7 @@ def main():
                                                                          "test*.py)")
     parser.add_argument("-s", "--test-script-file", help="Path to the test script file")
     parser.add_argument("-x", "--exclude-directories", nargs="+", help="Paths to the directories to be excluded")
+    parser.add_argument("-m", "--test-runner", default="unittest", help="Choose between pytest and unittest")
 
     args = parser.parse_args()
 
@@ -22,7 +23,7 @@ def main():
 
     run_mutation_testing(
         args.test_directories, args.test_files, args.root_directory,
-        args.test_pattern, args.test_script_file, args.exclude_directories
+        args.test_pattern, args.test_script_file, args.exclude_directories, args.test_runner
     )
 
 
@@ -35,7 +36,8 @@ def get_all_file_names_in_dir(dir_path):
 
 
 def run_mutation_testing(
-        test_directories, test_files, root_directory, test_file_pattern, test_script_file, exclude_directories):
+        test_directories,
+        test_files, root_directory, test_file_pattern, test_script_file, exclude_directories, test_runner):
     if test_script_file:
         test_directories = []
         test_files = [test_script_file]
@@ -46,7 +48,8 @@ def run_mutation_testing(
 
     # test_paths = {'directories': test_directories, 'files': test_files}
     mutation_testing = MutationTesting(
-        root_directory=root_directory, exclude_directories=exclude_directories, test_script_file=test_script_file)
+        root_directory=root_directory, exclude_directories=exclude_directories,
+        test_script_file=test_script_file, test_runner=test_runner)
     mutation_testing.run()
 
 

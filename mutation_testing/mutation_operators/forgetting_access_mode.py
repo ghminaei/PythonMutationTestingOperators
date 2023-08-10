@@ -12,7 +12,6 @@ class ForgettingAccessMode(BaseOperator):
                 return is_access_mode_non_default(mode_keyword.value)
             mode_argument = get_mode_argument(node)
             if mode_argument:
-                print('mode_argument: ', mode_argument)
                 return is_access_mode_non_default(mode_argument)
         return False
 

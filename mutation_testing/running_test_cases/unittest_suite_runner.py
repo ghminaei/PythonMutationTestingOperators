@@ -28,7 +28,7 @@ class UnittestRunner:
         else:
             self._add_tests_from_directories(project_root, test_file_pattern)
 
-    def run_tests(self):
+    def run_tests(self, project_root=None):
         self.test_suite.run(self.test_result)
 
     def _create_test_suite_from_module(self, test_module):
