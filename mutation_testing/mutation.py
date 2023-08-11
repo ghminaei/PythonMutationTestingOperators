@@ -7,8 +7,8 @@ from mutation_testing.mutation_operators import ALL_OPERATORS
 from mutation_testing.detection import PatternDetector
 from mutation_testing.running_test_cases import UnittestRunner, PytestRunner
 from mutation_testing.mutator import mutate_source_tree
-from mutation_testing.utils import revert_source_file, copy_source_file, change_source_file, MutationLogger, \
-    get_python_files
+from mutation_testing.utils import revert_source_file, copy_source_file, \
+    change_source_file, MutationLogger, get_python_files
 
 DEFAULT_TEST_PATTERN = 'test_*.py'
 UNITTEST = 'unittest'
@@ -97,7 +97,7 @@ class MutationTesting:
 
     def log_not_covered_file(self, pattern, source_code_path):
         self.logger.write_to_csv(
-            [pattern.operator, pattern.line, source_code_path, 'Coverage Is None', 0, '-'])
+            [pattern.operator, pattern.line, source_code_path, 'File Is not Covered', 0, '-'])
 
     def run_covered_line(self, pattern, source_code_path):
         test_result = self.mutate_and_test(pattern, source_code_path)
