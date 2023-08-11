@@ -54,6 +54,61 @@ class MutationTesting:
         self.test_runner.run_tests(self.root_directory)
         return self.test_runner.get_result()
 
+    def mutate_and_test(self, pattern, source_code_path):
+        copy_source_file(source_code_path)
+        change_source_file(source_code_path, self.mutate_code(pattern))
+        revert_source_file(source_code_path)
+        return self.get_test_result()
+
+    def get_covered_lines(self):
+        self.test_runner.calculate_coverage(self.root_directory, self.test_file_pattern)
+        self.test_runner.print_coverage_report()
+        return self.test_runner.get_covered_lines()
+
+    # This is the main method that is called from the CLI
+    def run(self):
+        python_files = get_python_files(self.root_directory, self.exclude_directories)
+        covered_lines_files = self.get_covered_lines()
+        print("Covered lines files: ", covered_lines_files)
+        for key, value in covered_lines_files.items():
+            self.logger.write_to_txt("file: {}, covered: {}".format(key, value))
+        for source_code_path in python_files:
+            self.run_mutation_over_file(covered_lines_files, source_code_path)
+
+    def run_mutation_over_file(self, covered_lines_files, source_code_path):
+        self.__initialize_source_code(source_code_path)
+        self.detect_patterns()
+        for pattern in self.pattern_detector.get_patterns():
+            covered_lines = covered_lines_files.get(os.path.abspath(source_code_path))
+            self.log_based_on_coverage(covered_lines, pattern, source_code_path)
+
+    def log_based_on_coverage(self, covered_lines, pattern, source_code_path):
+        if not covered_lines:
+            self.log_not_covered_file(pattern, source_code_path)
+        elif pattern.line in covered_lines:
+            self.run_covered_line(pattern, source_code_path)
+        else:
+            self.log_not_covered_line(pattern, source_code_path)
+
+    def log_not_covered_line(self, pattern, source_code_path):
+        self.logger.write_to_csv(
+            [pattern.operator, pattern.line, source_code_path, 'Line Is Not Covered', 0,
+             '-'])
+
+    def log_not_covered_file(self, pattern, source_code_path):
+        self.logger.write_to_csv(
+            [pattern.operator, pattern.line, source_code_path, 'Coverage Is None', 0, '-'])
+
+    def run_covered_line(self, pattern, source_code_path):
+        test_result = self.mutate_and_test(pattern, source_code_path)
+        ratio_result, failed_tests_result = None, None
+        if test_result:
+            ratio_result = test_result[0]
+            failed_tests_result = test_result[1]
+        self.logger.write_to_csv(
+            [pattern.operator, pattern.line, source_code_path, 'Is Covered', ratio_result, failed_tests_result])
+
+    # These "for one file" are not used in CLI and are accessible only from the run.py script
     def get_test_result_for_one_file(self, test_module_path):
         self.test_runner.create_test_suite(is_module=True, test_module_path=test_module_path)
         self.test_runner.run_tests()
@@ -67,46 +122,6 @@ class MutationTesting:
         cov.stop()
         cov.save()
         return cov.get_data()
-
-    def get_covered_lines(self):
-        self.test_runner.calculate_coverage(self.root_directory, self.test_file_pattern)
-        self.test_runner.print_coverage_report()
-        return self.test_runner.get_covered_lines()
-
-    def run(self):
-        python_files = get_python_files(self.root_directory, self.exclude_directories)
-
-        covered_lines_files = self.get_covered_lines()
-        print("covered lines files: ", covered_lines_files)
-        for key, value in covered_lines_files.items():
-            self.logger.write_to_txt("file: {}, covered: {}".format(key, value))
-
-        for source_code_path in python_files:
-            self.__initialize_source_code(source_code_path)
-            self.detect_patterns()
-            for pattern in self.pattern_detector.get_patterns():
-                covered_lines = covered_lines_files.get(os.path.abspath(source_code_path))
-                if not covered_lines:
-                    self.logger.write_to_csv(
-                        [pattern.operator, pattern.line, source_code_path, 'Coverage Is None', 0, 'No Test'])
-                elif pattern.line in covered_lines:
-                    test_result = self.mutate_and_test(pattern, source_code_path)
-                    res1, res2 = None, None
-                    if test_result:
-                        res1 = test_result[0]
-                        res2 = test_result[1]
-                    self.logger.write_to_csv(
-                        [pattern.operator, pattern.line, source_code_path, 'Is Covered', res1, res2])
-                else:
-                    self.logger.write_to_csv(
-                        [pattern.operator, pattern.line, source_code_path, 'Not Covered', 0,
-                         'No Test'])
-
-    def mutate_and_test(self, pattern, source_code_path):
-        copy_source_file(source_code_path)
-        change_source_file(source_code_path, self.mutate_code(pattern))
-        revert_source_file(source_code_path)
-        return self.get_test_result()
 
     def run_for_one_file(self, source_code_path, test_module_path, operator_name):
         self.__initialize_source_code(source_code_path)
