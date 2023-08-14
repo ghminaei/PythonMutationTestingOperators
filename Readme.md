@@ -23,4 +23,9 @@ poetry install
 ### Related Docs:
 [Operators | Operators Steps | Manual Experiments](https://docs.google.com/spreadsheets/d/1bIevY_s5joxFeddzcje2KB9vrdqrMcwDSJdrhVgnKFI/edit?usp=sharing)
 
-Please find more information on development, mutation operators, project structure and future works on the [project's wiki page](https://github.com/ghminaei/Python-Mutation-Operators/wiki/).
+Please find more information on 
+[Development](https://github.com/ghminaei/Python-Mutation-Operators/wiki/Development), 
+[Mutation Operators](https://github.com/ghminaei/Python-Mutation-Operators/wiki/Mutation-Operators), 
+[Project Structure](https://github.com/ghminaei/Python-Mutation-Operators/wiki/Project-Structure) and 
+[Future Steps](https://github.com/ghminaei/Python-Mutation-Operators/wiki/Future-Steps) on the 
+[project's wiki page](https://github.com/ghminaei/Python-Mutation-Operators/wiki/).
