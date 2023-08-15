@@ -8,7 +8,7 @@
 curl -sSL https://install.python-poetry.org | python3 -
 ```
 
-On mac you can also use:
+On Mac, you can also use the following:
 
 ```zsh
 brew install poetry
@@ -29,3 +29,6 @@ Please find more information on
 [Project Structure](https://github.com/ghminaei/Python-Mutation-Operators/wiki/Project-Structure) and 
 [Future Steps](https://github.com/ghminaei/Python-Mutation-Operators/wiki/Future-Steps) on the 
 [project's wiki page](https://github.com/ghminaei/Python-Mutation-Operators/wiki/).
+
+
+For generating reports from the results, use this [notebook](https://drive.google.com/file/d/1kj1mNZvLfExHYpLI580JqLPgvY8e491Z/view?usp=sharing).
