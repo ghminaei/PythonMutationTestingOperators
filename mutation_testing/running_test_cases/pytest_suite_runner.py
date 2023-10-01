@@ -1,5 +1,6 @@
 import os
 import pytest
+import json
 
 from .base_suite_runner import BaseSuiteRunner
 
@@ -15,8 +16,13 @@ class PytestRunner(BaseSuiteRunner):
     def run_tests(self, project_root=None):
         pytest.main([project_root])
 
-    def get_result(self):
-        pass
+    def get_result(self, project_root=None):
+        plugin = TestResultPlugin()
+        pytest.main(['-p', 'no:terminal'], plugins=[plugin])
+        ratio = len(plugin.passed_tests) / (len(plugin.passed_tests) + len(plugin.failed_tests))
+        failed_tests = plugin.failed_tests
+
+        return ratio, failed_tests
 
     def calculate_coverage(self, project_root=None, test_file_pattern='test_*.py'):
         self.coverage.start()
@@ -35,3 +41,18 @@ class PytestRunner(BaseSuiteRunner):
             lines_covered = self.coverage_data.lines(os.path.abspath(filename))
             covered_lines[filename] = lines_covered
         return covered_lines
+
+
+class TestResultPlugin:
+    def __init__(self):
+        self.passed_tests = set()
+        self.failed_tests = set()
+        self.skipped_tests = set()
+
+    def pytest_runtest_logreport(self, report):
+        if report.passed:
+            self.passed_tests.add(report.nodeid)
+        elif report.failed:
+            self.failed_tests.add(report.nodeid)
+        elif report.skipped:
+            self.skipped_tests.add(report.nodeid)
