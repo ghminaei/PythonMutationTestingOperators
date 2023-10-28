@@ -19,7 +19,10 @@ class PytestRunner(BaseSuiteRunner):
     def get_result(self, project_root=None):
         plugin = TestResultPlugin()
         pytest.main(['-p', 'no:terminal'], plugins=[plugin])
-        ratio = len(plugin.passed_tests) / (len(plugin.passed_tests) + len(plugin.failed_tests))
+        if (len(plugin.passed_tests) + len(plugin.failed_tests)) == 0:
+            ratio = None
+        else:
+            ratio = len(plugin.passed_tests) / (len(plugin.passed_tests) + len(plugin.failed_tests))
         failed_tests = plugin.failed_tests
 
         return ratio, failed_tests
