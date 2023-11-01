@@ -7,11 +7,13 @@ from unittest.loader import TestLoader
 from unittest.suite import TestSuite
 
 from .utils import get_module_from_path
+from .base_suite_runner import BaseSuiteRunner
 
 
-class UnittestRunner:
+class UnittestRunner(BaseSuiteRunner):
 
     def __init__(self):
+        super().__init__()
         self.coverage_data = None
         self._initialize()
 
