@@ -1,8 +1,10 @@
 import unittest
 
-from ..code.super_method import func
+from ..code.two_parents_same_field import func
 
 
-class TestSuperMethod(unittest.TestCase):
+class TestTwoParentsSameField(unittest.TestCase):
     def test_func(self):
-        self.assertEqual(func(), "Method from Parent 2 (Child)")
+        result = func()
+        self.assertEqual(result[0], "Method 1 from parent 1. parameter = parameter 1.")
+        self.assertEqual(result[1], "Method 2 from parent 2. parameter = parameter 1.")
