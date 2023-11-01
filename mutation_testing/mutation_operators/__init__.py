@@ -2,3 +2,4 @@ from .operators_registery import ALL_OPERATORS
 from .missing_conversion_generator_to_list import MissingConversionGeneratorToList
 from .missing_conversion_immutable_datatypes import MissingConversionImmutableDatatypes
 from .forgetting_access_mode import ForgettingAccessMode
+from .multiple_inheritance import MultipleInheritance

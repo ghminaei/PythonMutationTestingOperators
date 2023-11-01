@@ -3,8 +3,10 @@ from .missing_conversion_immutable_datatypes import MissingConversionImmutableDa
 from .forgetting_access_mode import ForgettingAccessMode
 from .forgetting_encoding import ForgettingEncoding
 from .accessing_by_brackets import AccessingByBrackets
+from .multiple_inheritance import MultipleInheritance
 
 ALL_OPERATORS = [
+    MultipleInheritance,
     MissingConversionGeneratorToList,
     MissingConversionImmutableDatatypes,
     ForgettingAccessMode,
