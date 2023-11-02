@@ -5,3 +5,5 @@ from .forgetting_access_mode import ForgettingAccessMode
 from .forgetting_encoding import ForgettingEncoding
 from .multiple_inheritance import MultipleInheritance
 from .change_unpacking_order import ChangeUnpackingOrder
+from .accessing_by_brackets import AccessingByBrackets
+from .deleting_async_keyword import DeletingAsyncKeyword
