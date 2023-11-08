@@ -1,6 +1,7 @@
 import ast
 import os
 import coverage
+import pathlib
 
 from mutation_testing.ast_extractor import ASTExtractor
 from mutation_testing.mutation_operators import ALL_OPERATORS
@@ -9,6 +10,7 @@ from mutation_testing.running_test_cases import UnittestRunner, PytestRunner
 from mutation_testing.mutator import mutate_source_tree
 from mutation_testing.utils import revert_source_file, copy_source_file, \
     change_source_file, MutationLogger, get_python_files
+from mutation_testing.dyn_run import run_instrumentation, run_analysis
 
 DEFAULT_TEST_PATTERN = 'test_*.py'
 UNITTEST = 'unittest'
@@ -73,6 +75,25 @@ class MutationTesting:
         return test_runner.get_covered_lines()
 
     # This is the main method that is called from the CLI
+    def generate_test_script(self):
+        current_path = str(pathlib.Path(__file__).parent.resolve())
+        with open(current_path + "/" + "dyn_test_script_template.tmp", 'r') as f:
+            template = f.read()
+        script = template.format(
+            test_runner_type=self.test_runner,
+            root_directory=self.root_directory,
+            test_file_pattern=self.test_file_pattern
+        )
+
+        with open("dyn_test_script.py", 'w') as f:
+            f.write(script)
+
+    def run_dynapyt(self):
+        python_files = get_python_files(self.root_directory, self.exclude_directories)
+        run_instrumentation(python_files)
+        self.generate_test_script()
+        run_analysis("dyn_test_script.py")
+
     def run(self):
         python_files = get_python_files(self.root_directory, self.exclude_directories)
         covered_lines_files = self.get_covered_lines()
