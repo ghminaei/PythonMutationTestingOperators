@@ -20,5 +20,6 @@ class DeletingAsyncKeyword(BaseOperator):
             setattr(new_node, var, getattr(node, var))
         return new_node
 
-    def get_operator_name(self):
+    @staticmethod
+    def get_operator_name():
         return 'Deleting Async Keyword'

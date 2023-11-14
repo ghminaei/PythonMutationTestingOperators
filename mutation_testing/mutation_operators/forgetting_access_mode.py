@@ -25,7 +25,8 @@ class ForgettingAccessMode(BaseOperator):
             change_access_mode(mode_argument, 'r')
         return node
 
-    def __repr__(self):
+    @staticmethod
+    def get_operator_name():
         return 'Forgetting Access Mode'
 
 
@@ -55,7 +56,3 @@ def change_access_mode(mode_node, new_mode):
         mode_node.s = new_mode
     elif isinstance(mode_node, ast.Name):
         mode_node = ast.Str(s=new_mode)
-
-
-def get_operator_name(self):
-    return 'Forgetting Access Mode'

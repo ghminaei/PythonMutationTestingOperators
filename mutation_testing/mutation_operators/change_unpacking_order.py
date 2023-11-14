@@ -15,5 +15,6 @@ class ChangeUnpackingOrder(BaseOperator):
         node.value.elts = node.value.elts[::-1]
         return node
 
-    def get_operator_name(self):
+    @staticmethod
+    def get_operator_name():
         return 'Change Unpacking Order'

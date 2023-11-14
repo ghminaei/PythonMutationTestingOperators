@@ -44,7 +44,6 @@ class Pattern:
     def serialize_to_json(self):
         pattern_dict = {
             "operator_name": self.operator_name,
-            "node": self.node,
             "pattern_location": self.pattern_location.serialize_to_dict()
         }
         return json.dumps(pattern_dict, indent=2)

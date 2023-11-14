@@ -89,6 +89,6 @@ class ForgettingEncoding(BaseOperator):
                             return node
         return node
 
-    def get_operator_name(self):
+    @staticmethod
+    def get_operator_name():
         return 'Forgetting Encoding'
-

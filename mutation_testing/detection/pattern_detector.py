@@ -14,7 +14,7 @@ class PatternDetector:
         static_patterns = []
         for operator in operators:
             if operator.is_pattern(node):
-                static_patterns.append(StaticPattern(node, operator.get_operator_name))
+                static_patterns.append(StaticPattern(node, operator.get_operator_name()))
         return static_patterns
 
     @staticmethod

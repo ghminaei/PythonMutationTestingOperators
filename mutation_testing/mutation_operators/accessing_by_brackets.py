@@ -30,5 +30,6 @@ class AccessingByBrackets(BaseOperator):
             ctx=ast.Load()
         )
 
-    def get_operator_name(self):
+    @staticmethod
+    def get_operator_name():
         return 'Accessing By Brackets'

@@ -15,5 +15,6 @@ class MultipleInheritance(BaseOperator):
         node.bases = node.bases[::-1]  # Reverse the order of base classes
         return node
 
-    def get_operator_name(self):
+    @staticmethod
+    def get_operator_name():
         return 'Multiple Inheritance'

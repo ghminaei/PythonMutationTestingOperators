@@ -27,20 +27,6 @@ def run_analysis(test_runner_script_path="dyn_test_helper.py"):
         "--analysis", ANALYSIS_PATH, "--module", MODULE])
 
 
-# def restore_original_files(directory):
-#     for root, dirs, files in os.walk(directory):
-#         for filename in files:
-#             if filename.endswith(".py.orig"):
-#                 original_filename = filename[:-len(".orig")]
-#                 original_path = os.path.join(root, original_filename)
-#                 modified_path = os.path.join(root, filename)
-#
-#                 # Check if the original file exists before renaming
-#                 if os.path.exists(original_path):
-#                     os.replace(modified_path, original_path)
-#                     print(f"Restored: {original_filename}")
-
-
 def restore_original_files(directory, excluded_directories=None, excluded_files=None):
     if excluded_directories is None:
         excluded_directories = set()

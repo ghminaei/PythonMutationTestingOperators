@@ -14,7 +14,8 @@ class MissingConversionGeneratorToList(BaseOperator):
     def mutate(node):
         return node.args[0]
 
-    def get_operator_name(self):
+    @staticmethod
+    def get_operator_name():
         return 'Missing Conversion Generator To List'
 
 
