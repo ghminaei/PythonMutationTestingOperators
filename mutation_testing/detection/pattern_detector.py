@@ -1,4 +1,4 @@
-from .pattern import Pattern, StaticPattern
+from mutation_testing.detection.pattern import StaticPattern
 from mutation_testing.detection.utils import load_dynamic_patterns_from_file, DYNAMIC_PATTERN_FILENAME
 
 
@@ -39,3 +39,6 @@ class PatternDetector:
 
     def get_patterns(self):
         return self.patterns
+
+    def get_equivalent_patterns(self):
+        return self.equivalent_patterns

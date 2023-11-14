@@ -10,7 +10,7 @@ from mutation_testing.running_test_cases import UnittestRunner, PytestRunner
 from mutation_testing.mutator import mutate_source_tree
 from mutation_testing.utils import revert_source_file, copy_source_file, \
     change_source_file, MutationLogger, get_python_files
-from mutation_testing.dyn_run import run_instrumentation, run_analysis
+from mutation_testing.dyn_run import run_instrumentation, run_analysis, restore_original_files
 
 DEFAULT_TEST_PATTERN = 'test_*.py'
 UNITTEST = 'unittest'
@@ -93,6 +93,7 @@ class MutationTesting:
         run_instrumentation(python_files)
         self.generate_test_script()
         run_analysis("dyn_test_script.py")
+        restore_original_files(self.root_directory, self.exclude_directories, ["dyn_test_script.py"])
 
     def run(self):
         python_files = get_python_files(self.root_directory, self.exclude_directories)
@@ -109,6 +110,9 @@ class MutationTesting:
         for pattern in pattern_detector.get_patterns():
             covered_lines = covered_lines_files.get(os.path.abspath(source_code_path))
             self.log_based_on_coverage(covered_lines, pattern, source_code_path, current_source_code_ast)
+
+        for pattern in pattern_detector.get_equivalent_patterns():
+            print("pattern: ", pattern.serialize_to_json())
 
     def log_based_on_coverage(self, covered_lines, pattern, source_code_path, current_source_code_ast):
         if not covered_lines:
