@@ -5,6 +5,7 @@ from dynapyt.utils.nodeLocator import get_node_by_location
 from dynapyt.instrument.IIDs import Location as DynLocation
 
 from mutation_testing.detection.pattern import PatternLocation, DynamicPattern
+from mutation_testing.detection.utils import load_dynamic_patterns_from_file, DYNAMIC_PATTERN_FILENAME
 
 
 class OperatorAnalysis(BaseAnalysis):
@@ -41,6 +42,7 @@ class OperatorAnalysis(BaseAnalysis):
 
     def end_execution(self) -> None:
         print(self.dynamic_patterns)
+        load_dynamic_patterns_from_file(DYNAMIC_PATTERN_FILENAME)
 
     def get_pattern_location_node(self, dyn_ast, iid):
         ast, iids = self._get_ast(dyn_ast)
