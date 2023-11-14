@@ -1,15 +1,17 @@
 from typing import Any, Callable, Dict, Tuple
 
 from dynapyt.analyses.BaseAnalysis import BaseAnalysis
-
 from dynapyt.utils.nodeLocator import get_node_by_location
 from dynapyt.instrument.IIDs import Location as DynLocation
 
+from mutation_testing.detection.pattern import PatternLocation, DynamicPattern
+
 
 class OperatorAnalysis(BaseAnalysis):
-    def __init__(self):
+    def __init__(self, operators):
         super(OperatorAnalysis, self).__init__()
-        self.nodes = []
+        self.dynamic_patterns = []
+        self.operators = operators
 
     def post_call(
             self,
@@ -21,15 +23,29 @@ class OperatorAnalysis(BaseAnalysis):
             kw_args: Dict,
     ) -> Any:
         print(call.__name__)
-        if call.__name__ == "str":
-            if type(pos_args[0]) is not str:
-                self.nodes.append((dyn_ast, self.get_node(dyn_ast, iid)))
+        call_data = {
+            "dyn_ast": dyn_ast,
+            "iid": iid,
+            "result": result,
+            "call": call,
+            "pos_args": pos_args,
+            "kw_args": kw_args,
+        }
+        for operator in self.operators:
+            if operator.is_dynamic_pattern(call_data):
+                pattern_location, node = self.get_pattern_location_node(dyn_ast, iid)
+                self.dynamic_patterns.append(
+                    DynamicPattern(node, operator, pattern_location)
+                )
+        return result
 
     def end_execution(self) -> None:
-        print(self.nodes)
+        print(self.dynamic_patterns)
 
-    def get_node(self, dyn_ast, iid):
+    def get_pattern_location_node(self, dyn_ast, iid):
         ast, iids = self._get_ast(dyn_ast)
         filename, start_line, start_col, end_line, end_col = iids.iid_to_location[iid]
         location = DynLocation(filename, start_line, start_col, end_line, end_col)
-        return get_node_by_location(ast, location)
+        node = get_node_by_location(ast, location)
+        pattern_location = PatternLocation(filename, start_line, start_col, end_line, end_col)
+        return pattern_location, node

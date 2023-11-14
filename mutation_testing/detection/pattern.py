@@ -1,5 +1,74 @@
+import json
+
+
+class PatternLocation:
+    def __init__(
+            self,
+            filename=None,
+            start_line=None,
+            start_col=None,
+            end_line=None,
+            end_col=None
+    ):
+        self.filename = filename
+        self.start_line = start_line
+        self.start_col = start_col
+        self.end_line = end_line
+        self.end_col = end_col
+
+    def serialize_to_dict(self):
+        return {
+            "filename": self.filename,
+            "start_line": self.start_line,
+            "start_col": self.start_col,
+            "end_line": self.end_line,
+            "end_col": self.end_col
+        }
+
+    def __eq__(self, other):
+        return (
+            self.filename == other.filename and
+            int(self.start_line) == int(other.start_line) and
+            int(self.start_col) == int(other.start_col) and
+            int(self.end_line) == int(other.end_line) and
+            int(self.end_col) == int(other.end_col)
+        )
+
+
 class Pattern:
-    def __init__(self, node, operator):
-        self.operator = operator
+    def __init__(self, node, operator_name):
+        self.operator_name = operator_name
         self.node = node
-        self.line = node.lineno
+        self.pattern_location = PatternLocation()
+
+    def serialize_to_json(self):
+        pattern_dict = {
+            "operator_name": self.operator_name,
+            "node": self.node,
+            "pattern_location": self.pattern_location.serialize_to_dict()
+        }
+        return json.dumps(pattern_dict, indent=2)
+
+    def __eq__(self, other):
+        return (
+            self.operator_name == other.operator_name and
+            self.pattern_location == other.pattern_location
+        )
+
+
+class StaticPattern(Pattern):
+    def __init__(self, node, operator_name):
+        super().__init__(node, operator_name)
+        self.set_pattern_location()
+
+    def set_pattern_location(self):
+        self.pattern_location.start_line = self.node.lineno
+        self.pattern_location.start_col = self.node.col_offset
+        self.pattern_location.end_line = self.node.end_lineno
+        self.pattern_location.end_col = self.node.end_col_offset
+
+
+class DynamicPattern(Pattern):
+    def __init__(self, node, operator_name, pattern_location):
+        super().__init__(node, operator_name)
+        self.pattern_location = pattern_location

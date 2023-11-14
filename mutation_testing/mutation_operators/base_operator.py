@@ -8,7 +8,7 @@ class BaseOperator:
         raise NotImplementedError()
 
     @staticmethod
-    def get_dynamic_data():
+    def is_dynamic_pattern(call_data):
         pass
 
     def get_operator_name(self):

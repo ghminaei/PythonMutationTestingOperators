@@ -1,15 +1,41 @@
-from .pattern import Pattern
+from .pattern import Pattern, StaticPattern
+from mutation_testing.detection.utils import load_dynamic_patterns_from_file, DYNAMIC_PATTERN_FILENAME
 
 
 class PatternDetector:
-    def __init__(self, operators):
+    def __init__(self, operators, dynamic_patterns_file=DYNAMIC_PATTERN_FILENAME):
         self.patterns = []
         self.operators = operators
+        self.dynamic_patterns_file = dynamic_patterns_file
+        self.equivalent_patterns = []
+
+    @staticmethod
+    def get_static_patterns(node, operators):
+        static_patterns = []
+        for operator in operators:
+            if operator.is_pattern(node):
+                static_patterns.append(StaticPattern(node, operator.get_operator_name))
+        return static_patterns
+
+    @staticmethod
+    def get_dynamic_patterns(filename):
+        dynamic_patterns = load_dynamic_patterns_from_file(filename)
+        return dynamic_patterns
 
     def detect(self, node):
-        for operator in self.operators:
-            if operator.is_pattern(node):
-                self.patterns.append(Pattern(node, operator))
+        static_patterns = self.get_static_patterns(node, self.operators)
+        dynamic_patterns = self.get_dynamic_patterns(self.dynamic_patterns_file)
+
+        for static_pattern in static_patterns:
+            found_in_dynamic = False
+            for dynamic_pattern in dynamic_patterns:
+                if static_pattern == dynamic_pattern:
+                    self.patterns.append(static_pattern)
+                    found_in_dynamic = True
+                    break
+
+            if not found_in_dynamic:
+                self.equivalent_patterns.append(static_pattern)
 
     def get_patterns(self):
         return self.patterns
