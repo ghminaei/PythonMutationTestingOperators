@@ -14,3 +14,6 @@ class ChangeUnpackingOrder(BaseOperator):
     def mutate(node):
         node.value.elts = node.value.elts[::-1]
         return node
+
+    def get_operator_name(self):
+        return 'Change Unpacking Order'

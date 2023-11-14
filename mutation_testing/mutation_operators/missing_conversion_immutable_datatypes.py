@@ -34,5 +34,5 @@ class MissingConversionImmutableDatatypes(BaseOperator):
     def mutate(node):
         return node.args[0]
 
-    def __repr__(self):
+    def get_operator_name(self):
         return 'Missing Conversion Immutable Datatypes'

@@ -6,7 +6,8 @@ from .utils import is_node_call
 
 def has_attribute_call_with_var_or_str(node, attribute_name):
     if isinstance(node.func, ast.Attribute):
-        if isinstance(node.func.value, ast.Name) and len(node.args) > 0 and isinstance(node.args[0], (ast.Str, ast.Name)):
+        if isinstance(node.func.value, ast.Name) and len(node.args) > 0 and isinstance(node.args[0],
+                                                                                       (ast.Str, ast.Name)):
             if node.func.attr == attribute_name:
                 return True
     return False
@@ -29,5 +30,5 @@ class AccessingByBrackets(BaseOperator):
             ctx=ast.Load()
         )
 
-    def __repr__(self):
+    def get_operator_name(self):
         return 'Accessing By Brackets'
