@@ -1,8 +1,10 @@
 from .base_operator import BaseOperator
-from .utils import is_node_type_call, is_node_literal_type
+from .utils import is_node_type_call, is_node_literal_type, detect_argument_function_type_mismatch
 
 
 class MissingConversionImmutableDatatypes(BaseOperator):
+    is_only_static = False
+
     @staticmethod
     def is_pattern(node):
         if is_node_type_call(node, 'str'):
@@ -28,6 +30,7 @@ class MissingConversionImmutableDatatypes(BaseOperator):
         elif is_node_type_call(node, 'float'):
             if len(node.args) == 1 and is_node_literal_type(node.args[0], str):
                 return True
+        return False
 
     @staticmethod
     def mutate(node):
@@ -35,12 +38,11 @@ class MissingConversionImmutableDatatypes(BaseOperator):
 
     @staticmethod
     def is_dynamic_pattern(call_data):
-        call = call_data.get("call")
-        pos_args = call_data.get("pos_args")
-        if call.__name__ == "str":
-            if type(pos_args[0]) is not str:
-                return True
-        return False
+        return (
+            detect_argument_function_type_mismatch(call_data, "str", str) or
+            detect_argument_function_type_mismatch(call_data, "float", float) or
+            detect_argument_function_type_mismatch(call_data, "int", int)
+        )
 
     @staticmethod
     def get_operator_name():

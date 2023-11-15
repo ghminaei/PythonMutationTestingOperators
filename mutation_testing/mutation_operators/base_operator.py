@@ -1,4 +1,6 @@
 class BaseOperator:
+    is_only_static = True
+
     @staticmethod
     def is_pattern(node):
         raise NotImplementedError()

@@ -56,9 +56,10 @@ class Pattern:
 
 
 class StaticPattern(Pattern):
-    def __init__(self, node, operator_name):
+    def __init__(self, node, operator_name, is_only_static=True):
         super().__init__(node, operator_name)
         self.set_pattern_location()
+        self.is_only_static = is_only_static
 
     def set_pattern_location(self):
         self.pattern_location.start_line = self.node.lineno
