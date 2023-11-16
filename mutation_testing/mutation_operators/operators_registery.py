@@ -8,12 +8,21 @@ from .change_unpacking_order import ChangeUnpackingOrder
 from .deleting_async_keyword import DeletingAsyncKeyword
 
 ALL_OPERATORS = [
-    # MissingConversionGeneratorToList,
+    MissingConversionGeneratorToList,
     MissingConversionImmutableDatatypes,
-    # ForgettingAccessMode,
-    # ForgettingEncoding,
-    # AccessingByBrackets,
-    # MultipleInheritance,
-    # ChangeUnpackingOrder,
-    # DeletingAsyncKeyword,
+    ForgettingAccessMode,
+    ForgettingEncoding,
+    AccessingByBrackets,
+    MultipleInheritance,
+    ChangeUnpackingOrder,
+    DeletingAsyncKeyword,
 ]
+
+
+def find_operator_by_name(operator_name, operators=None):
+    if operators is None:
+        operators = ALL_OPERATORS
+    for operator in operators:
+        if operator.get_operator_name() == operator_name:
+            return operator
+    return None

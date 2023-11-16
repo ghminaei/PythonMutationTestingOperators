@@ -24,7 +24,6 @@ class OperatorAnalysis(BaseAnalysis):
             pos_args: Tuple,
             kw_args: Dict,
     ) -> Any:
-        print(call.__name__)
         call_data = {
             "dyn_ast": dyn_ast,
             "iid": iid,
@@ -37,18 +36,18 @@ class OperatorAnalysis(BaseAnalysis):
             if operator.is_dynamic_pattern(call_data):
                 pattern_location, node = self.get_pattern_location_node(dyn_ast, iid)
                 self.dynamic_patterns.append(
-                    DynamicPattern(node, operator.get_operator_name(), pattern_location)
+                    DynamicPattern(node, operator, pattern_location)
                 )
         return result
 
     def end_execution(self) -> None:
-        print(self.dynamic_patterns)
         store_dynamic_patterns_to_file(self.dynamic_patterns, DYNAMIC_PATTERN_FILENAME)
 
     def get_pattern_location_node(self, dyn_ast, iid):
         ast, iids = self._get_ast(dyn_ast)
-        filename, start_line, start_col, end_line, end_col = iids.iid_to_location[iid]
-        location = DynLocation(filename, start_line, start_col, end_line, end_col)
+        filename_orig, start_line, start_col, end_line, end_col = iids.iid_to_location[iid]
+        location = DynLocation(filename_orig, start_line, start_col, end_line, end_col)
         node = get_node_by_location(ast, location)
+        filename = filename_orig[:-len(".orig")]
         pattern_location = PatternLocation(filename, start_line, start_col, end_line, end_col)
         return pattern_location, node

@@ -1,6 +1,12 @@
 import json
+import libcst
+import ast
+
+from dynapyt.utils.nodeLocator import get_node_by_location
+from dynapyt.instrument.IIDs import Location as DynLocation
 
 from .pattern import PatternLocation, DynamicPattern
+from mutation_testing.mutation_operators import find_operator_by_name
 
 DYNAMIC_PATTERN_FILENAME = "dynamic_patterns_list.json"
 
@@ -33,10 +39,11 @@ def load_dynamic_patterns_from_file(filename=DYNAMIC_PATTERN_FILENAME):
                     end_line=pattern_location_data.get("end_line"),
                     end_col=pattern_location_data.get("end_col")
                 )
-
+                node = get_node_from_location(pattern_location)
+                operator = find_operator_by_name(pattern_data.get("operator_name"))
                 dynamic_pattern = DynamicPattern(
-                    node=pattern_data.get("node"),
-                    operator_name=pattern_data.get("operator_name"),
+                    node=node,
+                    operator=operator,
                     pattern_location=pattern_location
                 )
 
@@ -46,3 +53,17 @@ def load_dynamic_patterns_from_file(filename=DYNAMIC_PATTERN_FILENAME):
         print(f"File '{filename}' not found. Returning an empty list.")
 
     return dynamic_patterns_list
+
+
+def get_node_from_location(pattern_location):
+    with open(pattern_location.filename, 'r') as file:
+        source_code = file.read()
+    libcst_ast = libcst.parse_module(source_code)
+    location = DynLocation(
+        pattern_location.filename,
+        pattern_location.start_line,
+        pattern_location.start_col,
+        pattern_location.end_line,
+        pattern_location.end_col
+    )
+    return get_node_by_location(libcst_ast, location)

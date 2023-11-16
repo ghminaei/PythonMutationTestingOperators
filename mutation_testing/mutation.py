@@ -12,6 +12,8 @@ from mutation_testing.utils import revert_source_file, copy_source_file, \
     change_source_file, MutationLogger, get_python_files
 from mutation_testing.dyn_run import run_instrumentation, run_analysis, restore_original_files
 
+EQUIVALENT_PATTERNS_FILE = "equivalent_patterns.txt"
+
 DEFAULT_TEST_PATTERN = 'test_*.py'
 UNITTEST = 'unittest'
 PYTEST = 'pytest'
@@ -20,7 +22,8 @@ PYTEST = 'pytest'
 class MutationTesting:
 
     def __init__(
-            self, root_directory=None, test_file_pattern=DEFAULT_TEST_PATTERN, exclude_directories=None, test_runner=UNITTEST):
+            self, root_directory=None, test_file_pattern=DEFAULT_TEST_PATTERN, exclude_directories=None,
+            test_runner=UNITTEST):
         self.root_directory = root_directory
         self.test_file_pattern = test_file_pattern
         self.test_runner = test_runner
@@ -88,8 +91,7 @@ class MutationTesting:
         with open("dyn_test_script.py", 'w') as f:
             f.write(script)
 
-    def run_dynapyt(self):
-        python_files = get_python_files(self.root_directory, self.exclude_directories)
+    def run_dynapyt(self, python_files):
         run_instrumentation(python_files)
         self.generate_test_script()
         run_analysis("dyn_test_script.py")
@@ -97,6 +99,7 @@ class MutationTesting:
 
     def run(self):
         python_files = get_python_files(self.root_directory, self.exclude_directories)
+        self.run_dynapyt(python_files)
         covered_lines_files = self.get_covered_lines()
         print("Covered lines files: ", covered_lines_files)
         for key, value in covered_lines_files.items():
@@ -110,26 +113,34 @@ class MutationTesting:
         for pattern in pattern_detector.get_patterns():
             covered_lines = covered_lines_files.get(os.path.abspath(source_code_path))
             self.log_based_on_coverage(covered_lines, pattern, source_code_path, current_source_code_ast)
+        self.log_equivalent_patterns(source_code_path, pattern_detector.get_equivalent_patterns())
 
-        for pattern in pattern_detector.get_equivalent_patterns():
-            print("pattern: ", pattern.serialize_to_json())
+    @staticmethod
+    def log_equivalent_patterns(source_code_path, equivalent_patterns):
+        if not equivalent_patterns:
+            return
+        with open(EQUIVALENT_PATTERNS_FILE, 'w') as file:
+            file.write("File: {}\n".format(source_code_path))
+            for pattern in equivalent_patterns:
+                print("pattern: ", pattern.serialize_to_json())
+                file.write(pattern.serialize_to_json() + "\n")
 
     def log_based_on_coverage(self, covered_lines, pattern, source_code_path, current_source_code_ast):
         if not covered_lines:
             self.log_not_covered_file(pattern, source_code_path)
-        elif pattern.line in covered_lines:
+        elif pattern.pattern_location.start_line in covered_lines:
             self.run_covered_line(pattern, source_code_path, current_source_code_ast)
         else:
             self.log_not_covered_line(pattern, source_code_path)
 
     def log_not_covered_line(self, pattern, source_code_path):
         self.logger.write_to_csv(
-            [pattern.operator, pattern.line, source_code_path, 'Line Is Not Covered', 0,
+            [pattern.operator, pattern.pattern_location.start_line, source_code_path, 'Line Is Not Covered', 0,
              '-'])
 
     def log_not_covered_file(self, pattern, source_code_path):
         self.logger.write_to_csv(
-            [pattern.operator, pattern.line, source_code_path, 'File Is not Covered', 0, '-'])
+            [pattern.operator, pattern.pattern_location.start_line, source_code_path, 'File Is not Covered', 0, '-'])
 
     def run_covered_line(self, pattern, source_code_path, current_source_code_ast):
         test_result = self.mutate_and_test(pattern, source_code_path, current_source_code_ast)
@@ -138,7 +149,7 @@ class MutationTesting:
             ratio_result = test_result[0]
             failed_tests_result = test_result[1]
         self.logger.write_to_csv(
-            [pattern.operator, pattern.line, source_code_path, 'Is Covered', ratio_result, failed_tests_result])
+            [pattern.operator, pattern.pattern_location.start_line, source_code_path, 'Is Covered', ratio_result, failed_tests_result])
 
     # These "for one file" are not used in CLI and are accessible only from the run.py script
     def get_test_result_for_one_file(self, test_module_path):

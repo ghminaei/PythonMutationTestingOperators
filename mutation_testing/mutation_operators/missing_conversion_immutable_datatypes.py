@@ -1,5 +1,5 @@
 from .base_operator import BaseOperator
-from .utils import is_node_type_call, is_node_literal_type, detect_argument_function_type_mismatch
+from .utils import is_node_type_call, is_node_literal_type, detect_argument_function_type_mismatch, is_node_literal
 
 
 class MissingConversionImmutableDatatypes(BaseOperator):
@@ -30,6 +30,13 @@ class MissingConversionImmutableDatatypes(BaseOperator):
         elif is_node_type_call(node, 'float'):
             if len(node.args) == 1 and is_node_literal_type(node.args[0], str):
                 return True
+
+        elif (is_node_type_call(node, 'str') or
+              is_node_type_call(node, 'float') or
+              is_node_type_call(node, 'int')):
+            if len(node.args) == 1 and not is_node_literal(node.args[0]):
+                return True
+
         return False
 
     @staticmethod

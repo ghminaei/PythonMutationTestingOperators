@@ -36,8 +36,9 @@ class PatternLocation:
 
 
 class Pattern:
-    def __init__(self, node, operator_name):
-        self.operator_name = operator_name
+    def __init__(self, node, operator):
+        self.operator = operator
+        self.operator_name = operator.get_operator_name()
         self.node = node
         self.pattern_location = PatternLocation()
 
@@ -56,8 +57,8 @@ class Pattern:
 
 
 class StaticPattern(Pattern):
-    def __init__(self, node, operator_name, is_only_static=True):
-        super().__init__(node, operator_name)
+    def __init__(self, node, operator, is_only_static=True):
+        super().__init__(node, operator)
         self.set_pattern_location()
         self.is_only_static = is_only_static
 
@@ -69,6 +70,6 @@ class StaticPattern(Pattern):
 
 
 class DynamicPattern(Pattern):
-    def __init__(self, node, operator_name, pattern_location):
-        super().__init__(node, operator_name)
+    def __init__(self, node, operator, pattern_location):
+        super().__init__(node, operator)
         self.pattern_location = pattern_location

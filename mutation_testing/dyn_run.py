@@ -44,8 +44,6 @@ def restore_original_files(directory, excluded_directories=None, excluded_files=
 
                 if os.path.exists(original_path):
                     os.replace(full_path, original_path)
-                    print(f"Restored: {original_filename}")
 
             elif filename.endswith("-dynapyt.json") and filename not in excluded_files:
                 os.remove(full_path)
-                print(f"Deleted: {filename}")
