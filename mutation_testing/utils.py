@@ -25,7 +25,7 @@ def copy_source_file(source_file):
     shutil.copyfile(original, target)
 
 
-DEFAULT_FIELDNAMES = ['operator', 'source_code_line', 'source_code_path', 'Coverage', 'Passed/All', 'Failed Tests']
+DEFAULT_FIELDNAMES = ['operator', 'source_code_line', 'source_code_path', 'Passed/All', 'Failed Tests']
 
 
 class MutationLogger:

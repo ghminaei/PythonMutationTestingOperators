@@ -20,7 +20,7 @@ class PatternDetector:
         return static_patterns
 
     @staticmethod
-    def get_dynamic_patterns(filename):
+    def get_dynamic_patterns(filename=DYNAMIC_PATTERN_FILENAME):
         dynamic_patterns = load_dynamic_patterns_from_file(filename)
         return dynamic_patterns
 
