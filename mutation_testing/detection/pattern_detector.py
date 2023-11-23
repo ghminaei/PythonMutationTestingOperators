@@ -10,12 +10,12 @@ class PatternDetector:
         self.equivalent_patterns = []
 
     @staticmethod
-    def get_static_patterns(node, operators):
+    def get_static_patterns(node, operators, filename):
         static_patterns = []
         for operator in operators:
             if operator.is_pattern(node):
                 static_pattern = StaticPattern(
-                    node, operator, operator.is_only_static)
+                    node, operator, filename, operator.is_only_static)
                 static_patterns.append(static_pattern)
         return static_patterns
 
@@ -24,8 +24,8 @@ class PatternDetector:
         dynamic_patterns = load_dynamic_patterns_from_file(filename)
         return dynamic_patterns
 
-    def detect(self, node):
-        static_patterns = self.get_static_patterns(node, self.operators)
+    def detect(self, node, filename):
+        static_patterns = self.get_static_patterns(node, self.operators, filename)
         dynamic_patterns = self.get_dynamic_patterns(self.dynamic_patterns_file)
 
         for static_pattern in static_patterns:

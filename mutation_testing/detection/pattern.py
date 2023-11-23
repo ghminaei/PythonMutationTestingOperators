@@ -57,12 +57,13 @@ class Pattern:
 
 
 class StaticPattern(Pattern):
-    def __init__(self, node, operator, is_only_static=True):
+    def __init__(self, node, operator, filename, is_only_static=True):
         super().__init__(node, operator)
-        self.set_pattern_location()
+        self.set_pattern_location(filename)
         self.is_only_static = is_only_static
 
-    def set_pattern_location(self):
+    def set_pattern_location(self, filename):
+        self.pattern_location.filename = filename
         self.pattern_location.start_line = self.node.lineno
         self.pattern_location.start_col = self.node.col_offset
         self.pattern_location.end_line = self.node.end_lineno

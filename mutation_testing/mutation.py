@@ -13,6 +13,8 @@ from mutation_testing.utils import revert_source_file, copy_source_file, \
 from mutation_testing.dyn_run import run_instrumentation, run_analysis, restore_original_files
 
 EQUIVALENT_PATTERNS_FILE = "equivalent_patterns.txt"
+TEST_SCRIPT_TEMPLATE = "dyn_test_script_template.tmp"
+TEST_SCRIPT_FILE = "dyn_test_script.py"
 
 DEFAULT_TEST_PATTERN = 'test_*.py'
 UNITTEST = 'unittest'
@@ -45,12 +47,12 @@ class MutationTesting:
         test_runner.create_test_suite(self.root_directory, self.test_file_pattern)
 
     @staticmethod
-    def detect_patterns(current_source_ast_tree):
+    def detect_patterns(current_source_ast_tree, current_source_code_path=None):
         ast_extractor = ASTExtractor()
         pattern_detector = PatternDetector(ALL_OPERATORS)
         ast_extractor.visit(current_source_ast_tree)
         for node in ast_extractor.get_nodes():
-            pattern_detector.detect(node)
+            pattern_detector.detect(node, current_source_code_path)
         return pattern_detector
 
     @staticmethod
@@ -80,7 +82,7 @@ class MutationTesting:
     # This is the main method that is called from the CLI
     def generate_test_script(self):
         current_path = str(pathlib.Path(__file__).parent.resolve())
-        with open(current_path + "/" + "dyn_test_script_template.tmp", 'r') as f:
+        with open(current_path + "/" + TEST_SCRIPT_TEMPLATE, 'r') as f:
             template = f.read()
         script = template.format(
             test_runner_type=self.test_runner,
@@ -88,13 +90,13 @@ class MutationTesting:
             test_file_pattern=self.test_file_pattern
         )
 
-        with open("dyn_test_script.py", 'w') as f:
+        with open(TEST_SCRIPT_FILE, 'w') as f:
             f.write(script)
 
     def run_dynapyt(self, python_files):
         run_instrumentation(python_files)
         self.generate_test_script()
-        run_analysis("dyn_test_script.py")
+        run_analysis(TEST_SCRIPT_FILE)
         restore_original_files(self.root_directory, self.exclude_directories, ["dyn_test_script.py"])
 
     def run(self):
@@ -109,7 +111,7 @@ class MutationTesting:
 
     def run_mutation_over_file(self, covered_lines_files, source_code_path):
         current_source_code_ast = self.__initialize_source_code(source_code_path)
-        pattern_detector = self.detect_patterns(current_source_code_ast)
+        pattern_detector = self.detect_patterns(current_source_code_ast, source_code_path)
         for pattern in pattern_detector.get_patterns():
             covered_lines = covered_lines_files.get(os.path.abspath(source_code_path))
             self.log_based_on_coverage(covered_lines, pattern, source_code_path, current_source_code_ast)
@@ -170,7 +172,7 @@ class MutationTesting:
 
     def run_for_one_file(self, source_code_path, test_module_path, operator_name):
         current_source_code_ast = self.__initialize_source_code(source_code_path)
-        pattern_detector = self.detect_patterns(current_source_code_ast)
+        pattern_detector = self.detect_patterns(current_source_code_ast, source_code_path)
         for pattern in pattern_detector.get_patterns():
             print("pattern: ", pattern.operator)
             coverage_data = self.get_coverage_for_one_file(test_module_path)
