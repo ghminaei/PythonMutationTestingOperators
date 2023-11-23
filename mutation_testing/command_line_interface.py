@@ -9,14 +9,9 @@ def main():
     parser.add_argument("-r", "--root-directory", required=True, help="Root directory of the Python project")
     parser.add_argument("-x", "--exclude-directories", nargs="+", help="Paths to the directories to be excluded")
     parser.add_argument("-m", "--test-runner", default="unittest", help="Choose between pytest and unittest")
-    parser.add_argument("-d", "--dynamic", help="Run dynamic analysis", action="store_true")
 
     args = parser.parse_args()
-
-    if args.dynamic:
-        run_dynamic_mutation_testing(args.root_directory, args.exclude_directories)
-    else:
-        run_mutation_testing(args.root_directory, args.exclude_directories, args.test_runner)
+    run_mutation_testing(args.root_directory, args.exclude_directories, args.test_runner)
 
 
 def get_all_file_names_in_dir(dir_path):
@@ -30,13 +25,7 @@ def get_all_file_names_in_dir(dir_path):
 def run_mutation_testing(root_directory, exclude_directories, test_runner):
     mutation_testing = MutationTesting(
         root_directory=root_directory, exclude_directories=exclude_directories, test_runner=test_runner)
-    mutation_testing.run()
-
-
-def run_dynamic_mutation_testing(root_directory, exclude_directories):
-    mutation_testing = MutationTesting(
-        root_directory=root_directory, exclude_directories=exclude_directories)
-    mutation_testing.run_dynapyt()
+    mutation_testing.run_dynamic_only()
 
 
 if __name__ == '__main__':
