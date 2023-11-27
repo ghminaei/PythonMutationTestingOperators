@@ -36,11 +36,12 @@ class PatternLocation:
 
 
 class Pattern:
-    def __init__(self, node, operator):
+    def __init__(self, node, operator, is_equivalent=None):
         self.operator = operator
         self.operator_name = operator.get_operator_name()
         self.node = node
         self.pattern_location = PatternLocation()
+        self.is_equivalent = is_equivalent
 
     def serialize_to_json(self):
         pattern_dict = {
@@ -71,6 +72,6 @@ class StaticPattern(Pattern):
 
 
 class DynamicPattern(Pattern):
-    def __init__(self, node, operator, pattern_location):
-        super().__init__(node, operator)
+    def __init__(self, node, operator, pattern_location, is_equivalent=None):
+        super().__init__(node, operator, is_equivalent)
         self.pattern_location = pattern_location

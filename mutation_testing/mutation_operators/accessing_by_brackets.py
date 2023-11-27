@@ -31,5 +31,23 @@ class AccessingByBrackets(BaseOperator):
         )
 
     @staticmethod
+    def is_dynamic_pattern(call_data):
+        if call_data.get("call").__name__ == 'get':
+            key = type(call_data.get("pos_args")[0])
+            base = call_data.get("call").__self__
+            if type(base) is dict and key in base.keys():
+                return True
+        return False
+
+    @staticmethod
+    def is_equivalent_pattern(call_data):
+        if call_data.get("call").__name__ == 'get':
+            key = type(call_data.get("pos_args")[0])
+            base = call_data.get("call").__self__
+            if type(base) is dict and key not in base.keys():
+                return True
+        return False
+
+    @staticmethod
     def get_operator_name():
         return 'Accessing By Brackets'

@@ -1,5 +1,5 @@
 from .base_operator import BaseOperator
-from .utils import is_node_type_call, detect_argument_function_type_mismatch
+from .utils import is_node_type_call, detect_argument_function_type_mismatch, detect_argument_function_type_match
 
 
 class MissingConversionGeneratorToList(BaseOperator):
@@ -21,6 +21,11 @@ class MissingConversionGeneratorToList(BaseOperator):
         if detect_argument_function_type_mismatch(call_data, "list", list):
             if is_arg_instance_of_map_or_range(call_data.get("pos_args")[0]):
                 return True
+        return False
+
+    @staticmethod
+    def is_equivalent_pattern(call_data):
+        return detect_argument_function_type_match(call_data, "list", list)
 
     @staticmethod
     def mutate(node):

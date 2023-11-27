@@ -29,6 +29,30 @@ class ForgettingAccessMode(BaseOperator):
     def get_operator_name():
         return 'Forgetting Access Mode'
 
+    @staticmethod
+    def is_dynamic_pattern(call_data):
+        mode = does_mode_argument_exist(call_data)
+        if mode and mode is not 'r':
+            return True
+        return False
+
+    @staticmethod
+    def is_equivalent_pattern(call_data):
+        mode = does_mode_argument_exist(call_data)
+        if mode and mode is 'r':
+            return True
+        return False
+
+
+def does_mode_argument_exist(call_data):
+    mode = None
+    if call_data.get("call").__name__ == 'open':
+        if call_data.get("keywords"):
+            mode = call_data.get("keywords").get("mode")
+        elif call_data.get("pos_args") and len(call_data.get("pos_args")) >= 2:
+            mode = call_data.get("pos_args")[1]
+    return mode
+
 
 def get_keyword(node, keyword_name):
     for keyword in node.keywords:

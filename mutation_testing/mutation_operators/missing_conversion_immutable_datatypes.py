@@ -1,5 +1,6 @@
 from .base_operator import BaseOperator
-from .utils import is_node_type_call, is_node_literal_type, detect_argument_function_type_mismatch, is_node_literal
+from .utils import (is_node_type_call, is_node_literal_type, detect_argument_function_type_mismatch, is_node_literal,
+                    detect_argument_function_type_match)
 
 
 class MissingConversionImmutableDatatypes(BaseOperator):
@@ -46,9 +47,17 @@ class MissingConversionImmutableDatatypes(BaseOperator):
     @staticmethod
     def is_dynamic_pattern(call_data):
         return (
-            detect_argument_function_type_mismatch(call_data, "str", str) or
-            detect_argument_function_type_mismatch(call_data, "float", float) or
-            detect_argument_function_type_mismatch(call_data, "int", int)
+                detect_argument_function_type_mismatch(call_data, "str", str) or
+                detect_argument_function_type_mismatch(call_data, "float", float) or
+                detect_argument_function_type_mismatch(call_data, "int", int)
+        )
+
+    @staticmethod
+    def is_equivalent_pattern(call_data):
+        return (
+                detect_argument_function_type_match(call_data, "str", str) or
+                detect_argument_function_type_match(call_data, "float", float) or
+                detect_argument_function_type_match(call_data, "int", int)
         )
 
     @staticmethod

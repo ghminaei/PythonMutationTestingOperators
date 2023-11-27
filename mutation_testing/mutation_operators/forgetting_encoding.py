@@ -90,5 +90,57 @@ class ForgettingEncoding(BaseOperator):
         return node
 
     @staticmethod
+    def is_dynamic_pattern(call_data):
+        if is_encoding_functions(call_data):
+            encoding = does_encoding_argument_exist(call_data)
+            if encoding and encoding is not 'utf-8':
+                return True
+        return False
+
+    @staticmethod
+    def is_equivalent_pattern(call_data):
+        if is_encoding_functions(call_data):
+            encoding = does_encoding_argument_exist(call_data)
+            if encoding and encoding is 'utf-8':
+                return True
+        return False
+
+    @staticmethod
     def get_operator_name():
         return 'Forgetting Encoding'
+
+
+def is_encoding_functions(call_data):
+    return (
+            has_name(call_data, 'encode') or
+            has_name(call_data, 'decode') or
+            has_name(call_data, 'open') or
+            has_name(call_data, 'bytes') or
+            has_name(call_data, 'bytearray') or
+            has_name(call_data, 'str')
+    )
+
+
+def has_name(call_data, name):
+    return call_data.get("call").__name__ == name
+
+
+function_arg_idx_map = {
+    "encode": 0,
+    "decode": 0,
+    "open": 2,
+    "bytes": 1,
+    "bytearray": 1,
+    "str": 1
+}
+
+
+def does_encoding_argument_exist(call_data):
+    encoding = None
+    func_name = call_data.get("call").__name__
+    possible_idx = function_arg_idx_map[func_name]
+    if call_data.get("keywords"):
+        encoding = call_data.get("keywords").get("encoding")
+    elif call_data.get("pos_args") and len(call_data.get("pos_args")) >= possible_idx + 1:
+        encoding = call_data.get("pos_args")[possible_idx]
+    return encoding

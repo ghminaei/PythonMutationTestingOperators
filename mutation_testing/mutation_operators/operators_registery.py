@@ -15,7 +15,7 @@ ALL_OPERATORS = [
     AccessingByBrackets,
     MultipleInheritance,
     ChangeUnpackingOrder,
-    DeletingAsyncKeyword,
+    # DeletingAsyncKeyword,
 ]
 
 

@@ -14,5 +14,9 @@ class BaseOperator:
         pass
 
     @staticmethod
+    def is_equivalent_pattern(call_data):
+        pass
+
+    @staticmethod
     def get_operator_name():
         raise NotImplementedError()
