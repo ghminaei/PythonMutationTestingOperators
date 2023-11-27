@@ -1,5 +1,4 @@
 import ast
-import inspect
 
 from mutation_testing.mutation_operators.base_operator import BaseOperator
 from mutation_testing.mutation_operators.utils import is_shared_methods_and_fields
