@@ -24,28 +24,6 @@ class PatternDetector:
         dynamic_patterns = load_dynamic_patterns_from_file(filename)
         return dynamic_patterns
 
-    def detect(self, node, filename):
-        static_patterns = self.get_static_patterns(node, self.operators, filename)
-        dynamic_patterns = self.get_dynamic_patterns(self.dynamic_patterns_file)
-
-        for static_pattern in static_patterns:
-            if static_pattern.is_only_static:
-                self.patterns.append(static_pattern)
-                continue
-            found_in_dynamic = False
-            for dynamic_pattern in dynamic_patterns:
-                if static_pattern == dynamic_pattern:
-                    self.patterns.append(static_pattern)
-                    found_in_dynamic = True
-                    break
-
-            if not found_in_dynamic:
-                self.equivalent_patterns.append(static_pattern)
-
-        for dynamic_pattern in dynamic_patterns:
-            if dynamic_pattern not in self.patterns:
-                self.patterns.append(dynamic_pattern)
-
     def get_patterns(self):
         return self.patterns
 

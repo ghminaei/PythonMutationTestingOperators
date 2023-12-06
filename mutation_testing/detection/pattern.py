@@ -34,6 +34,15 @@ class PatternLocation:
             int(self.end_col) == int(other.end_col)
         )
 
+    def get_unique_value(self):
+        return (
+            self.filename,
+            int(self.start_line),
+            int(self.start_col),
+            int(self.end_line),
+            int(self.end_col)
+        )
+
 
 class Pattern:
     def __init__(self, node, operator, is_equivalent=None):

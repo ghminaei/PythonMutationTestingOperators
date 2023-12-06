@@ -13,7 +13,7 @@ ALL_OPERATORS = [
     ForgettingAccessMode,
     ForgettingEncoding,
     AccessingByBrackets,
-    MultipleInheritance,
+    # MultipleInheritance,
     ChangeUnpackingOrder,
     # DeletingAsyncKeyword,
 ]

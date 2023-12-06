@@ -14,6 +14,7 @@ def has_attribute_call_with_var_or_str(node, attribute_name):
 
 
 class AccessingByBrackets(BaseOperator):
+    hook_name = 'post_call'
     @staticmethod
     def is_pattern(node):
         if is_node_call(node) and has_attribute_call_with_var_or_str(node, 'get'):
@@ -51,3 +52,7 @@ class AccessingByBrackets(BaseOperator):
     @staticmethod
     def get_operator_name():
         return 'Accessing By Brackets'
+
+    @staticmethod
+    def get_needed_node_type():
+        return ast.Call

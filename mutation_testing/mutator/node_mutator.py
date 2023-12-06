@@ -7,7 +7,7 @@ class NodeReplacer(ast.NodeTransformer):
         self.new_node = new_node
 
     def visit(self, node):
-        if node == self.node:
+        if ast.dump(node) == ast.dump(self.node):
             return self.new_node
         return self.generic_visit(node)
 

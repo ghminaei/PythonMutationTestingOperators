@@ -4,6 +4,7 @@ from .utils import is_node_type_call
 
 
 class ForgettingAccessMode(BaseOperator):
+    hook_name = 'post_call'
     @staticmethod
     def is_pattern(node):
         if is_node_type_call(node, 'open'):
@@ -42,6 +43,10 @@ class ForgettingAccessMode(BaseOperator):
         if mode and mode is 'r':
             return True
         return False
+
+    @staticmethod
+    def get_needed_node_type():
+        return ast.Call
 
 
 def does_mode_argument_exist(call_data):

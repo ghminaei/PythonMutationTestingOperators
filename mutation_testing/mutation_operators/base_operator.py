@@ -1,5 +1,6 @@
 class BaseOperator:
     is_only_static = True
+    hook_name = None
 
     @staticmethod
     def is_pattern(node):
@@ -20,3 +21,7 @@ class BaseOperator:
     @staticmethod
     def get_operator_name():
         raise NotImplementedError()
+
+    @staticmethod
+    def get_needed_node_type():
+        pass

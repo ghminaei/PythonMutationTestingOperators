@@ -1,6 +1,7 @@
 import ast
 import inspect
 
+
 def is_node_call(node):
     return isinstance(node, ast.Call)
 

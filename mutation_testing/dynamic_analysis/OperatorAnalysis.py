@@ -5,7 +5,8 @@ from dynapyt.utils.nodeLocator import get_node_by_location
 from dynapyt.instrument.IIDs import Location as DynLocation
 
 from mutation_testing.detection.pattern import PatternLocation, DynamicPattern
-from mutation_testing.detection.utils import store_dynamic_patterns_to_file, DYNAMIC_PATTERN_FILENAME
+from mutation_testing.detection.utils import (
+    store_dynamic_patterns_to_file, DYNAMIC_PATTERN_FILENAME, EQUIVALENT_PATTERN_FILENAME)
 from mutation_testing.mutation_operators import ALL_OPERATORS
 
 
@@ -13,7 +14,14 @@ class OperatorAnalysis(BaseAnalysis):
     def __init__(self):
         super(OperatorAnalysis, self).__init__()
         self.dynamic_patterns = []
-        self.operators = ALL_OPERATORS
+        self.operators = {}
+
+        for operator in ALL_OPERATORS:
+            if operator.hook_name not in self.operators.keys():
+                self.operators[operator.hook_name] = []
+            self.operators[operator.hook_name].append(operator)
+
+        self.unique_location_types = set()
 
     def post_call(
             self,
@@ -24,24 +32,58 @@ class OperatorAnalysis(BaseAnalysis):
             pos_args: Tuple,
             kw_args: Dict,
     ) -> Any:
-        call_data = {
-            "dyn_ast": dyn_ast,
-            "iid": iid,
-            "result": result,
-            "call": call,
-            "pos_args": pos_args,
-            "kw_args": kw_args,
-        }
-        for operator in self.operators:
-            if operator.is_dynamic_pattern(call_data):
-                pattern_location, node = self.get_pattern_location_node(dyn_ast, iid)
-                self.dynamic_patterns.append(
-                    DynamicPattern(node, operator, pattern_location)
-                )
-        return result
+        try:
+            call_data = {
+                "dyn_ast": dyn_ast,
+                "iid": iid,
+                "result": result,
+                "call": call,
+                "pos_args": pos_args,
+                "kw_args": kw_args,
+            }
+            for operator in self.operators['post_call']:
+                self.detect_pattern(operator, call_data)
+
+            return result
+        except Exception as e:
+            print("Exception in post_call hook", e)
+
+    def _return(
+            self,
+            dyn_ast: str,
+            iid: int,
+            function_iid: int,
+            value: Any
+    ) -> Any:
+        try:
+            dynamic_data = {
+                "dyn_ast": dyn_ast,
+                "iid": iid,
+                "function_iid": function_iid,
+                "value": value,
+            }
+            for operator in self.operators['_return']:
+                self.detect_pattern(operator, dynamic_data)
+            return value
+        except Exception as e:
+            print("Exception in _return hook", e)
+
+    def detect_pattern(self, operator, dynamic_data):
+        dyn_ast = dynamic_data['dyn_ast']
+        iid = dynamic_data['iid']
+        is_non_equivalent_pattern = operator.is_dynamic_pattern(dynamic_data)
+        is_equivalent_pattern = operator.is_equivalent_pattern(dynamic_data)
+        if is_equivalent_pattern or is_non_equivalent_pattern:
+            pattern_location, node = self.get_pattern_location_node(dyn_ast, iid)
+            if (pattern_location.get_unique_value(), is_equivalent_pattern) in self.unique_location_types:
+                return
+            self.unique_location_types.add((pattern_location.get_unique_value(), is_equivalent_pattern))
+            self.dynamic_patterns.append(
+                DynamicPattern(node, operator, pattern_location, is_equivalent_pattern)
+            )
 
     def end_execution(self) -> None:
-        store_dynamic_patterns_to_file(self.dynamic_patterns, DYNAMIC_PATTERN_FILENAME)
+        store_dynamic_patterns_to_file(self.dynamic_patterns, DYNAMIC_PATTERN_FILENAME, EQUIVALENT_PATTERN_FILENAME)
 
     def get_pattern_location_node(self, dyn_ast, iid):
         ast, iids = self._get_ast(dyn_ast)

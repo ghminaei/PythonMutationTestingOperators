@@ -3,6 +3,8 @@ from .base_operator import BaseOperator
 
 
 class ChangeUnpackingOrder(BaseOperator):
+    hook_name = '_return'
+
     @staticmethod
     def is_pattern(node):
         if isinstance(node, ast.Return):
@@ -17,7 +19,7 @@ class ChangeUnpackingOrder(BaseOperator):
 
     @staticmethod
     def is_dynamic_pattern(call_data):
-        if call_data.get("result") is tuple and len(call_data.get("result")) > 1:
+        if isinstance(call_data.get("value"), tuple) and len(call_data.get("value")) > 1:
             return True
         return False
 
@@ -28,3 +30,7 @@ class ChangeUnpackingOrder(BaseOperator):
     @staticmethod
     def get_operator_name():
         return 'Change Unpacking Order'
+
+    @staticmethod
+    def get_needed_node_type():
+        return ast.Return

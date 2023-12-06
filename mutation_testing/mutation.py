@@ -8,7 +8,6 @@ from mutation_testing.utils import revert_source_file, copy_source_file, \
     change_source_file, MutationLogger, get_python_files
 from mutation_testing.dyn_run import run_instrumentation, run_analysis, restore_original_files
 
-EQUIVALENT_PATTERNS_FILE = "equivalent_patterns.txt"
 TEST_SCRIPT_TEMPLATE = "dyn_test_script_template.tmp"
 TEST_SCRIPT_FILE = "dyn_test_script.py"
 
@@ -26,20 +25,29 @@ class MutationTesting:
         self.test_file_pattern = test_file_pattern
         self.test_runner = test_runner
         self.exclude_directories = exclude_directories
+        self.exclude_directories.append(TEST_SCRIPT_FILE)
         self.logger = MutationLogger()
 
     def run_dynamic_only(self):
         python_files = get_python_files(self.root_directory, self.exclude_directories)
         self.run_dynapyt(python_files)
         patterns = PatternDetector.get_dynamic_patterns()
-        for source_code_path in python_files:
-            self.run_for_current_file(patterns, source_code_path)
+        patterns_per_file = self.get_patterns_per_file(patterns)
+        for source_code_path in patterns_per_file.keys():
+            self.run_for_current_file(patterns_per_file[source_code_path], source_code_path)
+
+    @staticmethod
+    def get_patterns_per_file(patterns):
+        patterns_per_file = {}
+        for pattern in patterns:
+            if pattern.pattern_location.filename not in patterns_per_file.keys():
+                patterns_per_file[pattern.pattern_location.filename] = []
+            patterns_per_file[pattern.pattern_location.filename].append(pattern)
+        return patterns_per_file
 
     def run_for_current_file(self, patterns, source_code_path):
         current_source_code_ast = self.__initialize_source_code(source_code_path)
-        patterns_of_file = [
-            pattern for pattern in patterns if pattern.pattern_location.filename == source_code_path]
-        for pattern in patterns_of_file:
+        for pattern in patterns:
             self.mutate_for_current_pattern(current_source_code_ast, pattern, source_code_path)
 
     def mutate_for_current_pattern(self, current_source_code_ast, pattern, source_code_path):
@@ -55,7 +63,7 @@ class MutationTesting:
             ratio_result = test_result[0]
             failed_tests_result = test_result[1]
         self.logger.write_to_csv(
-            [pattern.operator, pattern.pattern_location.start_line, source_code_path,
+            [pattern.operator.get_operator_name(), pattern.pattern_location.start_line, source_code_path,
              ratio_result, failed_tests_result])
 
     def do_pattern_detection(self):

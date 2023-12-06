@@ -1,3 +1,5 @@
+import ast
+
 from .base_operator import BaseOperator
 from .utils import (is_node_type_call, is_node_literal_type, detect_argument_function_type_mismatch, is_node_literal,
                     detect_argument_function_type_match)
@@ -5,6 +7,7 @@ from .utils import (is_node_type_call, is_node_literal_type, detect_argument_fun
 
 class MissingConversionImmutableDatatypes(BaseOperator):
     is_only_static = False
+    hook_name = 'post_call'
 
     @staticmethod
     def is_pattern(node):
@@ -63,3 +66,7 @@ class MissingConversionImmutableDatatypes(BaseOperator):
     @staticmethod
     def get_operator_name():
         return 'Missing Conversion Immutable Datatypes'
+
+    @staticmethod
+    def get_needed_node_type():
+        return ast.Call

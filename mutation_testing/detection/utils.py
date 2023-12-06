@@ -1,26 +1,33 @@
 import json
 import libcst
-import ast
 
 from dynapyt.utils.nodeLocator import get_node_by_location
 from dynapyt.instrument.IIDs import Location as DynLocation
 
 from .pattern import PatternLocation, DynamicPattern
 from mutation_testing.mutation_operators import find_operator_by_name
+from mutation_testing.detection.node_finder import get_ast_node_by_location
 
 DYNAMIC_PATTERN_FILENAME = "dynamic_patterns_list.json"
+EQUIVALENT_PATTERN_FILENAME = "equivalent_patterns_list.json"
 
 
 def store_dynamic_patterns_to_file(
-        dynamic_patterns_list, filename=DYNAMIC_PATTERN_FILENAME):
-    dynamic_patterns_data = []
+        dynamic_patterns_list, filename=DYNAMIC_PATTERN_FILENAME, equivalent_filename=EQUIVALENT_PATTERN_FILENAME):
+    non_equivalent_patterns_data = []
+    equivalent_patterns_data = []
 
     for dynamic_pattern in dynamic_patterns_list:
         dynamic_pattern_data = json.loads(dynamic_pattern.serialize_to_json())
-        dynamic_patterns_data.append(dynamic_pattern_data)
+        if dynamic_pattern.is_equivalent:
+            equivalent_patterns_data.append(dynamic_pattern_data)
+        else:
+            non_equivalent_patterns_data.append(dynamic_pattern_data)
 
     with open(filename, 'w') as file:
-        json.dump(dynamic_patterns_data, file, indent=2)
+        json.dump(non_equivalent_patterns_data, file, indent=2)
+    with open(equivalent_filename, 'w') as file:
+        json.dump(equivalent_patterns_data, file, indent=2)
 
 
 def load_dynamic_patterns_from_file(filename=DYNAMIC_PATTERN_FILENAME):
@@ -39,8 +46,9 @@ def load_dynamic_patterns_from_file(filename=DYNAMIC_PATTERN_FILENAME):
                     end_line=pattern_location_data.get("end_line"),
                     end_col=pattern_location_data.get("end_col")
                 )
-                node = get_node_from_location(pattern_location)
+
                 operator = find_operator_by_name(pattern_data.get("operator_name"))
+                node = get_ast_node_by_location(pattern_location, operator.get_needed_node_type())
                 dynamic_pattern = DynamicPattern(
                     node=node,
                     operator=operator,

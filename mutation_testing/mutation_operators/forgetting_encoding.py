@@ -1,9 +1,10 @@
 import ast
 from .base_operator import BaseOperator
-from .utils import is_node_type_call
 
 
 class ForgettingEncoding(BaseOperator):
+    hook_name = 'post_call'
+
     @staticmethod
     def is_pattern(node):
         if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call):
@@ -109,6 +110,10 @@ class ForgettingEncoding(BaseOperator):
     def get_operator_name():
         return 'Forgetting Encoding'
 
+    @staticmethod
+    def get_needed_node_type():
+        return ast.Call
+
 
 def is_encoding_functions(call_data):
     return (
@@ -139,8 +144,8 @@ def does_encoding_argument_exist(call_data):
     encoding = None
     func_name = call_data.get("call").__name__
     possible_idx = function_arg_idx_map[func_name]
-    if call_data.get("keywords"):
-        encoding = call_data.get("keywords").get("encoding")
-    elif call_data.get("pos_args") and len(call_data.get("pos_args")) >= possible_idx + 1:
+    if call_data.get("kw_args"):
+        encoding = call_data.get("kw_args").get("encoding")
+    if not encoding and call_data.get("pos_args") and len(call_data.get("pos_args")) >= possible_idx + 1:
         encoding = call_data.get("pos_args")[possible_idx]
     return encoding
