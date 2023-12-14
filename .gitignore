@@ -9,6 +9,7 @@
 dynamic_patterns_list.json
 equivalent_patterns_list.json
 dyn_test_script.py
+one_file_test_script.py
 txt_results.txt
 csv_results.csv
 .idea/**/workspace.xml

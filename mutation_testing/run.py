@@ -5,7 +5,7 @@ for all the test cases.
 """
 
 from os import walk
-from mutation import MutationTestingVerifier
+from mutation_testing_verifier import MutationTestingVerifier
 
 
 def get_all_file_names_in_dir(dir_path):
