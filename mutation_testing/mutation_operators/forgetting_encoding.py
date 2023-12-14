@@ -1,5 +1,8 @@
 import ast
+
 from .base_operator import BaseOperator
+from mutation_testing.mutation_exceptions.operator_mutate_error import OperatorMutateError
+from mutation_testing.mutation_exceptions.operator_is_dynamic_error import OperatorIsDynamicError
 
 
 class ForgettingEncoding(BaseOperator):
@@ -65,44 +68,50 @@ class ForgettingEncoding(BaseOperator):
 
     @staticmethod
     def mutate(node):
-        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call):
-            if isinstance(node.value.func, ast.Name) or isinstance(node.value.func, ast.Attribute):
-                for keyword in node.value.keywords:
-                    if keyword.arg == "encoding":
-                        keyword.value = ast.Constant(value="utf-8", kind=None)
-                        return node
-                args = node.value.args
-                if len(args) >= 2 and isinstance(args[1], ast.Constant):
-                    args[1] = ast.Constant(value="utf-8", kind=None)
-                    return node
-        elif isinstance(node, ast.With):
-            for item in node.items:
-                if isinstance(item.context_expr, ast.Call):
-                    if isinstance(item.context_expr.func, ast.Name) or isinstance(item.context_expr.func,
-                                                                                  ast.Attribute):
-                        for keyword in item.context_expr.keywords:
-                            if keyword.arg == "encoding":
-                                keyword.value = ast.Constant(value="utf-8", kind=None)
-                                return node
-                        args = item.context_expr.args
-                        if len(args) >= 2 and isinstance(args[1], ast.Constant):
-                            args[1] = ast.Constant(value="utf-8", kind=None)
+        try:
+            if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call):
+                if isinstance(node.value.func, ast.Name) or isinstance(node.value.func, ast.Attribute):
+                    for keyword in node.value.keywords:
+                        if keyword.arg == "encoding":
+                            keyword.value = ast.Constant(value="utf-8", kind=None)
                             return node
-        return node
+                    args = node.value.args
+                    if len(args) >= 2 and isinstance(args[1], ast.Constant):
+                        args[1] = ast.Constant(value="utf-8", kind=None)
+                        return node
+            elif isinstance(node, ast.With):
+                for item in node.items:
+                    if isinstance(item.context_expr, ast.Call):
+                        if isinstance(item.context_expr.func, ast.Name) or isinstance(item.context_expr.func,
+                                                                                      ast.Attribute):
+                            for keyword in item.context_expr.keywords:
+                                if keyword.arg == "encoding":
+                                    keyword.value = ast.Constant(value="utf-8", kind=None)
+                                    return node
+                            args = item.context_expr.args
+                            if len(args) >= 2 and isinstance(args[1], ast.Constant):
+                                args[1] = ast.Constant(value="utf-8", kind=None)
+                                return node
+            return node
+        except Exception as e:
+            raise OperatorMutateError(e, ForgettingEncoding.get_operator_name(), node)
 
     @staticmethod
     def is_dynamic_pattern(call_data):
-        if is_encoding_functions(call_data):
-            encoding = does_encoding_argument_exist(call_data)
-            if encoding and encoding is not 'utf-8':
-                return True
-        return False
+        try:
+            if is_encoding_functions(call_data):
+                encoding = does_encoding_argument_exist(call_data)
+                if encoding and encoding != 'utf-8':
+                    return True
+            return False
+        except Exception as e:
+            raise OperatorIsDynamicError(e, ForgettingEncoding.get_operator_name(), call_data)
 
     @staticmethod
     def is_equivalent_pattern(call_data):
         if is_encoding_functions(call_data):
             encoding = does_encoding_argument_exist(call_data)
-            if encoding and encoding is 'utf-8':
+            if encoding and encoding == 'utf-8':
                 return True
         return False
 

@@ -1,7 +1,10 @@
 import ast
+
 from .base_operator import BaseOperator
 from .utils import is_node_type_call
-
+from mutation_testing.mutation_exceptions.operator_mutate_error import OperatorMutateError
+from mutation_testing.mutation_exceptions.operator_is_dynamic_error import OperatorIsDynamicError
+from mutation_testing.mutation_exceptions.mutation_exception import MutationException
 
 class ForgettingAccessMode(BaseOperator):
     hook_name = 'post_call'
@@ -18,13 +21,16 @@ class ForgettingAccessMode(BaseOperator):
 
     @staticmethod
     def mutate(node):
-        mode_keyword = get_keyword(node, 'mode')
-        mode_argument = get_mode_argument(node)
-        if mode_keyword:
-            change_access_mode(mode_keyword.value, 'r')
-        elif mode_argument:
-            change_access_mode(mode_argument, 'r')
-        return node
+        try:
+            mode_keyword = get_keyword(node, 'mode')
+            mode_argument = get_mode_argument(node)
+            if mode_keyword:
+                change_access_mode(mode_keyword.value, 'r')
+            elif mode_argument:
+                change_access_mode(mode_argument, 'r')
+            return node
+        except Exception as e:
+            raise OperatorMutateError(e, ForgettingAccessMode.get_operator_name(), node)
 
     @staticmethod
     def get_operator_name():
@@ -32,15 +38,18 @@ class ForgettingAccessMode(BaseOperator):
 
     @staticmethod
     def is_dynamic_pattern(call_data):
-        mode = does_mode_argument_exist(call_data)
-        if mode and mode is not 'r':
-            return True
-        return False
+        try:
+            mode = does_mode_argument_exist(call_data)
+            if mode and mode != 'r':
+                return True
+            return False
+        except Exception as e:
+            raise OperatorIsDynamicError(e, ForgettingAccessMode.get_operator_name(), call_data)
 
     @staticmethod
     def is_equivalent_pattern(call_data):
         mode = does_mode_argument_exist(call_data)
-        if mode and mode is 'r':
+        if mode and mode == 'r':
             return True
         return False
 
@@ -50,13 +59,16 @@ class ForgettingAccessMode(BaseOperator):
 
 
 def does_mode_argument_exist(call_data):
-    mode = None
-    if call_data.get("call").__name__ == 'open':
-        if call_data.get("keywords"):
-            mode = call_data.get("keywords").get("mode")
-        elif call_data.get("pos_args") and len(call_data.get("pos_args")) >= 2:
-            mode = call_data.get("pos_args")[1]
-    return mode
+    try:
+        mode = None
+        if call_data.get("call").__name__ == 'open':
+            if call_data.get("keywords"):
+                mode = call_data.get("keywords").get("mode")
+            elif call_data.get("pos_args") and len(call_data.get("pos_args")) >= 2:
+                mode = call_data.get("pos_args")[1]
+        return mode
+    except Exception as e:
+        raise MutationException("Error in 'does_mode_argument_exist' with call_data: {}".format(call_data), e)
 
 
 def get_keyword(node, keyword_name):

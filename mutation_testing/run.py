@@ -5,7 +5,7 @@ for all the test cases.
 """
 
 from os import walk
-from mutation import MutationTesting
+from mutation import MutationTestingVerifier
 
 
 def get_all_file_names_in_dir(dir_path):
@@ -13,6 +13,8 @@ def get_all_file_names_in_dir(dir_path):
     for (dir_root, dir_names, filenames) in walk(dir_path):
         file_names.extend(filenames)
         break
+    if '__init__.py' in file_names:
+        file_names.remove('__init__.py')
     return file_names
 
 
@@ -27,10 +29,11 @@ def run_for_operator(op_name_arg):
         print('Sample file: ', sample_file)
         test_code_file = sample_code_dir + '/test/' + 'test_' + sample_file
         source_code_file = sample_code_dir + '/code/' + sample_file
-        mutation_testing = MutationTesting(root_directory=sample_code_dir)
-        mutation_testing.run_for_one_file(source_code_file, test_code_file, op_name_arg)
+        mutation_testing = MutationTestingVerifier(source_code_file, test_code_file)
+        mutation_testing.run()
 
 
+# op_names = ['accessing_by_brackets']
 op_names = [
     'accessing_by_brackets', 'forgetting_access_mode', 'forgetting_encoding',
     'missing_conversion_to_list_samples', 'missing_conversion_immutable_datatypes_samples']

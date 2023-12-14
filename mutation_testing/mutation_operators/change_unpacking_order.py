@@ -14,13 +14,23 @@ class ChangeUnpackingOrder(BaseOperator):
 
     @staticmethod
     def mutate(node):
-        node.value.elts = node.value.elts[::-1]
+        try:
+            node.value.elts = node.value.elts[::-1]
+        except AttributeError as e:
+            print("AttributeError in ChangeUnpackingOrder mutate", e)
+        except Exception as e:
+            print("Exception in ChangeUnpackingOrder mutate", e)
         return node
 
     @staticmethod
     def is_dynamic_pattern(call_data):
-        if isinstance(call_data.get("value"), tuple) and len(call_data.get("value")) > 1:
-            return True
+        try:
+            if "value" not in call_data.keys():
+                raise AttributeError("call_data does not contain value key")
+            if isinstance(call_data.get("value"), tuple) and len(call_data.get("value")) > 1:
+                return True
+        except AttributeError as e:
+            print("AttributeError in ChangeUnpackingOrder is_dynamic_pattern", e)
         return False
 
     @staticmethod

@@ -2,6 +2,8 @@ import ast
 
 from .base_operator import BaseOperator
 from .utils import is_node_type_call, detect_argument_function_type_mismatch, detect_argument_function_type_match
+from mutation_testing.mutation_exceptions.operator_mutate_error import OperatorMutateError
+from mutation_testing.mutation_exceptions.operator_is_dynamic_error import OperatorIsDynamicError
 
 
 class MissingConversionGeneratorToList(BaseOperator):
@@ -20,10 +22,13 @@ class MissingConversionGeneratorToList(BaseOperator):
 
     @staticmethod
     def is_dynamic_pattern(call_data):
-        if detect_argument_function_type_mismatch(call_data, "list", list):
-            if is_arg_instance_map_range_dict_items(call_data.get("pos_args")[0]):
-                return True
-        return False
+        try:
+            if detect_argument_function_type_mismatch(call_data, "list", list):
+                if is_arg_instance_map_range_dict_items(call_data.get("pos_args")[0]):
+                    return True
+            return False
+        except Exception as e:
+            raise OperatorIsDynamicError(e, MissingConversionGeneratorToList.get_operator_name(), call_data)
 
     @staticmethod
     def is_equivalent_pattern(call_data):
@@ -31,7 +36,10 @@ class MissingConversionGeneratorToList(BaseOperator):
 
     @staticmethod
     def mutate(node):
-        return node.args[0]
+        try:
+            return node.args[0]
+        except Exception as e:
+            raise OperatorMutateError(e, MissingConversionGeneratorToList.get_operator_name(), node)
 
     @staticmethod
     def get_operator_name():

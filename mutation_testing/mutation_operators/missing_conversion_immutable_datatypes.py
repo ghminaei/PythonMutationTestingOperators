@@ -4,6 +4,9 @@ from .base_operator import BaseOperator
 from .utils import (is_node_type_call, is_node_literal_type, detect_argument_function_type_mismatch, is_node_literal,
                     detect_argument_function_type_match)
 
+from mutation_testing.mutation_exceptions.operator_mutate_error import OperatorMutateError
+from mutation_testing.mutation_exceptions.operator_is_dynamic_error import OperatorIsDynamicError
+
 
 class MissingConversionImmutableDatatypes(BaseOperator):
     is_only_static = False
@@ -45,15 +48,21 @@ class MissingConversionImmutableDatatypes(BaseOperator):
 
     @staticmethod
     def mutate(node):
-        return node.args[0]
+        try:
+            return node.args[0]
+        except Exception as e:
+            raise OperatorMutateError(e, MissingConversionImmutableDatatypes.get_operator_name(), node)
 
     @staticmethod
     def is_dynamic_pattern(call_data):
-        return (
-                detect_argument_function_type_mismatch(call_data, "str", str) or
-                detect_argument_function_type_mismatch(call_data, "float", float) or
-                detect_argument_function_type_mismatch(call_data, "int", int)
-        )
+        try:
+            return (
+                    detect_argument_function_type_mismatch(call_data, "str", str) or
+                    detect_argument_function_type_mismatch(call_data, "float", float) or
+                    detect_argument_function_type_mismatch(call_data, "int", int)
+            )
+        except Exception as e:
+            raise OperatorIsDynamicError(e, MissingConversionImmutableDatatypes.get_operator_name(), call_data)
 
     @staticmethod
     def is_equivalent_pattern(call_data):

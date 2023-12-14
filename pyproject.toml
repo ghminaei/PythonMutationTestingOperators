@@ -11,6 +11,7 @@ requests = "^2.31.0"
 ipython = "^8.14.0"
 coverage = "^7.2.7"
 pytest = "^7.4.0"
+dynapyt = "^1.6.0"
 
 
 [build-system]
