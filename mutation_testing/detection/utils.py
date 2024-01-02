@@ -7,9 +7,7 @@ from dynapyt.instrument.IIDs import Location as DynLocation
 from .pattern import PatternLocation, DynamicPattern
 from mutation_testing.mutation_operators import find_operator_by_name
 from mutation_testing.detection.node_finder import get_ast_node_by_location
-
-DYNAMIC_PATTERN_FILENAME = "dynamic_patterns_list.json"
-EQUIVALENT_PATTERN_FILENAME = "equivalent_patterns_list.json"
+from mutation_testing.constants import DYNAMIC_PATTERN_FILENAME, EQUIVALENT_PATTERN_FILENAME
 
 
 def store_dynamic_patterns_to_file(
@@ -24,9 +22,9 @@ def store_dynamic_patterns_to_file(
         else:
             non_equivalent_patterns_data.append(dynamic_pattern_data)
 
-    with open(filename, 'w') as file:
+    with open(filename, 'a+') as file:
         json.dump(non_equivalent_patterns_data, file, indent=2)
-    with open(equivalent_filename, 'w') as file:
+    with open(equivalent_filename, 'a+') as file:
         json.dump(equivalent_patterns_data, file, indent=2)
 
 

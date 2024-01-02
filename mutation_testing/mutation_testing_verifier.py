@@ -6,10 +6,7 @@ from mutation_testing.running_test_cases import UnittestRunner
 from mutation_testing.mutator import mutate_source_tree
 from mutation_testing.utils import revert_source_file, copy_source_file, change_source_file
 from mutation_testing.dyn_run import run_instrumentation, run_analysis, restore_original_files
-
-
-ONE_FILE_TEST_SCRIPT_TEMPLATE = 'one_file_test_script_template.tmp'
-TEST_SCRIPT_FILE = 'one_file_test_script.py'
+from mutation_testing.constants import ONE_FILE_TEST_SCRIPT_TEMPLATE, ONE_FILE_TEST_SCRIPT_FILE, SAMPLE_CODE_PATH
 
 
 class MutationTestingVerifier:
@@ -25,9 +22,9 @@ class MutationTestingVerifier:
 
     def run_dynapyt(self, source_code_path, test_file_path):
         run_instrumentation([source_code_path])
-        self.generate_code_script(test_file_path)
-        run_analysis(test_file_path)
-        restore_original_files("mutation_testing/tests/sample_codes")
+        script = self.generate_code_script(test_file_path)
+        run_analysis(script)
+        restore_original_files(SAMPLE_CODE_PATH)
 
     def run_mutation_testing(self, patterns, source_code_path):
         current_source_code_ast = self.__initialize_source_code(source_code_path)
@@ -54,8 +51,9 @@ class MutationTestingVerifier:
         with open(current_path + "/" + ONE_FILE_TEST_SCRIPT_TEMPLATE, 'r') as f:
             template = f.read()
         script = template.format(test_file_path=test_file_path)
-        with open(TEST_SCRIPT_FILE, 'w') as f:
+        with open(ONE_FILE_TEST_SCRIPT_FILE, 'w') as f:
             f.write(script)
+        return ONE_FILE_TEST_SCRIPT_FILE
 
     @staticmethod
     def mutate_code(pattern, current_source_code_ast):

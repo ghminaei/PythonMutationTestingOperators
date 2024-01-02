@@ -15,7 +15,11 @@ def get_all_file_names_in_dir(dir_path):
         break
     if '__init__.py' in file_names:
         file_names.remove('__init__.py')
-    return file_names
+    refined_file_names = []
+    for f in file_names:
+        if f.endswith('.py'):
+            refined_file_names.append(f)
+    return refined_file_names
 
 
 def run_for_operator(op_name_arg):
@@ -33,10 +37,10 @@ def run_for_operator(op_name_arg):
         mutation_testing.run()
 
 
-# op_names = ['accessing_by_brackets']
-op_names = [
-    'accessing_by_brackets', 'forgetting_access_mode', 'forgetting_encoding',
-    'missing_conversion_to_list_samples', 'missing_conversion_immutable_datatypes_samples']
+op_names = ['forgetting_access_mode']
+# op_names = [
+#     'accessing_by_brackets', 'forgetting_access_mode', 'forgetting_encoding',
+#     'missing_conversion_to_list_samples', 'missing_conversion_immutable_datatypes_samples']
 
 for op_name in op_names:
     print('Operator: ', op_name)

@@ -1,0 +1,16 @@
+# mutation testing process
+TEST_SCRIPT_TEMPLATE = "dyn_test_script_template.tmp"
+TEST_SCRIPT_FILE = "dyn_test_script.py"
+
+DEFAULT_TEST_PATTERN = 'test_*.py'
+UNITTEST = 'unittest'
+PYTEST = 'pytest'
+
+# mutation testing verifier
+ONE_FILE_TEST_SCRIPT_TEMPLATE = 'one_file_test_script_template.tmp'
+ONE_FILE_TEST_SCRIPT_FILE = 'one_file_test_script.py'
+SAMPLE_CODE_PATH = 'mutation_testing/tests/sample_codes'
+
+# pattern list
+DYNAMIC_PATTERN_FILENAME = "dynamic_patterns_list.json"
+EQUIVALENT_PATTERN_FILENAME = "equivalent_patterns_list.json"

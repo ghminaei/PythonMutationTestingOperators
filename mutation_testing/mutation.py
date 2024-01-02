@@ -8,12 +8,9 @@ from mutation_testing.utils import revert_source_file, copy_source_file, \
     change_source_file, MutationLogger, get_python_files
 from mutation_testing.dyn_run import run_instrumentation, run_analysis, restore_original_files
 
-TEST_SCRIPT_TEMPLATE = "dyn_test_script_template.tmp"
-TEST_SCRIPT_FILE = "dyn_test_script.py"
-
-DEFAULT_TEST_PATTERN = 'test_*.py'
-UNITTEST = 'unittest'
-PYTEST = 'pytest'
+from mutation_testing.constants import (
+    TEST_SCRIPT_TEMPLATE, TEST_SCRIPT_FILE, DEFAULT_TEST_PATTERN, PYTEST,
+    UNITTEST, EQUIVALENT_PATTERN_FILENAME, DYNAMIC_PATTERN_FILENAME)
 
 
 class MutationTesting:
@@ -31,6 +28,7 @@ class MutationTesting:
         self.logger = MutationLogger()
 
     def run_dynamic_only(self):
+        self.clean_previous_results()
         python_files = get_python_files(self.root_directory, self.exclude_directories)
         self.run_dynapyt(python_files)
         patterns = PatternDetector.get_dynamic_patterns()
@@ -117,3 +115,12 @@ class MutationTesting:
         self.generate_test_script()
         run_analysis(TEST_SCRIPT_FILE)
         restore_original_files(self.root_directory, self.exclude_directories, [TEST_SCRIPT_FILE])
+
+    @staticmethod
+    def clean_previous_results():
+        try:
+            pathlib.Path(EQUIVALENT_PATTERN_FILENAME).unlink()
+            pathlib.Path(DYNAMIC_PATTERN_FILENAME).unlink()
+            pathlib.Path(TEST_SCRIPT_FILE).unlink()
+        except FileNotFoundError:
+            pass
