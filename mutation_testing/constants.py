@@ -1,6 +1,6 @@
 # mutation testing process
-TEST_SCRIPT_TEMPLATE = "dyn_test_script_template.tmp"
-TEST_SCRIPT_FILE = "dyn_test_script.py"
+TEST_SCRIPT_TEMPLATE = "templates/dyn_test_script_template.tmp"
+TEST_SCRIPT_FILE = "templates/dyn_test_script.py"
 
 DEFAULT_TEST_PATTERN = 'test_*.py'
 UNITTEST = 'unittest'
@@ -14,3 +14,6 @@ SAMPLE_CODE_PATH = 'mutation_testing/tests/sample_codes'
 # pattern list
 DYNAMIC_PATTERN_FILENAME = "dynamic_patterns_list.json"
 EQUIVALENT_PATTERN_FILENAME = "equivalent_patterns_list.json"
+
+# report generation
+HTML_REPORT_FILENAME = "mutation_testing_report.html"

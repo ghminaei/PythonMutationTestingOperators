@@ -7,6 +7,7 @@ from mutation_testing.mutator import mutate_source_tree
 from mutation_testing.utils import revert_source_file, copy_source_file, \
     change_source_file, MutationLogger, get_python_files
 from mutation_testing.dyn_run import run_instrumentation, run_analysis, restore_original_files
+from report_generation.html_report_generator import generate_html_report
 
 from mutation_testing.constants import (
     TEST_SCRIPT_TEMPLATE, TEST_SCRIPT_FILE, DEFAULT_TEST_PATTERN, PYTEST,
@@ -35,6 +36,7 @@ class MutationTesting:
         patterns_per_file = self.get_patterns_per_file(patterns)
         for source_code_path in patterns_per_file.keys():
             self.run_for_current_file(patterns_per_file[source_code_path], source_code_path)
+        generate_html_report()
 
     @staticmethod
     def get_patterns_per_file(patterns):
