@@ -2,8 +2,7 @@ import ast
 
 from .base_operator import BaseOperator
 from .utils import is_node_call
-from mutation_testing.mutation_exceptions.operator_is_dynamic_error import OperatorIsDynamicError
-from mutation_testing.mutation_exceptions.operator_mutate_error import OperatorMutateError
+from mutation_testing.mutation_exceptions import OperatorIsDynamicError, OperatorMutateError, IsEquivalentError
 
 
 def has_attribute_call_with_var_or_str(node, attribute_name):
@@ -48,8 +47,8 @@ class AccessingByBrackets(BaseOperator):
                 if type(base) is dict and key in base.keys():
                     return True
         except AttributeError as e:
-            print("AttributeError in AccessingByBrackets is_dynamic_pattern", e)
-            return False
+            raise OperatorIsDynamicError(e, AccessingByBrackets.get_operator_name(), call_data)
+        return False
 
     @staticmethod
     def is_equivalent_pattern(call_data):
@@ -62,7 +61,7 @@ class AccessingByBrackets(BaseOperator):
                 if type(base) is dict and key not in base.keys():
                     return True
         except AttributeError as e:
-            print("AttributeError in AccessingByBrackets is_equivalent_pattern", e)
+            raise IsEquivalentError(e, AccessingByBrackets.get_operator_name(), call_data)
         return False
 
     @staticmethod

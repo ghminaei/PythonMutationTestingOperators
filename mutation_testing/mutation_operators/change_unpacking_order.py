@@ -1,5 +1,6 @@
 import ast
 from .base_operator import BaseOperator
+from mutation_testing.mutation_exceptions import OperatorIsDynamicError, OperatorMutateError
 
 
 class ChangeUnpackingOrder(BaseOperator):
@@ -16,10 +17,8 @@ class ChangeUnpackingOrder(BaseOperator):
     def mutate(node):
         try:
             node.value.elts = node.value.elts[::-1]
-        except AttributeError as e:
-            print("AttributeError in ChangeUnpackingOrder mutate", e)
         except Exception as e:
-            print("Exception in ChangeUnpackingOrder mutate", e)
+            raise OperatorMutateError(e, ChangeUnpackingOrder.get_operator_name(), node)
         return node
 
     @staticmethod
@@ -29,8 +28,8 @@ class ChangeUnpackingOrder(BaseOperator):
                 raise AttributeError("call_data does not contain value key")
             if isinstance(call_data.get("value"), tuple) and len(call_data.get("value")) > 1:
                 return True
-        except AttributeError as e:
-            print("AttributeError in ChangeUnpackingOrder is_dynamic_pattern", e)
+        except Exception as e:
+            raise OperatorIsDynamicError(e, ChangeUnpackingOrder.get_operator_name(), call_data)
         return False
 
     @staticmethod

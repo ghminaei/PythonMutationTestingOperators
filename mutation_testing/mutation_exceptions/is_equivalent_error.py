@@ -1,0 +1,11 @@
+from mutation_testing.mutation_exceptions.mutation_exception import MutationException
+
+
+class IsEquivalentError(MutationException):
+    def __init__(self, errors, mutation_operator, dynamic_data):
+        message = (
+            f"Operator {mutation_operator} could not detect equivalent dynamic pattern with data: {dynamic_data}. "
+            f"Errors are {errors}")
+        super().__init__(message, errors)
+        self.mutation_operator = mutation_operator
+        self.dynamic_data = dynamic_data

@@ -1,8 +1,7 @@
 import ast
 
 from .base_operator import BaseOperator
-from mutation_testing.mutation_exceptions.operator_mutate_error import OperatorMutateError
-from mutation_testing.mutation_exceptions.operator_is_dynamic_error import OperatorIsDynamicError
+from mutation_testing.mutation_exceptions import OperatorIsDynamicError, OperatorMutateError, IsEquivalentError
 
 
 class ForgettingEncoding(BaseOperator):
@@ -109,11 +108,14 @@ class ForgettingEncoding(BaseOperator):
 
     @staticmethod
     def is_equivalent_pattern(call_data):
-        if is_encoding_functions(call_data):
-            encoding = does_encoding_argument_exist(call_data)
-            if encoding and encoding == 'utf-8':
-                return True
-        return False
+        try:
+            if is_encoding_functions(call_data):
+                encoding = does_encoding_argument_exist(call_data)
+                if encoding and encoding == 'utf-8':
+                    return True
+            return False
+        except Exception as e:
+            raise IsEquivalentError(e, ForgettingEncoding.get_operator_name(), call_data)
 
     @staticmethod
     def get_operator_name():

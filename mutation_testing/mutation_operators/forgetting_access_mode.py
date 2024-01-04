@@ -2,9 +2,9 @@ import ast
 
 from .base_operator import BaseOperator
 from .utils import is_node_type_call
-from mutation_testing.mutation_exceptions.operator_mutate_error import OperatorMutateError
-from mutation_testing.mutation_exceptions.operator_is_dynamic_error import OperatorIsDynamicError
-from mutation_testing.mutation_exceptions.mutation_exception import MutationException
+from mutation_testing.mutation_exceptions import (
+    OperatorIsDynamicError, OperatorMutateError, IsEquivalentError, MutationException)
+
 
 class ForgettingAccessMode(BaseOperator):
     hook_name = 'post_call'
@@ -48,10 +48,13 @@ class ForgettingAccessMode(BaseOperator):
 
     @staticmethod
     def is_equivalent_pattern(call_data):
-        mode = does_mode_argument_exist(call_data)
-        if mode and mode == 'r':
-            return True
-        return False
+        try:
+            mode = does_mode_argument_exist(call_data)
+            if mode and mode == 'r':
+                return True
+            return False
+        except Exception as e:
+            raise IsEquivalentError(e, ForgettingAccessMode.get_operator_name(), call_data)
 
     @staticmethod
     def get_needed_node_type():

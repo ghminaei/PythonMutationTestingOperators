@@ -4,8 +4,7 @@ from .base_operator import BaseOperator
 from .utils import (is_node_type_call, is_node_literal_type, detect_argument_function_type_mismatch, is_node_literal,
                     detect_argument_function_type_match)
 
-from mutation_testing.mutation_exceptions.operator_mutate_error import OperatorMutateError
-from mutation_testing.mutation_exceptions.operator_is_dynamic_error import OperatorIsDynamicError
+from mutation_testing.mutation_exceptions import OperatorIsDynamicError, OperatorMutateError, IsEquivalentError
 
 
 class MissingConversionImmutableDatatypes(BaseOperator):
@@ -66,11 +65,14 @@ class MissingConversionImmutableDatatypes(BaseOperator):
 
     @staticmethod
     def is_equivalent_pattern(call_data):
-        return (
-                detect_argument_function_type_match(call_data, "str", str) or
-                detect_argument_function_type_match(call_data, "float", float) or
-                detect_argument_function_type_match(call_data, "int", int)
-        )
+        try:
+            return (
+                    detect_argument_function_type_match(call_data, "str", str) or
+                    detect_argument_function_type_match(call_data, "float", float) or
+                    detect_argument_function_type_match(call_data, "int", int)
+            )
+        except Exception as e:
+            raise IsEquivalentError(e, MissingConversionImmutableDatatypes.get_operator_name(), call_data)
 
     @staticmethod
     def get_operator_name():
