@@ -22,9 +22,22 @@ def store_dynamic_patterns_to_file(
         else:
             non_equivalent_patterns_data.append(dynamic_pattern_data)
 
-    with open(filename, 'a+') as file:
+    try:
+        with open(filename, 'r') as file:
+            pre_non_equivalent = json.loads(file.read())
+
+        with open(equivalent_filename, 'r') as file:
+            pre_equivalent = json.loads(file.read())
+    except FileNotFoundError:
+        pre_non_equivalent = []
+        pre_equivalent = []
+
+    pre_equivalent.extend(equivalent_patterns_data)
+    pre_non_equivalent.extend(non_equivalent_patterns_data)
+
+    with open(filename, 'w+') as file:
         json.dump(non_equivalent_patterns_data, file, indent=2)
-    with open(equivalent_filename, 'a+') as file:
+    with open(equivalent_filename, 'w+') as file:
         json.dump(equivalent_patterns_data, file, indent=2)
 
 
@@ -46,7 +59,11 @@ def load_dynamic_patterns_from_file(filename=DYNAMIC_PATTERN_FILENAME):
                 )
 
                 operator = find_operator_by_name(pattern_data.get("operator_name"))
-                node = get_ast_node_by_location(pattern_location, operator.get_needed_node_type())
+                node = get_ast_node_by_location(
+                    pattern_location,
+                    operator.get_needed_node_type(),
+                    operator.get_needed_node_type_name()
+                )
                 dynamic_pattern = DynamicPattern(
                     node=node,
                     operator=operator,

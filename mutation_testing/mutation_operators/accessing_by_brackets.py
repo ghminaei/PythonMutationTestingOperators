@@ -7,8 +7,10 @@ from mutation_testing.mutation_exceptions import OperatorIsDynamicError, Operato
 
 def has_attribute_call_with_var_or_str(node, attribute_name):
     if isinstance(node.func, ast.Attribute):
-        if isinstance(node.func.value, ast.Name) and len(node.args) > 0 and isinstance(node.args[0],
-                                                                                       (ast.Str, ast.Name)):
+        if (isinstance(
+                node.func.value, ast.Name) and
+                len(node.args) > 0 and
+                isinstance(node.args[0], (ast.Str, ast.Name))):
             if node.func.attr == attribute_name:
                 return True
     return False
@@ -41,8 +43,9 @@ class AccessingByBrackets(BaseOperator):
         try:
             if "call" not in call_data.keys():
                 raise AttributeError("call_data does not contain call key")
-            if call_data.get("call").__name__ == 'get':
-                key = type(call_data.get("pos_args")[0])
+            name = getattr(call_data.get("call"), '__name__', None)
+            if name == 'get':
+                key = call_data.get("pos_args")[0]
                 base = call_data.get("call").__self__
                 if type(base) is dict and key in base.keys():
                     return True
@@ -56,7 +59,7 @@ class AccessingByBrackets(BaseOperator):
             if "call" not in call_data.keys():
                 raise AttributeError("call_data does not contain call key")
             if call_data.get("call").__name__ == 'get':
-                key = type(call_data.get("pos_args")[0])
+                key = call_data.get("pos_args")[0]
                 base = call_data.get("call").__self__
                 if type(base) is dict and key not in base.keys():
                     return True
@@ -71,3 +74,7 @@ class AccessingByBrackets(BaseOperator):
     @staticmethod
     def get_needed_node_type():
         return ast.Call
+
+    @staticmethod
+    def get_needed_node_type_name():
+        return 'get'

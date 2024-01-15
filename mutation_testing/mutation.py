@@ -29,7 +29,6 @@ class MutationTesting:
         self.logger = MutationLogger()
 
     def run_dynamic_only(self):
-        self.clean_previous_results()
         python_files = get_python_files(self.root_directory, self.exclude_directories)
         self.run_dynapyt(python_files)
         patterns = PatternDetector.get_dynamic_patterns()
@@ -117,12 +116,3 @@ class MutationTesting:
         self.generate_test_script()
         run_analysis(TEST_SCRIPT_FILE)
         restore_original_files(self.root_directory, self.exclude_directories, [TEST_SCRIPT_FILE])
-
-    @staticmethod
-    def clean_previous_results():
-        try:
-            pathlib.Path(EQUIVALENT_PATTERN_FILENAME).unlink()
-            pathlib.Path(DYNAMIC_PATTERN_FILENAME).unlink()
-            pathlib.Path(TEST_SCRIPT_FILE).unlink()
-        except FileNotFoundError:
-            pass

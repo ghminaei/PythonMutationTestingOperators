@@ -8,7 +8,7 @@ from mutation_testing.detection.pattern import PatternLocation, DynamicPattern
 from mutation_testing.detection.utils import (
     store_dynamic_patterns_to_file, DYNAMIC_PATTERN_FILENAME, EQUIVALENT_PATTERN_FILENAME)
 from mutation_testing.mutation_operators import ALL_OPERATORS
-from mutation_testing.mutation_exceptions.post_call_analysis_error import PostCallAnalysisError
+from mutation_testing.mutation_exceptions import PostCallAnalysisError, ReturnAnalysisError
 
 
 class OperatorAnalysis(BaseAnalysis):
@@ -42,12 +42,14 @@ class OperatorAnalysis(BaseAnalysis):
                 "pos_args": pos_args,
                 "kw_args": kw_args,
             }
-            for operator in self.operators['post_call']:
+            for operator in self.operators.get('post_call', []):
                 self.detect_pattern(operator, call_data)
 
         except Exception as e:
             loc, _ = self.get_pattern_location_node(dyn_ast, iid)
-            raise PostCallAnalysisError(e, operator, call_data, loc.serialize_to_dict())
+            post_call_analysis_error = PostCallAnalysisError(e, operator, call_data, loc.serialize_to_dict())
+            print(post_call_analysis_error)
+
         return result
 
     def _return(
@@ -55,6 +57,7 @@ class OperatorAnalysis(BaseAnalysis):
             dyn_ast: str,
             iid: int,
             function_iid: int,
+            function_name: str,
             value: Any
     ) -> Any:
         try:
@@ -62,13 +65,17 @@ class OperatorAnalysis(BaseAnalysis):
                 "dyn_ast": dyn_ast,
                 "iid": iid,
                 "function_iid": function_iid,
+                "function_name": function_name,
                 "value": value,
             }
-            for operator in self.operators['_return']:
+            for operator in self.operators.get('_return', []):
                 self.detect_pattern(operator, dynamic_data)
             return value
         except Exception as e:
-            print("Exception in _return hook:", e)
+            loc, _ = self.get_pattern_location_node(dyn_ast, iid)
+            return_analysis_error = ReturnAnalysisError(e, operator, dynamic_data, loc.serialize_to_dict())
+            print(return_analysis_error)
+            return value
 
     def detect_pattern(self, operator, dynamic_data):
         dyn_ast = dynamic_data['dyn_ast']

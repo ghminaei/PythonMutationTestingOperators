@@ -1,13 +1,13 @@
 # mutation testing process
 TEST_SCRIPT_TEMPLATE = "templates/dyn_test_script_template.tmp"
-TEST_SCRIPT_FILE = "templates/dyn_test_script.py"
+TEST_SCRIPT_FILE = "dyn_test_script.py"
 
 DEFAULT_TEST_PATTERN = 'test_*.py'
 UNITTEST = 'unittest'
 PYTEST = 'pytest'
 
 # mutation testing verifier
-ONE_FILE_TEST_SCRIPT_TEMPLATE = 'one_file_test_script_template.tmp'
+ONE_FILE_TEST_SCRIPT_TEMPLATE = 'templates/one_file_test_script_template.tmp'
 ONE_FILE_TEST_SCRIPT_FILE = 'one_file_test_script.py'
 SAMPLE_CODE_PATH = 'mutation_testing/tests/sample_codes'
 

@@ -25,3 +25,7 @@ class BaseOperator:
     @staticmethod
     def get_needed_node_type():
         pass
+
+    @staticmethod
+    def get_needed_node_type_name():
+        pass

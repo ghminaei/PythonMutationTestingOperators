@@ -33,11 +33,13 @@ def run_for_operator(op_name_arg):
         print('Sample file: ', sample_file)
         test_code_file = sample_code_dir + '/test/' + 'test_' + sample_file
         source_code_file = sample_code_dir + '/code/' + sample_file
+        if sample_file != "var_dict.py" and sample_file != "access_by_str.py":
+            continue
         mutation_testing = MutationTestingVerifier(source_code_file, test_code_file)
         mutation_testing.run()
 
 
-op_names = ['forgetting_access_mode']
+op_names = ['accessing_by_brackets']
 # op_names = [
 #     'accessing_by_brackets', 'forgetting_access_mode', 'forgetting_encoding',
 #     'missing_conversion_to_list_samples', 'missing_conversion_immutable_datatypes_samples']
