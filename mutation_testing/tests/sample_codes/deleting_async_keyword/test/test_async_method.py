@@ -1,11 +1,9 @@
 import unittest
-import asyncio
 
-from mutation_testing.tests.sample_codes.deleting_async_keyword.code.async_method import MyClass
+from mutation_testing.tests.sample_codes.deleting_async_keyword.code.async_method import func
 
 
 class TestAsyncMethod(unittest.TestCase):
     def test_async_method(self):
-        my_instance = MyClass()
-        result = asyncio.run(my_instance.async_method())
+        result = func()
         self.assertEqual(result, "Async method executed: Parameter")

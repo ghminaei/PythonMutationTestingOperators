@@ -79,8 +79,8 @@ class OperatorAnalysis(BaseAnalysis):
             return value
 
     def detect_pattern(self, operator, dynamic_data):
-        dyn_ast = dynamic_data['dyn_ast']
-        iid = dynamic_data['iid']
+        dyn_ast = dynamic_data.get('dyn_ast')
+        iid = dynamic_data.get('iid')
         is_non_equivalent_pattern = operator.is_dynamic_pattern(dynamic_data)
         is_equivalent_pattern = operator.is_equivalent_pattern(dynamic_data)
         if is_equivalent_pattern or is_non_equivalent_pattern:
@@ -90,6 +90,12 @@ class OperatorAnalysis(BaseAnalysis):
                 class_name = call_class.__name__
                 pattern_location = PatternLocation(filename=file_name, node_name=class_name)
                 node = call_class
+            elif operator.get_operator_name() == 'Deleting Async Keyword':
+                call_coroutine = dynamic_data.get("call")
+                file_name = inspect.getfile(call_coroutine)
+                function_name = call_coroutine.__name__
+                pattern_location = PatternLocation(filename=file_name, node_name=function_name)
+                node = call_coroutine
             else:
                 pattern_location, node = self.get_pattern_location_node(dyn_ast, iid)
             if (pattern_location.get_unique_value(), is_equivalent_pattern) in self.unique_location_types:

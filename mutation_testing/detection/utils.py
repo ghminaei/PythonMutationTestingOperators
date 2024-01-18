@@ -47,7 +47,7 @@ def load_dynamic_patterns_from_file(filename=DYNAMIC_PATTERN_FILENAME):
     dynamic_patterns_list = []
 
     try:
-        with open(filename, 'r') as file:
+        with (open(filename, 'r') as file):
             dynamic_patterns_data = json.load(file)
 
             for pattern_data in dynamic_patterns_data:
@@ -61,7 +61,7 @@ def load_dynamic_patterns_from_file(filename=DYNAMIC_PATTERN_FILENAME):
                 )
 
                 operator = find_operator_by_name(pattern_data.get("operator_name"))
-                if operator.get_operator_name() == 'Multiple Inheritance':
+                if (operator.get_operator_name() == 'Multiple Inheritance') or (operator.get_operator_name() == 'Deleting Async Keyword'):
                     node_name = pattern_location_data.get("node_name")
                     node = get_ast_node_by_name(
                         node_name,
