@@ -1,4 +1,5 @@
 from typing import Any, Callable, Dict, Tuple
+import inspect
 
 from dynapyt.analyses.BaseAnalysis import BaseAnalysis
 from dynapyt.utils.nodeLocator import get_node_by_location
@@ -83,7 +84,14 @@ class OperatorAnalysis(BaseAnalysis):
         is_non_equivalent_pattern = operator.is_dynamic_pattern(dynamic_data)
         is_equivalent_pattern = operator.is_equivalent_pattern(dynamic_data)
         if is_equivalent_pattern or is_non_equivalent_pattern:
-            pattern_location, node = self.get_pattern_location_node(dyn_ast, iid)
+            if operator.get_operator_name() == 'Multiple Inheritance':
+                call_class = dynamic_data.get("call")
+                file_name = inspect.getfile(call_class)
+                class_name = call_class.__name__
+                pattern_location = PatternLocation(filename=file_name, node_name=class_name)
+                node = call_class
+            else:
+                pattern_location, node = self.get_pattern_location_node(dyn_ast, iid)
             if (pattern_location.get_unique_value(), is_equivalent_pattern) in self.unique_location_types:
                 return
             self.unique_location_types.add((pattern_location.get_unique_value(), is_equivalent_pattern))

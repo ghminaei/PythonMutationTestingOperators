@@ -8,6 +8,7 @@ from mutation_testing.mutation_exceptions import (
 
 class ForgettingAccessMode(BaseOperator):
     hook_name = 'post_call'
+
     @staticmethod
     def is_pattern(node):
         if is_node_type_call(node, 'open'):

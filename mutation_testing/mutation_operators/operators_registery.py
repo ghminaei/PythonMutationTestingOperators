@@ -8,13 +8,13 @@ from .change_unpacking_order import ChangeUnpackingOrder
 from .deleting_async_keyword import DeletingAsyncKeyword
 
 ALL_OPERATORS = [
-    MissingConversionGeneratorToList,
-    MissingConversionImmutableDatatypes,
-    ForgettingAccessMode,
-    ForgettingEncoding,
-    AccessingByBrackets,
-    # MultipleInheritance,
-    ChangeUnpackingOrder,
+    # MissingConversionGeneratorToList,
+    # MissingConversionImmutableDatatypes,
+    # ForgettingAccessMode,
+    # ForgettingEncoding,
+    # AccessingByBrackets,
+    MultipleInheritance,
+    # ChangeUnpackingOrder,
     # DeletingAsyncKeyword,
 ]
 

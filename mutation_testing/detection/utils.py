@@ -6,7 +6,7 @@ from dynapyt.instrument.IIDs import Location as DynLocation
 
 from .pattern import PatternLocation, DynamicPattern
 from mutation_testing.mutation_operators import find_operator_by_name
-from mutation_testing.detection.node_finder import get_ast_node_by_location
+from mutation_testing.detection.node_finder import get_ast_node_by_location, get_ast_node_by_name
 from mutation_testing.constants import DYNAMIC_PATTERN_FILENAME, EQUIVALENT_PATTERN_FILENAME
 
 
@@ -25,20 +25,22 @@ def store_dynamic_patterns_to_file(
     try:
         with open(filename, 'r') as file:
             pre_non_equivalent = json.loads(file.read())
+    except FileNotFoundError:
+        pre_non_equivalent = []
 
+    try:
         with open(equivalent_filename, 'r') as file:
             pre_equivalent = json.loads(file.read())
     except FileNotFoundError:
-        pre_non_equivalent = []
         pre_equivalent = []
 
     pre_equivalent.extend(equivalent_patterns_data)
     pre_non_equivalent.extend(non_equivalent_patterns_data)
 
     with open(filename, 'w+') as file:
-        json.dump(non_equivalent_patterns_data, file, indent=2)
+        json.dump(pre_non_equivalent, file, indent=2)
     with open(equivalent_filename, 'w+') as file:
-        json.dump(equivalent_patterns_data, file, indent=2)
+        json.dump(pre_equivalent, file, indent=2)
 
 
 def load_dynamic_patterns_from_file(filename=DYNAMIC_PATTERN_FILENAME):
@@ -59,11 +61,23 @@ def load_dynamic_patterns_from_file(filename=DYNAMIC_PATTERN_FILENAME):
                 )
 
                 operator = find_operator_by_name(pattern_data.get("operator_name"))
-                node = get_ast_node_by_location(
-                    pattern_location,
-                    operator.get_needed_node_type(),
-                    operator.get_needed_node_type_name()
-                )
+                if operator.get_operator_name() == 'Multiple Inheritance':
+                    node_name = pattern_location_data.get("node_name")
+                    node = get_ast_node_by_name(
+                        node_name,
+                        pattern_location.filename,
+                        operator.get_needed_node_type()
+                    )
+                    pattern_location.start_line = node.lineno
+                    pattern_location.start_col = node.col_offset
+                    pattern_location.end_line = node.end_lineno
+                    pattern_location.end_col = node.col_offset
+                else:
+                    node = get_ast_node_by_location(
+                        pattern_location,
+                        operator.get_needed_node_type(),
+                        operator.get_needed_node_type_name()
+                    )
                 dynamic_pattern = DynamicPattern(
                     node=node,
                     operator=operator,

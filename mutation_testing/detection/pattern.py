@@ -8,13 +8,15 @@ class PatternLocation:
             start_line=None,
             start_col=None,
             end_line=None,
-            end_col=None
+            end_col=None,
+            node_name=None
     ):
         self.filename = filename
         self.start_line = start_line
         self.start_col = start_col
         self.end_line = end_line
         self.end_col = end_col
+        self.node_name = node_name
 
     def serialize_to_dict(self):
         return {
@@ -22,7 +24,8 @@ class PatternLocation:
             "start_line": self.start_line,
             "start_col": self.start_col,
             "end_line": self.end_line,
-            "end_col": self.end_col
+            "end_col": self.end_col,
+            "node_name": self.node_name
         }
 
     def __eq__(self, other):
@@ -31,16 +34,18 @@ class PatternLocation:
             int(self.start_line) == int(other.start_line) and
             int(self.start_col) == int(other.start_col) and
             int(self.end_line) == int(other.end_line) and
-            int(self.end_col) == int(other.end_col)
+            int(self.end_col) == int(other.end_col) and
+            self.node_name == other.node_name
         )
 
     def get_unique_value(self):
         return (
             self.filename,
-            int(self.start_line),
-            int(self.start_col),
-            int(self.end_line),
-            int(self.end_col)
+            int(self.start_line) if self.start_line else None,
+            int(self.start_col) if self.start_col else None,
+            int(self.end_line) if self.end_line else None,
+            int(self.end_col) if self.end_col else None,
+            self.node_name
         )
 
 

@@ -8,10 +8,9 @@ from mutation_testing.utils import revert_source_file, copy_source_file, \
     change_source_file, MutationLogger, get_python_files
 from mutation_testing.dyn_run import run_instrumentation, run_analysis, restore_original_files
 from report_generation.html_report_generator import generate_html_report
-
 from mutation_testing.constants import (
-    TEST_SCRIPT_TEMPLATE, TEST_SCRIPT_FILE, DEFAULT_TEST_PATTERN, PYTEST,
-    UNITTEST, EQUIVALENT_PATTERN_FILENAME, DYNAMIC_PATTERN_FILENAME)
+    TEST_SCRIPT_TEMPLATE, TEST_SCRIPT_FILE, DEFAULT_TEST_PATTERN, PYTEST, UNITTEST)
+from mutation_testing.mutation_exceptions import MutationException
 
 
 class MutationTesting:
@@ -88,8 +87,12 @@ class MutationTesting:
 
     @staticmethod
     def mutate_code(pattern, current_source_code_ast):
-        mutated_tree = mutate_source_tree(
-            pattern.node, pattern.operator.mutate(pattern.node), current_source_code_ast)
+        try:
+            mutated_tree = mutate_source_tree(
+                pattern.node, pattern.operator.mutate(pattern.node), current_source_code_ast)
+        except MutationException as e:
+            print(e.message)
+            return current_source_code_ast
         return ast.unparse(mutated_tree)
 
     def get_test_result(self):

@@ -19,14 +19,16 @@ def is_node_literal(node):
 
 
 def detect_argument_function_type_mismatch(call_data, func_name, arg_type):
-    if call_data.get("call").__name__ == func_name:
+    call = call_data.get("call")
+    if getattr(call, '__name__', None) == func_name:
         if type(call_data.get("pos_args")[0]) is not arg_type:
             return True
     return False
 
 
 def detect_argument_function_type_match(call_data, func_name, arg_type):
-    if call_data.get("call").__name__ == func_name:
+    call = call_data.get("call")
+    if getattr(call, '__name__', None) == func_name:
         if type(call_data.get("pos_args")[0]) is arg_type:
             return True
     return False

@@ -28,6 +28,20 @@ class LocationVisitor(ast.NodeVisitor):
         return hasattr(node, 'func') and hasattr(node.func, 'attr') and node.func.attr == node_type_name
 
 
+class NameVisitor(ast.NodeVisitor):
+    def __init__(self, node_name, node_type):
+        self.node_name = node_name
+        self.node_type = node_type
+        self.found_node = None
+
+    def visit(self, node):
+        if hasattr(node, 'name') and node.name == self.node_name:
+            if self.node_type is None or isinstance(node, self.node_type):
+                self.found_node = node
+
+        self.generic_visit(node)
+
+
 def get_ast_node_by_location(pattern_location, node_type=None, node_type_name=None):
     filename = pattern_location.filename
     start_line = pattern_location.start_line
@@ -36,6 +50,16 @@ def get_ast_node_by_location(pattern_location, node_type=None, node_type_name=No
         source_code = f.read()
     source_code_tree = ast.parse(source_code)
     visitor = LocationVisitor((start_line, start_col), node_type=node_type, node_type_name=node_type_name)
+    visitor.visit(source_code_tree)
+    found_node = visitor.found_node
+    return found_node
+
+
+def get_ast_node_by_name(node_name, filename, node_type):
+    with open(filename) as f:
+        source_code = f.read()
+    source_code_tree = ast.parse(source_code)
+    visitor = NameVisitor(node_name, node_type)
     visitor.visit(source_code_tree)
     found_node = visitor.found_node
     return found_node
