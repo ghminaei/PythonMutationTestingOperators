@@ -1,5 +1,5 @@
-from .operators_registery import ALL_OPERATORS
-from .operators_registery import find_operator_by_name
+from .base_operator import BaseMutationOperator
+from .base_operator import PatternStatus
 from .missing_conversion_generator_to_list import MissingConversionGeneratorToList
 from .missing_conversion_immutable_datatypes import MissingConversionImmutableDatatypes
 from .forgetting_access_mode import ForgettingAccessMode

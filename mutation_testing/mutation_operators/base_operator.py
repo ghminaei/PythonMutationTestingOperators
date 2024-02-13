@@ -1,31 +1,51 @@
-class BaseOperator:
-    is_only_static = True
-    hook_name = None
+from enum import Enum
+import ast
+
+
+class PatternStatus(Enum):
+    STATIC = 'STATIC'
+    DYNAMIC = 'DYNAMIC'
+    EQUIVALENT = 'EQUIVALENT'
+    NOT_FOUND = 'NOT_FOUND'
+
+
+class BaseMutationOperator:
+    def __init__(
+            self,
+            hook_name: str = None,
+            static_analysis: bool = False,
+            dynamic_analysis: bool = False,
+            node_type=None,
+            node_name: str = None,
+    ) -> None:
+        self.hook_name = hook_name
+        self.static_analysis = static_analysis
+        self.dynamic_analysis = dynamic_analysis
+        self.node_type = node_type
+        self.node_name = node_name
+
+        if dynamic_analysis and not hook_name:
+            raise ValueError('hook_name must be set if dynamic_analysis is True')
 
     @staticmethod
-    def is_pattern(node):
-        raise NotImplementedError()
+    def is_pattern(data) -> PatternStatus:
+        pass
 
     @staticmethod
     def mutate(node):
-        raise NotImplementedError()
-
-    @staticmethod
-    def is_dynamic_pattern(call_data):
         pass
 
     @staticmethod
-    def is_equivalent_pattern(call_data):
+    def _is_static_pattern(node) -> PatternStatus:
         pass
 
     @staticmethod
-    def get_operator_name():
-        raise NotImplementedError()
-
-    @staticmethod
-    def get_needed_node_type():
+    def _is_dynamic_pattern(dynamic_data) -> PatternStatus:
         pass
 
     @staticmethod
-    def get_needed_node_type_name():
+    def _is_equivalent_pattern(*args, **kwargs) -> PatternStatus:
         pass
+
+    def __repr__(self) -> str:
+        return f'{self.__class__.__name__}'
