@@ -1,6 +1,6 @@
 import ast
 
-from .base_operator import BaseOperator
+from .base_operator import BaseMutationOperator
 from .utils import is_node_call
 from mutation_testing.mutation_exceptions import OperatorIsDynamicError, OperatorMutateError, IsEquivalentError
 
@@ -16,7 +16,7 @@ def has_attribute_call_with_var_or_str(node, attribute_name):
     return False
 
 
-class AccessingByBrackets(BaseOperator):
+class AccessingByBrackets(BaseMutationOperator):
     hook_name = 'post_call'
 
     @staticmethod

@@ -1,9 +1,9 @@
 import ast
-from .base_operator import BaseOperator
+from .base_operator import BaseMutationOperator
 from mutation_testing.mutation_exceptions import OperatorIsDynamicError, OperatorMutateError
 
 
-class ChangeUnpackingOrder(BaseOperator):
+class ChangeUnpackingOrder(BaseMutationOperator):
     hook_name = '_return'
 
     @staticmethod

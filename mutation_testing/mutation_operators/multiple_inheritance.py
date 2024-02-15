@@ -1,13 +1,13 @@
 import ast
 import inspect
 
-from mutation_testing.mutation_operators.base_operator import BaseOperator
+from mutation_testing.mutation_operators.base_operator import BaseMutationOperator
 from mutation_testing.mutation_operators.utils import is_shared_methods_and_fields
 
 from mutation_testing.mutation_exceptions import OperatorIsDynamicError, OperatorMutateError, IsEquivalentError
 
 
-class MultipleInheritance(BaseOperator):
+class MultipleInheritance(BaseMutationOperator):
     hook_name = 'post_call'
 
     @staticmethod

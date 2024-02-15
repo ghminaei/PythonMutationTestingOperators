@@ -8,3 +8,6 @@ from .multiple_inheritance import MultipleInheritance
 from .change_unpacking_order import ChangeUnpackingOrder
 from .accessing_by_brackets import AccessingByBrackets
 from .deleting_async_keyword import DeletingAsyncKeyword
+
+
+from mutation_testing.mutation_operators.delete_conversion_functions import DeleteConversionFunctions

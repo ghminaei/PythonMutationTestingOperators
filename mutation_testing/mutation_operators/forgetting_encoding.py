@@ -1,10 +1,10 @@
 import ast
 
-from .base_operator import BaseOperator
+from .base_operator import BaseMutationOperator
 from mutation_testing.mutation_exceptions import OperatorIsDynamicError, OperatorMutateError, IsEquivalentError
 
 
-class ForgettingEncoding(BaseOperator):
+class ForgettingEncoding(BaseMutationOperator):
     hook_name = 'post_call'
 
     @staticmethod

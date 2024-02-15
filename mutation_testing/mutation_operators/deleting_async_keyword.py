@@ -1,10 +1,10 @@
 import ast
 import inspect
 
-from .base_operator import BaseOperator
+from .base_operator import BaseMutationOperator
 
 
-class DeletingAsyncKeyword(BaseOperator):
+class DeletingAsyncKeyword(BaseMutationOperator):
     hook_name = 'post_call'
 
     @staticmethod

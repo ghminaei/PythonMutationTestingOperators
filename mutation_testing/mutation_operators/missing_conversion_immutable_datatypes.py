@@ -1,13 +1,13 @@
 import ast
 
-from .base_operator import BaseOperator
+from .base_operator import BaseMutationOperator
 from .utils import (is_node_type_call, is_node_literal_type, detect_argument_function_type_mismatch, is_node_literal,
                     detect_argument_function_type_match)
 
 from mutation_testing.mutation_exceptions import OperatorIsDynamicError, OperatorMutateError, IsEquivalentError
 
 
-class MissingConversionImmutableDatatypes(BaseOperator):
+class MissingConversionImmutableDatatypes(BaseMutationOperator):
     is_only_static = False
     hook_name = 'post_call'
 

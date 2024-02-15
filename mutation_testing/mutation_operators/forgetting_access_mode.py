@@ -1,12 +1,12 @@
 import ast
 
-from .base_operator import BaseOperator
+from .base_operator import BaseMutationOperator
 from .utils import is_node_type_call
 from mutation_testing.mutation_exceptions import (
     OperatorIsDynamicError, OperatorMutateError, IsEquivalentError, MutationException)
 
 
-class ForgettingAccessMode(BaseOperator):
+class ForgettingAccessMode(BaseMutationOperator):
     hook_name = 'post_call'
 
     @staticmethod
