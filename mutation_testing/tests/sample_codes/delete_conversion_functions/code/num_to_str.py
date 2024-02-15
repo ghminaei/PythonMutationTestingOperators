@@ -1,0 +1,2 @@
+def int_to_str(num):
+    return str(num)
