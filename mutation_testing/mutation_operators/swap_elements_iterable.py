@@ -1,28 +1,29 @@
+import ast
+
 from mutation_testing.mutation_operators import BaseMutationOperator, PatternStatus
+
+ITERABLE_TYPES = (ast.List, ast.Tuple, ast.Set, ast.Dict)
 
 
 class SwapElementsIterable(BaseMutationOperator):
-    hook_name = 'post_call'
+    def __init__(self):
+        super().__init__(
+            static_analysis=True,
+            dynamic_analysis=False,
+        )
 
     @staticmethod
-    def is_dynamic_pattern(call_data):
-        call = call_data.get('call', None)
-        if call is None:
-            return False
-        return False
+    def is_pattern(data):
+        return SwapElementsIterable._is_static_pattern(data)
 
     @staticmethod
-    def is_equivalent_pattern(call_data):
-        return False
+    def _is_static_pattern(node):
+        if isinstance(node, ITERABLE_TYPES):
+            if len(node.elts) > 1:
+                return PatternStatus.STATIC
+        return PatternStatus.NOT_FOUND
 
     @staticmethod
     def mutate(node):
-        return None
-
-    @staticmethod
-    def get_operator_name():
-        return 'Delete Elements Iterable'
-
-    @staticmethod
-    def get_needed_node_type():
-        return None
+        node.elts[0], node.elts[1] = node.elts[1], node.elts[0]
+        return node

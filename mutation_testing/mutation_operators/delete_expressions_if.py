@@ -17,7 +17,7 @@ class DeleteExpressionsIf(BaseMutationOperator):
     @staticmethod
     def mutate(node):
         if isinstance(node.test, ast.BoolOp):
-            node.test.values.pop(0)
+            node.test.values.pop(0)  # TODO: is it ok to remove the first value
         elif isinstance(node.test, ast.Compare):
             node.test.ops.pop(0)
         return node
@@ -32,4 +32,3 @@ class DeleteExpressionsIf(BaseMutationOperator):
                 if len(node.test.ops) > 1:
                     return PatternStatus.STATIC
         return PatternStatus.NOT_FOUND
-
