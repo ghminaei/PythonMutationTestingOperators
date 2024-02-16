@@ -3,7 +3,7 @@ import ast
 
 from mutation_testing.detection.pattern_detector import PatternDetector
 from mutation_testing.detection.pattern import Pattern
-from mutation_testing.ast_extractor import ASTExtractor
+from mutation_testing.static_analysis import ASTExtractor
 
 code = """def my_function():\n    return 42"""
 

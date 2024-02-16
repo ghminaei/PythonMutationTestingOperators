@@ -1,7 +1,7 @@
 import unittest
 import ast
 
-from mutation_testing.ast_extractor import ASTExtractor
+from mutation_testing.static_analysis import ASTExtractor
 
 
 class TestASTExtractor(unittest.TestCase):

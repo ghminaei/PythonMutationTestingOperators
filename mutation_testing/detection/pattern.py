@@ -1,4 +1,12 @@
+from enum import Enum
 import json
+
+
+class PatternType(Enum):
+    STATIC = 'STATIC'
+    DYNAMIC = 'DYNAMIC'
+    EQUIVALENT = 'EQUIVALENT'
+    NOT_FOUND = 'NOT_FOUND'
 
 
 class PatternLocation:
@@ -50,16 +58,17 @@ class PatternLocation:
 
 
 class Pattern:
-    def __init__(self, node, operator, is_equivalent=None):
+    def __init__(self, node, operator, pattern_type: PatternType, pattern_location=None):
         self.operator = operator
-        self.operator_name = operator.get_operator_name()
+        self.operator_name = str(operator)
         self.node = node
-        self.pattern_location = PatternLocation()
-        self.is_equivalent = is_equivalent
+        self.pattern_location = pattern_location
+        self.pattern_type = pattern_type
 
     def serialize_to_json(self):
         pattern_dict = {
             "operator_name": self.operator_name,
+            "pattern_type": self.pattern_type,
             "pattern_location": self.pattern_location.serialize_to_dict()
         }
         return json.dumps(pattern_dict, indent=2)
@@ -67,25 +76,6 @@ class Pattern:
     def __eq__(self, other):
         return (
             self.operator_name == other.operator_name and
-            self.pattern_location == other.pattern_location
+            self.pattern_location == other.pattern_location and
+            self.pattern_type == other.pattern_type
         )
-
-
-class StaticPattern(Pattern):
-    def __init__(self, node, operator, filename, is_only_static=True):
-        super().__init__(node, operator)
-        self.set_pattern_location(filename)
-        self.is_only_static = is_only_static
-
-    def set_pattern_location(self, filename):
-        self.pattern_location.filename = filename
-        self.pattern_location.start_line = self.node.lineno
-        self.pattern_location.start_col = self.node.col_offset
-        self.pattern_location.end_line = self.node.end_lineno
-        self.pattern_location.end_col = self.node.end_col_offset
-
-
-class DynamicPattern(Pattern):
-    def __init__(self, node, operator, pattern_location, is_equivalent=None):
-        super().__init__(node, operator, is_equivalent)
-        self.pattern_location = pattern_location
