@@ -1,13 +1,4 @@
-from .base_operator import BaseMutationOperator
-from .base_operator import PatternStatus
-from .missing_conversion_generator_to_list import MissingConversionGeneratorToList
-from .missing_conversion_immutable_datatypes import MissingConversionImmutableDatatypes
-from .forgetting_access_mode import ForgettingAccessMode
-from .forgetting_encoding import ForgettingEncoding
-from .multiple_inheritance import MultipleInheritance
-from .change_unpacking_order import ChangeUnpackingOrder
-from .accessing_by_brackets import AccessingByBrackets
-from .deleting_async_keyword import DeletingAsyncKeyword
-
-
+from mutation_testing.mutation_operators.base_operator import BaseMutationOperator, PatternStatus
 from mutation_testing.mutation_operators.delete_conversion_functions import DeleteConversionFunctions
+from mutation_testing.mutation_operators.change_parents_order import ChangeParentsOrder
+from mutation_testing.mutation_operators.operators_registery import MutationOperators

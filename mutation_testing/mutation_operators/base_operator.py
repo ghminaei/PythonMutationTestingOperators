@@ -1,5 +1,4 @@
 from enum import Enum
-import ast
 
 
 class PatternStatus(Enum):
@@ -9,10 +8,14 @@ class PatternStatus(Enum):
     NOT_FOUND = 'NOT_FOUND'
 
 
+class HookName(Enum):
+    POST_CALL = 1
+
+
 class BaseMutationOperator:
     def __init__(
             self,
-            hook_name: str = None,
+            hook_name: HookName = None,
             static_analysis: bool = False,
             dynamic_analysis: bool = False,
             node_type=None,
@@ -49,3 +52,6 @@ class BaseMutationOperator:
 
     def __repr__(self) -> str:
         return f'{self.__class__.__name__}'
+
+    def __str__(self):
+        self.__repr__()

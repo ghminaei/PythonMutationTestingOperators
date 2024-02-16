@@ -1,6 +1,6 @@
 import ast
 
-from mutation_testing.mutation_operators import BaseMutationOperator, PatternStatus
+from mutation_testing.mutation_operators import BaseMutationOperator, PatternStatus, HookName
 from mutation_testing.mutation_exceptions import OperatorMutateError
 
 CONVERSION_FUNCTIONS = {
@@ -14,7 +14,7 @@ CONVERSION_FUNCTIONS = {
 class DeleteConversionFunctions(BaseMutationOperator):
     def __init__(self):
         super().__init__(
-            hook_name='post_call',
+            hook_name=HookName.POST_CALL,
             static_analysis=False,
             dynamic_analysis=True,
             node_type=ast.Call,
