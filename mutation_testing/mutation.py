@@ -1,7 +1,7 @@
 import ast
 import pathlib
 
-from mutation_testing.detection import PatternDetector
+from mutation_testing.detection import PatternHandler
 from mutation_testing.running_test_cases import UnittestRunner, PytestRunner
 from mutation_testing.mutator import mutate_source_tree
 from mutation_testing.utils import revert_source_file, copy_source_file, \
@@ -11,7 +11,7 @@ from report_generation.html_report_generator import generate_html_report
 from mutation_testing.constants import (
     TEST_SCRIPT_TEMPLATE, TEST_SCRIPT_FILE, DEFAULT_TEST_PATTERN, PYTEST, UNITTEST)
 from mutation_testing.mutation_exceptions import MutationException
-from mutation_testing.static_analysis import ASTExtractor
+from mutation_testing.static_analysis import StaticAnalyzer
 
 
 class MutationTesting:
@@ -28,14 +28,19 @@ class MutationTesting:
         self.exclude_directories.append(TEST_SCRIPT_FILE)
         self.logger = MutationLogger()
 
-    def run_dynamic_only(self):
-        python_files = get_python_files(self.root_directory, self.exclude_directories)
-        self.run_dynamic_analysis(python_files)
-        patterns = PatternDetector.get_dynamic_patterns()
+    def run(self):
+        patterns, _ = self.get_patterns()
         patterns_per_file = self.get_patterns_per_file(patterns)
         for source_code_path in patterns_per_file.keys():
             self.run_for_current_file(patterns_per_file[source_code_path], source_code_path)
         generate_html_report()
+
+    def get_patterns(self):
+        python_files = get_python_files(self.root_directory, self.exclude_directories)
+        self.run_dynamic_analysis(python_files)
+        static_analyzer = self.run_static_analysis(python_files)
+        patterns, equivalents = PatternHandler.get_patterns(static_analyzer=static_analyzer)
+        return patterns, equivalents
 
     @staticmethod
     def get_patterns_per_file(patterns):
@@ -70,7 +75,7 @@ class MutationTesting:
     def do_pattern_detection(self):
         python_files = get_python_files(self.root_directory, self.exclude_directories)
         self.run_dynamic_analysis(python_files)
-        return PatternDetector.get_dynamic_patterns()
+        return PatternHandler.get_dynamic_patterns()
 
     @staticmethod
     def __initialize_source_code(source_code_path: str):
@@ -121,17 +126,8 @@ class MutationTesting:
         run_analysis(TEST_SCRIPT_FILE)
         restore_original_files(self.root_directory, self.exclude_directories, [TEST_SCRIPT_FILE])
 
-    def run_static_analysis(self, python_files):
-        ast_extractor = ASTExtractor()
-        for file in python_files:
-            with open(file, 'r') as f:
-                source_code = f.read()
-                tree = ast.parse(source_code)
-
-                extractor = ASTExtractor()
-                extractor.visit(tree)
-
-                all_nodes = extractor.get_nodes()
-
-        PatternDetector.detect_static_patterns(all_nodes)
-
+    @staticmethod
+    def run_static_analysis(python_files):
+        static_analyzer = StaticAnalyzer()
+        static_analyzer.analyze(python_files)
+        return static_analyzer

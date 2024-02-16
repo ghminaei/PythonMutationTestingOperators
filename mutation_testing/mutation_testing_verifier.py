@@ -1,7 +1,7 @@
 import ast
 import pathlib
 
-from mutation_testing.detection import PatternDetector
+from mutation_testing.detection import PatternHandler
 from mutation_testing.running_test_cases import UnittestRunner
 from mutation_testing.mutator import mutate_source_tree
 from mutation_testing.utils import revert_source_file, copy_source_file, change_source_file
@@ -16,7 +16,7 @@ class MutationTestingVerifier:
 
     def run(self):
         self.run_dynapyt(self.source_code_path, self.test_file_path)
-        patterns = PatternDetector.get_dynamic_patterns()
+        patterns = PatternHandler.get_dynamic_patterns()
         print("Found patterns: ", patterns)
         self.run_mutation_testing(patterns, self.source_code_path)
 

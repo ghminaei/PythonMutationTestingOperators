@@ -13,7 +13,7 @@ SAMPLE_CODE_PATH = 'mutation_testing/tests/sample_codes'
 
 # pattern list
 DYNAMIC_PATTERN_FILENAME = "dynamic_patterns_list.json"
-EQUIVALENT_PATTERN_FILENAME = "equivalent_patterns_list.json"
+STATIC_PATTERN_FILENAME = "static_patterns_list.json"
 
 # report generation
 HTML_REPORT_FILENAME = "mutation_testing_report.html"

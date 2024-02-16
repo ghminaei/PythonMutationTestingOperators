@@ -25,7 +25,7 @@ def get_all_file_names_in_dir(dir_path):
 def run_mutation_testing(root_directory, exclude_directories, test_runner):
     mutation_testing = MutationTesting(
         root_directory=root_directory, exclude_directories=exclude_directories, test_runner=test_runner)
-    mutation_testing.run_dynamic_only()
+    mutation_testing.run()
 
 
 if __name__ == '__main__':

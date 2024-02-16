@@ -1,18 +1,21 @@
 import ast
 
+from mutation_testing.constants import STATIC_PATTERN_FILENAME
 from mutation_testing.static_analysis import ASTExtractor
 from mutation_testing.mutation_operators import MutationOperators
-from mutation_testing.detection.pattern import PatternLocation, Pattern, PatternType
-
-STATIC_PATTERN_FILENAME = 'static_patterns.json'
+from mutation_testing.detection import PatternLocation, Pattern, PatternType, store_patterns_to_file
 
 
 class StaticAnalyzer:
-    def __init__(self, static_patterns_file=STATIC_PATTERN_FILENAME):
-        self.static_patterns_file = static_patterns_file
+    def __init__(self):
+        self.static_patterns = []
 
     @staticmethod
-    def get_static_patterns(nodes, operators=MutationOperators.operators(), filename=STATIC_PATTERN_FILENAME):
+    def get_static_patterns(
+            nodes,
+            operators=MutationOperators.operators(),
+            filename=STATIC_PATTERN_FILENAME
+    ):
         static_patterns = []
         for node in nodes:
             for operator in operators:
@@ -43,8 +46,8 @@ class StaticAnalyzer:
     def analyze(self, python_files):
         for file in python_files:
             nodes = self.get_ast_nodes(file)
-            static_patterns = self.get_static_patterns(nodes)
-            # write to file
+            self.static_patterns.extend(self.get_static_patterns(nodes))
+        store_patterns_to_file(self.static_patterns, STATIC_PATTERN_FILENAME)
 
     def find_pattern_locations(self, dynamic_patterns):
         pass

@@ -1,34 +1,33 @@
-from mutation_testing.detection.pattern import Pattern
-from mutation_testing.detection.utils import load_dynamic_patterns_from_file, DYNAMIC_PATTERN_FILENAME
+from mutation_testing.detection.pattern import PatternType
+from mutation_testing.detection.utils import patterns_from_file, DYNAMIC_PATTERN_FILENAME
 
 
-class PatternDetector:
-    def __init__(self, operators, dynamic_patterns_file=DYNAMIC_PATTERN_FILENAME):
-        self.patterns = []
-        self.operators = operators
-        self.dynamic_patterns_file = dynamic_patterns_file
-        self.equivalent_patterns = []
+class PatternHandler:
 
     @staticmethod
-    def get_static_patterns(node, operators, filename):
-        pass
-        # static_patterns = []
-        # for operator in operators:
-        #     if operator.is_pattern(node):
-        #         static_pattern = Pattern(
-        #             node, operator, filename, "static")
-        #         static_patterns.append(static_pattern)
-        # return static_patterns
+    def get_static_patterns(static_analyzer):
+        static_patterns = static_analyzer.static_patterns
+        return static_patterns
 
     @staticmethod
     def get_dynamic_patterns(filename=DYNAMIC_PATTERN_FILENAME):
-        dynamic_patterns = load_dynamic_patterns_from_file(filename)
-        return dynamic_patterns
+        patterns = patterns_from_file(filename)
+        return patterns
 
-    def get_patterns(self):
-        dynamic_patterns = self.get_dynamic_patterns()
-        static_patterns = self.get_static_patterns() # TODO
-        return static_patterns + dynamic_patterns
+    @staticmethod
+    def get_categorized_patterns(static_analyzer=None) -> dict:
+        patterns = PatternHandler.get_dynamic_patterns()
+        static_patterns = []
+        if static_analyzer:
+            static_patterns = PatternHandler.get_static_patterns(static_analyzer)
+        patterns[PatternType.STATIC] = static_patterns
+        return patterns
 
-    def get_equivalent_patterns(self):
-        return self.equivalent_patterns
+    @staticmethod
+    def get_patterns(static_analyzer=None):
+        patterns = PatternHandler.get_categorized_patterns(static_analyzer)
+        static_dynamic_patterns = []
+        for pattern_type in patterns.keys():
+            if pattern_type == PatternType.STATIC or pattern_type == PatternType.DYNAMIC:
+                static_dynamic_patterns.extend(patterns[pattern_type])
+        return static_dynamic_patterns, patterns.get(PatternType.EQUIVALENT, [])

@@ -4,94 +4,91 @@ import libcst
 from dynapyt.utils.nodeLocator import get_node_by_location
 from dynapyt.instrument.IIDs import Location as DynLocation
 
-from .pattern import PatternLocation, Pattern, PatternType
+from mutation_testing.detection.pattern import PatternLocation, Pattern, PatternType
 from mutation_testing.mutation_operators import MutationOperators
 from mutation_testing.detection.node_finder import get_ast_node_by_location, get_ast_node_by_name
-from mutation_testing.constants import DYNAMIC_PATTERN_FILENAME, EQUIVALENT_PATTERN_FILENAME
 
 
-def store_dynamic_patterns_to_file(
-        dynamic_patterns_list, filename=DYNAMIC_PATTERN_FILENAME, equivalent_filename=EQUIVALENT_PATTERN_FILENAME):
-    non_equivalent_patterns_data = []
-    equivalent_patterns_data = []
+def store_patterns_to_file(pattern_list, filename):
+    patterns_data = []
 
-    for dynamic_pattern in dynamic_patterns_list: #FIXME
-        dynamic_pattern_data = json.loads(dynamic_pattern.serialize_to_json())
-        if dynamic_pattern.is_equivalent:
-            equivalent_patterns_data.append(dynamic_pattern_data)
-        else:
-            non_equivalent_patterns_data.append(dynamic_pattern_data)
+    for pattern in pattern_list:
+        dynamic_pattern_data = json.loads(pattern.serialize_to_json())
+        patterns_data.append(dynamic_pattern_data)
 
     try:
         with open(filename, 'r') as file:
-            pre_non_equivalent = json.loads(file.read())
+            existing_pattern = json.loads(file.read())
     except FileNotFoundError:
-        pre_non_equivalent = []
+        existing_pattern = []
 
-    try:
-        with open(equivalent_filename, 'r') as file:
-            pre_equivalent = json.loads(file.read())
-    except FileNotFoundError:
-        pre_equivalent = []
-
-    pre_equivalent.extend(equivalent_patterns_data)
-    pre_non_equivalent.extend(non_equivalent_patterns_data)
+    existing_pattern.extend(patterns_data)
 
     with open(filename, 'w+') as file:
-        json.dump(pre_non_equivalent, file, indent=2)
-    with open(equivalent_filename, 'w+') as file:
-        json.dump(pre_equivalent, file, indent=2)
+        json.dump(existing_pattern, file, indent=2)
 
 
-def load_dynamic_patterns_from_file(filename=DYNAMIC_PATTERN_FILENAME):
-    dynamic_patterns_list = []
+def read_dynamic_pattern(pattern_data):
+    pattern_location_data = pattern_data.get("pattern_location", {})
+    pattern_location = PatternLocation(
+        filename=pattern_location_data.get("filename"),
+        start_line=pattern_location_data.get("start_line"),
+        start_col=pattern_location_data.get("start_col"),
+        end_line=pattern_location_data.get("end_line"),
+        end_col=pattern_location_data.get("end_col")
+    )
+
+    operator_name = pattern_data.get("operator_name")
+    operator = MutationOperators[operator_name].value
+    if operator is MutationOperators.ChangeParentsOrder:
+        node_name = pattern_location_data.get("node_name")
+        node = get_ast_node_by_name(
+            node_name,
+            pattern_location.filename,
+            operator.node_type
+        )
+        pattern_location.start_line = node.lineno
+        pattern_location.start_col = node.col_offset
+        pattern_location.end_line = node.end_lineno
+        pattern_location.end_col = node.col_offset
+    else:
+        node = get_ast_node_by_location(
+            pattern_location,
+            operator.node_type,
+            operator.node_name
+        )
+    dynamic_pattern = Pattern(
+        node=node,
+        operator=operator,
+        pattern_type=PatternType.DYNAMIC,
+        pattern_location=pattern_location
+    )
+
+    return dynamic_pattern
+
+
+def patterns_from_file(filename):
+    patterns = {
+        PatternType.DYNAMIC: [],
+        PatternType.STATIC: [],
+        PatternType.EQUIVALENT: []
+    }
 
     try:
         with (open(filename, 'r') as file):
-            dynamic_patterns_data = json.load(file)
+            patterns_data = json.load(file)
 
-            for pattern_data in dynamic_patterns_data:
-                pattern_location_data = pattern_data.get("pattern_location", {})
-                pattern_location = PatternLocation(
-                    filename=pattern_location_data.get("filename"),
-                    start_line=pattern_location_data.get("start_line"),
-                    start_col=pattern_location_data.get("start_col"),
-                    end_line=pattern_location_data.get("end_line"),
-                    end_col=pattern_location_data.get("end_col")
-                )
+            for pattern_data in patterns_data:
+                pattern_type = pattern_data.get("pattern_type")
+                if pattern_type == PatternType.DYNAMIC or pattern_type == PatternType.EQUIVALENT:
+                    pattern = read_dynamic_pattern(pattern_data)
 
-                operator_name = pattern_data.get("operator_name")
-                operator = MutationOperators[operator_name].value
-                if operator is MutationOperators.ChangeParentsOrder:
-                    node_name = pattern_location_data.get("node_name")
-                    node = get_ast_node_by_name(
-                        node_name,
-                        pattern_location.filename,
-                        operator.node_type
-                    )
-                    pattern_location.start_line = node.lineno
-                    pattern_location.start_col = node.col_offset
-                    pattern_location.end_line = node.end_lineno
-                    pattern_location.end_col = node.col_offset
-                else:
-                    node = get_ast_node_by_location(
-                        pattern_location,
-                        operator.node_type,
-                        operator.node_name
-                    )
-                dynamic_pattern = Pattern(
-                    node=node,
-                    operator=operator,
-                    pattern_type=PatternType.DYNAMIC,
-                    pattern_location=pattern_location
-                )
-
-                dynamic_patterns_list.append(dynamic_pattern)
+                patterns[pattern_type].append(pattern)
 
     except FileNotFoundError:
         print(f"File '{filename}' not found. Returning an empty list.")
 
-    return dynamic_patterns_list
+    return patterns
 
 
 def get_node_from_location(pattern_location):
