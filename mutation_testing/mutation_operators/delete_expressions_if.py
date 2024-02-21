@@ -6,9 +6,8 @@ from mutation_testing.mutation_operators import BaseMutationOperator, PatternSta
 class DeleteExpressionsIf(BaseMutationOperator):
     def __init__(self):
         super().__init__(
-            static_analysis=False,
-            dynamic_analysis=True,
-            hook_name=HookName.CONDITION,  # FIXME
+            static_analysis=True,
+            dynamic_analysis=False,
         )
 
     @staticmethod
