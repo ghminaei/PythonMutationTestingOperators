@@ -32,9 +32,11 @@ class DeleteConversionFunctions(BaseMutationOperator):
         call = dynamic_data.get("call", None)
         call_name = getattr(call, '__name__', None)
         if call_name and call_name in CONVERSION_FUNCTIONS.keys():
-            is_equivalent = DeleteConversionFunctions._is_equivalent_pattern(call_name, call.args[0])
-            if is_equivalent:
-                return PatternStatus.EQUIVALENT
+            positional_args = dynamic_data.get('pos_args', None)
+            if positional_args:
+                is_equivalent = DeleteConversionFunctions._is_equivalent_pattern(call_name, positional_args[0])
+                if is_equivalent:
+                    return PatternStatus.EQUIVALENT
             return PatternStatus.DYNAMIC
         return PatternStatus.NOT_FOUND
 

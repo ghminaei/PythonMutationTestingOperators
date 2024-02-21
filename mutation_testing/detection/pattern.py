@@ -23,6 +23,7 @@ class PatternLocation:
     def serialize_to_dict(self):
         return {
             "filename": self.filename,
+            "short_filename": self.filename.split("/")[-1] if self.filename else "",
             "start_line": self.start_line,
             "start_col": self.start_col,
             "end_line": self.end_line,

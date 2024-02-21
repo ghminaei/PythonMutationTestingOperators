@@ -37,7 +37,7 @@ def run_for_operator(op_name_arg):
         mutation_testing.run()
 
 
-op_names = ['change_parents_order']
+op_names = ['delete_conversion_functions']
 
 
 for op_name in op_names:
