@@ -15,13 +15,25 @@ class DeleteElementsIterable(BaseMutationOperator):
 
     @staticmethod
     def _is_static_pattern(node):
-        if isinstance(node, ITERABLE_TYPES):  # TODO: check for for loop and return values
-            return PatternStatus.STATIC
+        if isinstance(node, ITERABLE_TYPES):
+            if hasattr(node, 'elts'):
+                if len(node.elts) > 0:
+                    return PatternStatus.STATIC
+            elif hasattr(node, 'keys') and hasattr(node, 'values'):
+                if len(node.keys) > 0 and len(node.values) > 0:
+                    return PatternStatus.STATIC
+            else:
+                print('Error: Unknown iterable type')
+                return PatternStatus.NOT_FOUND
         return PatternStatus.NOT_FOUND
 
     @staticmethod
     def mutate(node):
         try:
+            if isinstance(node, ast.Dict):
+                node.keys.pop()
+                node.values.pop()
+                return node
             node.elts.pop()
             return node
         except Exception as e:

@@ -13,8 +13,8 @@ class StaticAnalyzer:
     @staticmethod
     def get_static_patterns(
             nodes,
+            filename,
             operators=MutationOperators.operators(),
-            filename=STATIC_PATTERN_FILENAME
     ):
         static_patterns = []
         for node in nodes:
@@ -47,9 +47,18 @@ class StaticAnalyzer:
     def analyze(self, python_files):
         for file in python_files:
             nodes = self.get_ast_nodes(file)
-            self.static_patterns.extend(self.get_static_patterns(nodes))
+            new_static_patterns = self.get_static_patterns(nodes, file)
+            unique_static_patterns = self.get_unique_static_patterns(new_static_patterns)
+            self.static_patterns.extend(unique_static_patterns)
         store_patterns_to_file(self.static_patterns, STATIC_PATTERN_FILENAME)
 
     def find_pattern_locations(self, dynamic_patterns):
         pass
         # todo: use this instead of utils in detection
+
+    def get_unique_static_patterns(self, new_static_patterns):
+        unique_static_patterns = []
+        for pattern in new_static_patterns:
+            if pattern not in self.static_patterns:
+                unique_static_patterns.append(pattern)
+        return unique_static_patterns

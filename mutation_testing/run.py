@@ -37,7 +37,7 @@ def run_for_operator(op_name_arg):
         mutation_testing.run()
 
 
-op_names = ['delete_conversion_functions']
+op_names = ['delete_elements_iterable']
 
 
 for op_name in op_names:
