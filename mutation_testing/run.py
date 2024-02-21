@@ -27,7 +27,9 @@ def run_for_operator(op_name_arg):
     operator_name_sample = '/' + op_name_arg
     sample_code_dir = base_dir + operator_name_sample
     sample_file_names = get_all_file_names_in_dir(sample_code_dir + '/code')
+    print('Sample file names: ', sample_file_names)
     test_file_names = get_all_file_names_in_dir(sample_code_dir + '/test')
+    print('Test file names: ', test_file_names)
 
     for sample_file in sample_file_names:
         print('Sample file: ', sample_file)
@@ -37,7 +39,7 @@ def run_for_operator(op_name_arg):
         mutation_testing.run()
 
 
-op_names = ['delete_expressions_if']
+op_names = ['delete_function_argument']
 
 
 for op_name in op_names:

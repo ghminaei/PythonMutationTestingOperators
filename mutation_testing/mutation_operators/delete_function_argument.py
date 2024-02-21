@@ -14,14 +14,27 @@ class DeleteFunctionArgument(BaseMutationOperator):
 
     @staticmethod
     def _is_dynamic_pattern(dynamic_data):
+        print("*" * 30)
+        print("\t\tDynamic data: ", dynamic_data)
         call = dynamic_data.get("call", None)
-        arguments = getattr(call, 'args', None)
-        if arguments:
-            for arg in arguments:
-                if arg.arg is not None and arg.arg != "self":
-                    if arg.default is not None or arg.arg == "**kwargs":
-                        return PatternStatus.DYNAMIC  # todo: check if this is correct
-        return PatternStatus.NOT_FOUND
+        print("\t\tCall: ", call)
+        pos_args = getattr(call, 'pos_args', [])
+        print("\t\tPos args: ", pos_args)
+        kw_args = getattr(call, 'kw_args', [])
+        print("\t\tKw args: ", kw_args)
+
+        if not (pos_args and kw_args):
+            return PatternStatus.NOT_FOUND
+        if pos_args:
+            pass
+        if kw_args:
+            pass
+        # FIXME
+        #     if arg.arg is not None and arg.arg != "self":
+        #         if arg.default is not None or arg.arg == "**kwargs":
+        #             print("*" * 30)
+        #             return PatternStatus.DYNAMIC  # todo: check if this is correct
+        # print("*" * 30)
 
     @staticmethod
     def mutate(node):
