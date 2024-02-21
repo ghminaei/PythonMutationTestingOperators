@@ -21,10 +21,6 @@ class DeleteConversionFunctions(BaseMutationOperator):
         )
 
     @staticmethod
-    def is_pattern(data):
-        return DeleteConversionFunctions._is_dynamic_pattern(data)
-
-    @staticmethod
     def mutate(node):
         try:
             return node.args[0]

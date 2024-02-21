@@ -1,12 +1,6 @@
-from enum import Enum
 import json
 
-
-class PatternType(Enum):
-    STATIC = 'STATIC'
-    DYNAMIC = 'DYNAMIC'
-    EQUIVALENT = 'EQUIVALENT'
-    NOT_FOUND = 'NOT_FOUND'
+from mutation_testing.mutation_operators.base_operator import PatternStatus
 
 
 class PatternLocation:
@@ -58,17 +52,17 @@ class PatternLocation:
 
 
 class Pattern:
-    def __init__(self, node, operator, pattern_type: PatternType, pattern_location=None):
+    def __init__(self, node, operator, pattern_status: PatternStatus, pattern_location=None):
         self.operator = operator
         self.operator_name = str(operator)
         self.node = node
         self.pattern_location = pattern_location
-        self.pattern_type = pattern_type
+        self.pattern_status = pattern_status
 
     def serialize_to_json(self):
         pattern_dict = {
             "operator_name": self.operator_name,
-            "pattern_type": self.pattern_type,
+            "pattern_status": self.pattern_status.value,
             "pattern_location": self.pattern_location.serialize_to_dict()
         }
         return json.dumps(pattern_dict, indent=2)
@@ -77,5 +71,5 @@ class Pattern:
         return (
             self.operator_name == other.operator_name and
             self.pattern_location == other.pattern_location and
-            self.pattern_type == other.pattern_type
+            self.pattern_status == other.pattern_status
         )

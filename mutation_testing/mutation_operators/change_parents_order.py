@@ -17,10 +17,6 @@ class ChangeParentsOrder(BaseMutationOperator):
         )
 
     @staticmethod
-    def is_pattern(data):
-        return ChangeParentsOrder._is_dynamic_pattern(data)
-
-    @staticmethod
     def _is_dynamic_pattern(dynamic_data):
         try:
             call = dynamic_data.get("call", None)
@@ -33,7 +29,7 @@ class ChangeParentsOrder(BaseMutationOperator):
                     return PatternStatus.DYNAMIC
                 return PatternStatus.EQUIVALENT
         except Exception as e:
-            raise OperatorIsDynamicError(e, str(ChangeParentsOrder), dynamic_data)
+            raise OperatorIsDynamicError(e, ChangeParentsOrder, dynamic_data)
 
     @staticmethod
     def mutate(node):
@@ -41,4 +37,4 @@ class ChangeParentsOrder(BaseMutationOperator):
             node.bases = node.bases[::-1]  # Reverse the order of base classes
             return node
         except Exception as e:
-            raise OperatorMutateError(e, str(ChangeParentsOrder), node)
+            raise OperatorMutateError(e, ChangeParentsOrder, node)

@@ -11,18 +11,18 @@ class TestDeleteConversionFunctions(unittest.TestCase):
 
     def test_is_pattern_with_valid_dynamic_data(self):
         dynamic_data = {"call": ast.Call(func=ast.Name(id="int", ctx=ast.Load()), args=[ast.Num(n=42)], keywords=[])}
-        result = self.operator.is_pattern(dynamic_data)
+        result = self.operator.get_pattern_status(dynamic_data)
         self.assertEqual(result, PatternStatus.DYNAMIC)
 
     def test_is_pattern_with_equivalent_dynamic_data(self):
         dynamic_data = {"call": ast.Call(func=ast.Name(id="str", ctx=ast.Load()), args=[ast.Str(s="42")], keywords=[])}
-        result = self.operator.is_pattern(dynamic_data)
+        result = self.operator.get_pattern_status(dynamic_data)
         self.assertEqual(result, PatternStatus.EQUIVALENT)
 
     def test_is_pattern_with_non_conversion_function_call(self):
         dynamic_data = {
             "call": ast.Call(func=ast.Name(id="len", ctx=ast.Load()), args=[ast.Str(s="hello")], keywords=[])}
-        result = self.operator.is_pattern(dynamic_data)
+        result = self.operator.get_pattern_status(dynamic_data)
         self.assertEqual(result, PatternStatus.NOT_FOUND)
 
     def test_mutate_with_valid_node(self):

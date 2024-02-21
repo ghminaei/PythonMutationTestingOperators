@@ -19,10 +19,10 @@ class MutationOperators(Enum):
     @staticmethod
     def operators():
         return [
-            DeleteConversionFunctions,
-            ChangeParentsOrder,
-            DeleteElementsIterable,
-            DeleteExpressionsIf,
-            DeleteFunctionArgument,
-            SwapElementsIterable
+            DeleteConversionFunctions(),
+            ChangeParentsOrder(),
+            DeleteElementsIterable(),
+            DeleteExpressionsIf(),
+            DeleteFunctionArgument(),
+            SwapElementsIterable()
         ]

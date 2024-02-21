@@ -1,6 +1,6 @@
 import ast
 
-from mutation_testing.mutation_operators import BaseMutationOperator, PatternStatus
+from mutation_testing.mutation_operators import BaseMutationOperator, PatternStatus, HookName
 
 
 class DeleteExpressionsIf(BaseMutationOperator):
@@ -8,11 +8,8 @@ class DeleteExpressionsIf(BaseMutationOperator):
         super().__init__(
             static_analysis=False,
             dynamic_analysis=True,
+            hook_name=HookName.CONDITION,  # FIXME
         )
-
-    @staticmethod
-    def is_pattern(data):
-        return DeleteExpressionsIf._is_static_pattern(data)
 
     @staticmethod
     def mutate(node):

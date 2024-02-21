@@ -13,10 +13,6 @@ class SwapElementsIterable(BaseMutationOperator):
         )
 
     @staticmethod
-    def is_pattern(data):
-        return SwapElementsIterable._is_static_pattern(data)
-
-    @staticmethod
     def _is_static_pattern(node):
         if isinstance(node, ITERABLE_TYPES):
             if len(node.elts) > 1:

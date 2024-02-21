@@ -3,6 +3,8 @@ from mutation_testing.mutation_exceptions.mutation_exception import MutationExce
 
 class IsEquivalentError(MutationException):
     def __init__(self, errors, mutation_operator, dynamic_data):
+        if not isinstance(mutation_operator, str):
+            mutation_operator = mutation_operator.__class__.__name__
         message = (
             f"Operator {mutation_operator} could not detect equivalent dynamic pattern with data: {dynamic_data}. "
             f"Errors are {errors}")

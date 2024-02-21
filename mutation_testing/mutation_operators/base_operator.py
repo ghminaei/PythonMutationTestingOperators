@@ -9,7 +9,8 @@ class PatternStatus(Enum):
 
 
 class HookName(Enum):
-    POST_CALL = 1
+    POST_CALL = 'post_call'
+    CONDITION = 'condition'  # FIXME
 
 
 class BaseMutationOperator:
@@ -30,9 +31,12 @@ class BaseMutationOperator:
         if dynamic_analysis and not hook_name:
             raise ValueError('hook_name must be set if dynamic_analysis is True')
 
-    @staticmethod
-    def is_pattern(data) -> PatternStatus:
-        pass
+    def get_pattern_status(self, data) -> PatternStatus:
+        if self.dynamic_analysis:
+            return self._is_dynamic_pattern(data)
+        elif self.static_analysis:
+            return self._is_static_pattern(data)
+        return PatternStatus.NOT_FOUND
 
     @staticmethod
     def mutate(node):
@@ -54,4 +58,4 @@ class BaseMutationOperator:
         return f'{self.__class__.__name__}'
 
     def __str__(self):
-        self.__repr__()
+        return self.__repr__()

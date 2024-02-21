@@ -14,10 +14,6 @@ class DeleteElementsIterable(BaseMutationOperator):
         )
 
     @staticmethod
-    def is_pattern(data):
-        return DeleteElementsIterable._is_static_pattern(data)
-
-    @staticmethod
     def _is_static_pattern(node):
         if isinstance(node, ITERABLE_TYPES):  # TODO: check for for loop and return values
             return PatternStatus.STATIC

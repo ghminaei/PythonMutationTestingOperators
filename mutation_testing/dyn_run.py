@@ -22,12 +22,13 @@ def run_instrumentation(file_paths):
 def run_analysis(test_runner_script_path="dyn_test_helper.py"):
     # python -m dynapyt.run_analysis --entry <entry file (python)> --analysis <analysis class full dotted path>
 
-    run([
+    command = [
         "python",
         "-m",
         "dynapyt.run_analysis",
         "--entry", test_runner_script_path,
-        "--analysis", FULL_ANALYSIS_PATH])
+        "--analysis", FULL_ANALYSIS_PATH]
+    run(command)
 
 
 def restore_original_files(directory, excluded_directories=None, excluded_files=None):

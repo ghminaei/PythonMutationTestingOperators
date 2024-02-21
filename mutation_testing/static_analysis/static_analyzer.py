@@ -3,7 +3,7 @@ import ast
 from mutation_testing.constants import STATIC_PATTERN_FILENAME
 from mutation_testing.static_analysis import ASTExtractor
 from mutation_testing.mutation_operators import MutationOperators
-from mutation_testing.detection import PatternLocation, Pattern, PatternType, store_patterns_to_file
+from mutation_testing.detection import PatternLocation, Pattern, PatternStatus, store_patterns_to_file
 
 
 class StaticAnalyzer:
@@ -19,7 +19,9 @@ class StaticAnalyzer:
         static_patterns = []
         for node in nodes:
             for operator in operators:
-                if operator.is_pattern(node):
+                if not operator.static_analysis:
+                    continue
+                if operator.get_pattern_status(node) == PatternStatus.STATIC:
                     pattern_location = PatternLocation(
                         filename=filename,
                         start_line=node.lineno,
@@ -28,8 +30,7 @@ class StaticAnalyzer:
                         end_col=node.end_col_offset,
                         node_name=node.func.attr if hasattr(node, 'func') and hasattr(node.func, 'attr') else None
                     )
-                    static_pattern = Pattern(
-                        node, operator, PatternType.STATIC, pattern_location)
+                    static_pattern = Pattern(node, operator, PatternStatus.STATIC, pattern_location)
                     static_patterns.append(static_pattern)
         return static_patterns
 

@@ -13,10 +13,6 @@ class DeleteFunctionArgument(BaseMutationOperator):
         )
 
     @staticmethod
-    def is_pattern(data):
-        return DeleteFunctionArgument._is_dynamic_pattern(data)
-
-    @staticmethod
     def _is_dynamic_pattern(dynamic_data):
         call = dynamic_data.get("call", None)
         arguments = getattr(call, 'args', None)

@@ -3,6 +3,8 @@ from mutation_testing.mutation_exceptions.mutation_exception import MutationExce
 
 class ReturnAnalysisError(MutationException):
     def __init__(self, errors, mutation_operator, call_data, node_location):
+        if not isinstance(mutation_operator, str):
+            mutation_operator = mutation_operator.__class__.__name__
         message = (f"Return analysis error for operator {mutation_operator}"
                    f"with data: {call_data}. Node location: {node_location}."
                    f"Errors: {errors}")

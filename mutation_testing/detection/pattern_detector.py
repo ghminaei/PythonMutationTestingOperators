@@ -1,5 +1,6 @@
-from mutation_testing.detection.pattern import PatternType
-from mutation_testing.detection.utils import patterns_from_file, DYNAMIC_PATTERN_FILENAME
+from mutation_testing.detection.pattern import PatternStatus
+from mutation_testing.detection.utils import patterns_from_file
+from mutation_testing.constants import DYNAMIC_PATTERN_FILENAME
 
 
 class PatternHandler:
@@ -20,14 +21,14 @@ class PatternHandler:
         static_patterns = []
         if static_analyzer:
             static_patterns = PatternHandler.get_static_patterns(static_analyzer)
-        patterns[PatternType.STATIC] = static_patterns
+        patterns[PatternStatus.STATIC] = static_patterns
         return patterns
 
     @staticmethod
     def get_patterns(static_analyzer=None):
         patterns = PatternHandler.get_categorized_patterns(static_analyzer)
         static_dynamic_patterns = []
-        for pattern_type in patterns.keys():
-            if pattern_type == PatternType.STATIC or pattern_type == PatternType.DYNAMIC:
-                static_dynamic_patterns.extend(patterns[pattern_type])
-        return static_dynamic_patterns, patterns.get(PatternType.EQUIVALENT, [])
+        for pattern_status in patterns.keys():
+            if pattern_status == PatternStatus.STATIC or pattern_status == PatternStatus.DYNAMIC:
+                static_dynamic_patterns.extend(patterns[pattern_status])
+        return static_dynamic_patterns, patterns.get(PatternStatus.EQUIVALENT, [])

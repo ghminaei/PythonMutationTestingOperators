@@ -37,10 +37,8 @@ def run_for_operator(op_name_arg):
         mutation_testing.run()
 
 
-op_names = ['multiple_inheritance']
-# op_names = [
-#     'accessing_by_brackets', 'forgetting_access_mode', 'forgetting_encoding',
-#     'missing_conversion_to_list_samples', 'missing_conversion_immutable_datatypes_samples']
+op_names = ['change_parents_order']
+
 
 for op_name in op_names:
     print('Operator: ', op_name)
