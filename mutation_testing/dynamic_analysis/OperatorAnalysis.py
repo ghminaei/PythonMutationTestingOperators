@@ -9,7 +9,7 @@ from mutation_testing.detection.pattern import PatternLocation, Pattern, Pattern
 from mutation_testing.detection.utils import store_patterns_to_file
 from mutation_testing.constants import DYNAMIC_PATTERN_FILENAME
 from mutation_testing.mutation_operators import MutationOperators, HookName
-from mutation_testing.mutation_exceptions import PostCallAnalysisError, ReturnAnalysisError
+from mutation_testing.mutation_exceptions import PostCallAnalysisError, ReturnAnalysisError, MutationException
 
 
 class OperatorAnalysis(BaseAnalysis):
@@ -47,37 +47,12 @@ class OperatorAnalysis(BaseAnalysis):
             for operator in self.operators.get(HookName.POST_CALL, []):
                 self.detect_pattern(operator, call_data)
 
-        except Exception as e:
+        except MutationException as e:
             loc, _ = self.get_pattern_location_node(dyn_ast, iid)
             post_call_analysis_error = PostCallAnalysisError(e, operator, call_data, loc.serialize_to_dict())
             print(post_call_analysis_error)
 
         return result
-
-    def _return(
-            self,
-            dyn_ast: str,
-            iid: int,
-            function_iid: int,
-            function_name: str,
-            value: Any
-    ) -> Any:
-        try:
-            dynamic_data = {
-                "dyn_ast": dyn_ast,
-                "iid": iid,
-                "function_iid": function_iid,
-                "function_name": function_name,
-                "value": value,
-            }
-            for operator in self.operators.get('_return', []):
-                self.detect_pattern(operator, dynamic_data)
-            return value
-        except Exception as e:
-            loc, _ = self.get_pattern_location_node(dyn_ast, iid)
-            return_analysis_error = ReturnAnalysisError(e, operator, dynamic_data, loc.serialize_to_dict())
-            print(return_analysis_error)
-            return value
 
     def detect_pattern(self, operator, dynamic_data):
         dyn_ast = dynamic_data.get('dyn_ast')

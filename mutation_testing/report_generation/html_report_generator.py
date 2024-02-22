@@ -4,7 +4,7 @@ import os
 import codecs
 
 from mutation_testing.templates.html_template import HTML_TEMPLATE
-from mutation_testing.constants import PATTERN_FILENAME, EQUIVALENT_PATTERN_FILENAME, HTML_REPORT_FILENAME
+from mutation_testing.constants import DYNAMIC_PATTERN_FILENAME, STATIC_PATTERN_FILENAME, HTML_REPORT_FILENAME
 
 
 def get_json_data(filename):
@@ -14,16 +14,16 @@ def get_json_data(filename):
 
 
 def generate_html_report(
-        json_file_non_equivalent=PATTERN_FILENAME,
-        json_file_equivalent=EQUIVALENT_PATTERN_FILENAME,
+        json_file_static=STATIC_PATTERN_FILENAME,
+        json_file_dynamic=DYNAMIC_PATTERN_FILENAME,
         html_output_file=HTML_REPORT_FILENAME):
-    data_equivalent = get_json_data(json_file_equivalent)
-    data_non_equivalent = get_json_data(json_file_non_equivalent)
+    data_static = get_json_data(json_file_static)
+    data_dynamic = get_json_data(json_file_dynamic)
 
     template = Template(HTML_TEMPLATE)
     rendered_html = template.render(
-        data_non_equivalent=data_non_equivalent,
-        data_equivalent=data_equivalent,
+        data_static=data_static,
+        data_dynamic=data_dynamic,
         get_code=get_code)
     with open(html_output_file, "w") as html_file:
         html_file.write(rendered_html)

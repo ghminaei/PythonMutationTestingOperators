@@ -69,7 +69,7 @@ class MutationTesting:
             ratio_result = test_result[0]
             failed_tests_result = test_result[1]
         self.logger.write_to_csv(
-            [pattern.operator.get_operator_name(), pattern.pattern_location.start_line, source_code_path,
+            [str(pattern.operator), pattern.pattern_location.start_line, source_code_path,
              ratio_result, failed_tests_result])
 
     def do_pattern_detection(self):
