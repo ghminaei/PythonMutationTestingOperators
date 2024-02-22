@@ -1,4 +1,5 @@
 import ast
+import inspect
 
 from mutation_testing.mutation_operators import BaseMutationOperator, PatternStatus, HookName
 
@@ -14,32 +15,34 @@ class DeleteFunctionArgument(BaseMutationOperator):
 
     @staticmethod
     def _is_dynamic_pattern(dynamic_data):
-        print("*" * 30)
-        print("\t\tDynamic data: ", dynamic_data)
+        """
+        param: means name of the parameter
+        arg: means the argument passed to the function (values)
+        """
         call = dynamic_data.get("call", None)
-        print("\t\tCall: ", call)
-        pos_args = getattr(call, 'pos_args', [])
-        print("\t\tPos args: ", pos_args)
-        kw_args = getattr(call, 'kw_args', [])
-        print("\t\tKw args: ", kw_args)
+        pos_args = dynamic_data.get('pos_args', [])
+        kw_args = dynamic_data.get('kw_args', {})
+        args, varargs, varkw, defaults, _, _, _ = inspect.getfullargspec(call)
+        non_default_params = args[:-len(defaults)] if defaults else args
+        default_params = args[-len(defaults):] if defaults else []
+        kw_args_names = list(kw_args.keys())
+        is_method = inspect.ismethod(call)
+        is_class = inspect.isclass(call)
 
-        if not (pos_args and kw_args):
-            return PatternStatus.NOT_FOUND
-        if pos_args:
-            pass
-        if kw_args:
-            pass
-        # FIXME
-        #     if arg.arg is not None and arg.arg != "self":
-        #         if arg.default is not None or arg.arg == "**kwargs":
-        #             print("*" * 30)
-        #             return PatternStatus.DYNAMIC  # todo: check if this is correct
-        # print("*" * 30)
+        if is_method or is_class:
+            non_default_params = non_default_params[1:]
+        if defaults or varargs:
+            if (len(pos_args) > len(non_default_params)) or any([i in default_params for i in kw_args_names]):
+                return PatternStatus.DYNAMIC
+        if varkw:
+            if any([i not in non_default_params for i in kw_args_names]):
+                return PatternStatus.DYNAMIC
+        return PatternStatus.NOT_FOUND
 
     @staticmethod
     def mutate(node):
         # delete the argument that has default value
-        for i, arg in enumerate(node.args):
+        for i, arg in enumerate(node.args):  # FIXME
             if arg.arg is not None and arg.arg != "self" and arg.default is not None:
                 del node.args[i]
                 return node
