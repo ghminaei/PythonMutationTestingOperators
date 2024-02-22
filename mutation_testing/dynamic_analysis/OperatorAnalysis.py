@@ -35,6 +35,10 @@ class OperatorAnalysis(BaseAnalysis):
             pos_args: Tuple,
             kw_args: Dict,
     ) -> Any:
+        # not instrumenting __repr__ and __str__ methods to prevent infinite recursion
+        name = getattr(call, '__name__', repr(call))
+        if name == '__repr__' or name == '__str__':
+            return result
         try:
             call_data = {
                 "dyn_ast": dyn_ast,

@@ -2,6 +2,7 @@ import ast
 import inspect
 
 from mutation_testing.mutation_operators import BaseMutationOperator, PatternStatus, HookName
+from mutation_testing.mutation_exceptions import OperatorIsDynamicError
 
 
 class DeleteFunctionArgument(BaseMutationOperator):
@@ -19,25 +20,32 @@ class DeleteFunctionArgument(BaseMutationOperator):
         param: means name of the parameter
         arg: means the argument passed to the function (values)
         """
-        call = dynamic_data.get("call", None)
-        pos_args = dynamic_data.get('pos_args', [])
-        kw_args = dynamic_data.get('kw_args', {})
-        args, varargs, varkw, defaults, _, _, _ = inspect.getfullargspec(call)
-        non_default_params = args[:-len(defaults)] if defaults else args
-        default_params = args[-len(defaults):] if defaults else []
-        kw_args_names = list(kw_args.keys())
-        is_method = inspect.ismethod(call)
-        is_class = inspect.isclass(call)
+        try:
+            call = dynamic_data.get("call", None)
+            pos_args = dynamic_data.get('pos_args', [])
+            kw_args = dynamic_data.get('kw_args', {})
+            args, varargs, varkw, defaults, _, _, _ = inspect.getfullargspec(call)
+            non_default_params = args[:-len(defaults)] if defaults else args
+            default_params = args[-len(defaults):] if defaults else []
+            kw_args_names = list(kw_args.keys())
+            is_method = inspect.ismethod(call)
+            is_class = inspect.isclass(call)
 
-        if is_method or is_class:
-            non_default_params = non_default_params[1:]
-        if defaults or varargs:
-            if (len(pos_args) > len(non_default_params)) or any([i in default_params for i in kw_args_names]):
-                return PatternStatus.DYNAMIC
-        if varkw:
-            if any([i not in non_default_params for i in kw_args_names]):
-                return PatternStatus.DYNAMIC
-        return PatternStatus.NOT_FOUND
+            if is_method or is_class:
+                non_default_params = non_default_params[1:]
+            if defaults or varargs:
+                if (len(pos_args) > len(non_default_params)) or any([i in default_params for i in kw_args_names]):
+                    return PatternStatus.DYNAMIC
+            if varkw:
+                if any([i not in non_default_params for i in kw_args_names]):
+                    return PatternStatus.DYNAMIC
+            return PatternStatus.NOT_FOUND
+        except ValueError as ve:
+            if 'no signature found for builtin' in str(ve):
+                return PatternStatus.NOT_FOUND
+            raise OperatorIsDynamicError(ve, DeleteFunctionArgument, dynamic_data)
+        except Exception as e:
+            raise OperatorIsDynamicError(e, DeleteFunctionArgument, dynamic_data)
 
     @staticmethod
     def mutate(node):

@@ -8,9 +8,12 @@ from mutation_testing.constants import DYNAMIC_PATTERN_FILENAME, STATIC_PATTERN_
 
 
 def get_json_data(filename):
-    with open(filename, 'r') as file:
-        data = file.read()
-    return json.loads(data)
+    try:
+        with open(filename, 'r') as file:
+            data = file.read()
+        return json.loads(data)
+    except FileNotFoundError:
+        return {}
 
 
 def generate_html_report(
