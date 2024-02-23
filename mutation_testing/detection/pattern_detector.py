@@ -16,19 +16,41 @@ class PatternHandler:
         return patterns
 
     @staticmethod
-    def get_categorized_patterns(static_analyzer=None) -> dict:
+    def get_categorized_patterns(static_analyzer=None, covered_lines=None) -> dict:
         patterns = PatternHandler.get_dynamic_patterns()
         static_patterns = []
+        uncovered_patterns = []
         if static_analyzer:
             static_patterns = PatternHandler.get_static_patterns(static_analyzer)
+        if covered_lines:
+            static_patterns, uncovered_patterns = PatternHandler.mark_uncovered_patterns(static_patterns, covered_lines)
         patterns[PatternStatus.STATIC] = static_patterns
+        patterns[PatternStatus.UNCOVERED] = uncovered_patterns
         return patterns
 
     @staticmethod
-    def get_patterns(static_analyzer=None):
+    def get_patterns(static_analyzer=None, covered_lines=None):
         patterns = PatternHandler.get_categorized_patterns(static_analyzer)
+
         static_dynamic_patterns = []
         for pattern_status in patterns.keys():
             if pattern_status == PatternStatus.STATIC or pattern_status == PatternStatus.DYNAMIC:
                 static_dynamic_patterns.extend(patterns[pattern_status])
-        return static_dynamic_patterns, patterns.get(PatternStatus.EQUIVALENT, [])
+        return (static_dynamic_patterns,
+                patterns.get(PatternStatus.EQUIVALENT, []),
+                patterns.get(PatternStatus.UNCOVERED, []))
+
+    @staticmethod
+    def mark_uncovered_patterns(static_patterns, covered_lines):
+        uncovered_patterns = []
+        refined_static_patterns = []
+
+        for pattern in static_patterns:
+            covered_lines_per_file = covered_lines.get(pattern.pattern_location.filename, [])
+            if pattern.pattern_location.line not in covered_lines_per_file:
+                pattern.status = PatternStatus.UNCOVERED
+                uncovered_patterns.append(pattern)
+            else:
+                pattern.status = PatternStatus.STATIC
+                refined_static_patterns.append(pattern)
+        return refined_static_patterns, uncovered_patterns

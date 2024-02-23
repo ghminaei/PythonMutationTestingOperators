@@ -6,6 +6,7 @@ class PatternStatus(Enum):
     DYNAMIC = 'DYNAMIC'
     EQUIVALENT = 'EQUIVALENT'
     NOT_FOUND = 'NOT_FOUND'
+    UNCOVERED = 'UNCOVERED'
 
 
 class HookName(Enum):

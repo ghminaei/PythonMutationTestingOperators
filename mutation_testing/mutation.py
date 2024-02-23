@@ -29,7 +29,7 @@ class MutationTesting:
         self.logger = MutationLogger()
 
     def run(self):
-        patterns, _ = self.get_patterns()
+        patterns, _, _ = self.get_patterns()
         patterns_per_file = self.get_patterns_per_file(patterns)
         for source_code_path in patterns_per_file.keys():
             self.run_for_current_file(patterns_per_file[source_code_path], source_code_path)
@@ -39,8 +39,11 @@ class MutationTesting:
         python_files = get_python_files(self.root_directory, self.exclude_directories)
         self.run_dynamic_analysis(python_files)
         static_analyzer = self.run_static_analysis(python_files)
-        patterns, equivalents = PatternHandler.get_patterns(static_analyzer=static_analyzer)
-        return patterns, equivalents
+        patterns, equivalents, uncovered = PatternHandler.get_patterns(
+            static_analyzer=static_analyzer,
+            covered_lines=self.get_covered_lines_per_file()
+        )
+        return patterns, equivalents, uncovered
 
     @staticmethod
     def get_patterns_per_file(patterns):
@@ -131,3 +134,9 @@ class MutationTesting:
         static_analyzer = StaticAnalyzer()
         static_analyzer.analyze(python_files)
         return static_analyzer
+
+    def get_covered_lines_per_file(self):
+        test_runner = self.get_test_runner()
+        test_runner.calculate_coverage(self.root_directory, self.test_file_pattern)
+        test_runner.print_coverage_report()
+        return test_runner.get_covered_lines()

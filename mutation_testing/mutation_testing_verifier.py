@@ -16,19 +16,19 @@ class MutationTestingVerifier:
         self.test_file_path = test_file_path
 
     def run(self):
-        print("HERE WE GO AGAIN!")
-        patterns, _ = self.get_patterns()
+        patterns, _, _ = self.get_patterns()
         # self.run_mutation_testing(patterns, self.source_code_path)
 
     def get_patterns(self):
         self.run_dynamic_analysis(self.source_code_path, self.test_file_path)
         static_analyzer = self.run_static_analysis([self.source_code_path])
-        patterns, equivalents = PatternHandler.get_patterns(static_analyzer=static_analyzer)
+        patterns, equivalents, uncovered = PatternHandler.get_patterns(static_analyzer=static_analyzer)
         print("Found patterns: ")
         for pattern in patterns:
             print("Pattern: ", pattern.serialize_to_json())
         print("Found equivalents: ", equivalents)
-        return patterns, equivalents
+        print("Found uncovered: ", uncovered)
+        return patterns, equivalents, uncovered
 
     def run_dynamic_analysis(self, source_code_path, test_file_path):
         run_instrumentation([source_code_path])

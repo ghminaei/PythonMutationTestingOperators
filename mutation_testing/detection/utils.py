@@ -71,7 +71,8 @@ def patterns_from_file(filename):
     patterns = {
         PatternStatus.DYNAMIC: [],
         PatternStatus.STATIC: [],
-        PatternStatus.EQUIVALENT: []
+        PatternStatus.EQUIVALENT: [],
+        PatternStatus.UNCOVERED: []
     }
 
     try:
