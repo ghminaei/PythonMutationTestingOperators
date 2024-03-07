@@ -4,10 +4,18 @@ import os
 import codecs
 
 from mutation_testing.templates.html_template import HTML_TEMPLATE
-from mutation_testing.constants import DYNAMIC_PATTERN_FILENAME, STATIC_PATTERN_FILENAME, HTML_REPORT_FILENAME
+from mutation_testing.constants import (
+    DYNAMIC_PATTERN_FILENAME,
+    STATIC_PATTERN_FILENAME,
+    UNCOVERED_PATTERN_FILENAME,
+    EQUIVALENT_PATTERN_FILENAME,
+    HTML_REPORT_FILENAME
+)
 
 
 def get_json_data(filename):
+    if filename is None:
+        return {}
     try:
         with open(filename, 'r') as file:
             data = file.read()
@@ -17,17 +25,28 @@ def get_json_data(filename):
 
 
 def generate_html_report(
-        json_file_static=STATIC_PATTERN_FILENAME,
-        json_file_dynamic=DYNAMIC_PATTERN_FILENAME,
-        html_output_file=HTML_REPORT_FILENAME):
-    data_static = get_json_data(json_file_static)
-    data_dynamic = get_json_data(json_file_dynamic)
+        input_file_paths=None, html_output_file=HTML_REPORT_FILENAME):
+    if input_file_paths is None:
+        input_file_paths = {}
+    json_file_static = input_file_paths.get("STATIC", STATIC_PATTERN_FILENAME)
+    json_file_dynamic = input_file_paths.get("DYNAMIC", DYNAMIC_PATTERN_FILENAME)
+    json_file_uncovered = input_file_paths.get("UNCOVERED", UNCOVERED_PATTERN_FILENAME)
+    json_file_equivalent = input_file_paths.get("EQUIVALENT", EQUIVALENT_PATTERN_FILENAME)
 
+    inputs = {
+        'data_static': get_json_data(json_file_static),
+        'data_dynamic': get_json_data(json_file_dynamic),
+        'data_uncovered': get_json_data(json_file_uncovered),
+        'data_equivalent': get_json_data(json_file_equivalent),
+        'get_code': get_code
+    }
+
+    render_html_report(inputs, html_output_file)
+
+
+def render_html_report(inputs, html_output_file):
     template = Template(HTML_TEMPLATE)
-    rendered_html = template.render(
-        data_static=data_static,
-        data_dynamic=data_dynamic,
-        get_code=get_code)
+    rendered_html = template.render(**inputs)
     with open(html_output_file, "w") as html_file:
         html_file.write(rendered_html)
     print(f"HTML file generated: {os.path.abspath(html_output_file)}")
@@ -45,5 +64,5 @@ def get_code(filename, start_line):
 
         return ''.join(lines)
 
-
-# generate_html_report()
+if __name__ == "__main__":
+    generate_html_report()

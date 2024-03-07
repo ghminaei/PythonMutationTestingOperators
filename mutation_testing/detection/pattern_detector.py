@@ -30,7 +30,7 @@ class PatternHandler:
 
     @staticmethod
     def get_patterns(static_analyzer=None, covered_lines=None):
-        patterns = PatternHandler.get_categorized_patterns(static_analyzer)
+        patterns = PatternHandler.get_categorized_patterns(static_analyzer, covered_lines)
 
         static_dynamic_patterns = []
         for pattern_status in patterns.keys():

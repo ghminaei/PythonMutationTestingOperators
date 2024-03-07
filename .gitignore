@@ -23,6 +23,8 @@ mutation_testing/scrapers
 stuff*.py
 # AWS User-specific
 .idea/**/aws.xml
+todo.todo
+mutation_testing_report.html
 
 
 op_results*.csv
