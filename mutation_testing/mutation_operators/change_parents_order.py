@@ -23,8 +23,11 @@ class ChangeParentsOrder(BaseMutationOperator):
             if not inspect.isclass(call):
                 return PatternStatus.NOT_FOUND
             parents = getattr(call, '__bases__', None)
+            child_obj = getattr(call, '__class_obj__', None)
+            if not child_obj:
+                raise OperatorIsDynamicError("No child object found", ChangeParentsOrder, dynamic_data)
             if len(parents) > 1:
-                is_shared = is_shared_methods_and_fields(parents)
+                is_shared = is_shared_methods_and_fields(call.__class_obj__)
                 if is_shared:
                     return PatternStatus.DYNAMIC
                 return PatternStatus.EQUIVALENT
