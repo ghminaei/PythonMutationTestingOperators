@@ -17,14 +17,23 @@ from mutation_testing.static_analysis import StaticAnalyzer
 class MutationTesting:
 
     def __init__(
-            self, root_directory=None, test_file_pattern=DEFAULT_TEST_PATTERN, exclude_directories=None,
-            test_runner=UNITTEST):
+            self, root_directory=None,
+            test_file_pattern=DEFAULT_TEST_PATTERN,
+            exclude_directories=None,
+            include_directories=None,
+            exclude_patterns=None,
+            test_runner=UNITTEST
+    ):
         self.root_directory = root_directory
         self.test_file_pattern = test_file_pattern
         self.test_runner = test_runner
         self.exclude_directories = exclude_directories
         if self.exclude_directories is None:
             self.exclude_directories = []
+        if include_directories is None:
+            self.include_directories = []
+        if exclude_patterns is None:
+            self.exclude_patterns = []
         self.exclude_directories.append(TEST_SCRIPT_FILE)
         self.logger = MutationLogger()
 
@@ -36,12 +45,14 @@ class MutationTesting:
         generate_html_report()
 
     def get_patterns(self):
-        python_files = get_python_files(self.root_directory, self.exclude_directories)
-        self.run_dynamic_analysis(python_files)
+        python_files = get_python_files(
+            self.root_directory, self.exclude_directories, self.include_directories, self.exclude_patterns)
+        covered_lines = self.get_covered_lines_per_file()
         static_analyzer = self.run_static_analysis(python_files)
+        self.run_dynamic_analysis(python_files)
         patterns, equivalents, uncovered = PatternHandler.get_patterns(
             static_analyzer=static_analyzer,
-            covered_lines=self.get_covered_lines_per_file()
+            covered_lines=covered_lines
         )
         return patterns, equivalents, uncovered
 
@@ -74,11 +85,6 @@ class MutationTesting:
         self.logger.write_to_csv(
             [str(pattern.operator), pattern.pattern_location.start_line, source_code_path,
              ratio_result, failed_tests_result])
-
-    def do_pattern_detection(self):
-        python_files = get_python_files(self.root_directory, self.exclude_directories)
-        self.run_dynamic_analysis(python_files)
-        return PatternHandler.get_dynamic_patterns()
 
     @staticmethod
     def __initialize_source_code(source_code_path: str):

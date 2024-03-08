@@ -1,5 +1,6 @@
 import os
 import csv
+import fnmatch
 
 
 def change_source_file(source_file, new_code):
@@ -60,17 +61,42 @@ class MutationLogger:
             f.write('\n')
 
 
-def get_python_files(root_directory, exclude_directories):
+def get_python_files(root_directory, exclude_directories=None, include_directories=None, exclude_patterns=None):
+    """
+    Get a list of Python files within a specified root directory, with options to exclude directories,
+    include specific directories, and exclude files based on patterns.
+
+    :param root_directory: The root directory to start searching for Python files.
+    :param exclude_directories: A list of directories to exclude from the search.
+    :param include_directories: A list of directories to include in the search (if provided).
+    :param exclude_patterns: A list of file patterns to exclude from the result.
+    :return: A list of paths to Python files that meet the specified criteria.
+    """
     if exclude_directories is None:
         exclude_directories = []
-    python_files = []
-    abs_exclude_directories = []
-    for ex_dir in exclude_directories:
-        abs_exclude_directories.append(os.path.join(root_directory, ex_dir))
+    if include_directories is None:
+        include_directories = []
+    if exclude_patterns is None:
+        exclude_patterns = []
 
-    for path, sub_dirs, files in os.walk(root_directory):
-        if not any([path.startswith(i) for i in abs_exclude_directories]):
-            for name in files:
-                if name.endswith('.py'):
-                    python_files.append(os.path.join(path, name))
+    python_files = []
+    abs_exclude_directories = [os.path.join(root_directory, ex_dir) for ex_dir in exclude_directories]
+    abs_include_directories = [os.path.join(root_directory, inc_dir) for inc_dir in include_directories]
+
+    if include_directories:
+        start_dirs = abs_include_directories
+    else:
+        start_dirs = [root_directory]
+
+    for start_dir in start_dirs:
+        for path, sub_dirs, files in os.walk(start_dir):
+            if not any([path.startswith(j) for j in abs_exclude_directories]):
+                for name in files:
+                    if name.endswith('.py'):
+                        file_path = os.path.join(path, name)
+
+                        if not any(fnmatch.fnmatch(file_path, pattern) for pattern in exclude_patterns):
+                            python_files.append(file_path)
+
     return python_files
+

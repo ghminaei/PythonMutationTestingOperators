@@ -47,7 +47,7 @@ class PatternHandler:
 
         for pattern in static_patterns:
             covered_lines_per_file = covered_lines.get(pattern.pattern_location.filename, [])
-            if pattern.pattern_location.line not in covered_lines_per_file:
+            if pattern.pattern_location.start_col not in covered_lines_per_file:
                 pattern.status = PatternStatus.UNCOVERED
                 uncovered_patterns.append(pattern)
             else:
