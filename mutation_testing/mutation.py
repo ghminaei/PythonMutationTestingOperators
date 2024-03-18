@@ -28,6 +28,8 @@ class MutationTesting:
         self.test_file_pattern = test_file_pattern
         self.test_runner = test_runner
         self.exclude_directories = exclude_directories
+        self.include_directories = include_directories
+        self.exclude_patterns = exclude_patterns
         if self.exclude_directories is None:
             self.exclude_directories = []
         if include_directories is None:

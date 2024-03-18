@@ -21,14 +21,6 @@ def main():
         exclude_patterns=args.exclude_patterns)
 
 
-def get_all_file_names_in_dir(dir_path):
-    file_names = []
-    for (dir_root, dir_names, filenames) in walk(dir_path):
-        file_names.extend(filenames)
-        break
-    return file_names
-
-
 def run_mutation_testing(root_directory, exclude_directories, test_runner, include_directories, exclude_patterns):
     mutation_testing = MutationTesting(
         root_directory=root_directory,
