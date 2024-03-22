@@ -37,7 +37,7 @@ class BaseMutationOperator:
         if self.dynamic_analysis:
             # this part is for handling additional data
             dynamic_result = self._is_dynamic_pattern(data)
-            if len(dynamic_result) == 2:
+            if isinstance(dynamic_result, tuple) and len(dynamic_result) == 2:
                 return dynamic_result
             else:
                 return dynamic_result, None
@@ -54,7 +54,7 @@ class BaseMutationOperator:
         pass
 
     @staticmethod
-    def _is_dynamic_pattern(dynamic_data) -> PatternStatus | tuple[PatternStatus, dict]:
+    def _is_dynamic_pattern(dynamic_data):
         pass
 
     @staticmethod
