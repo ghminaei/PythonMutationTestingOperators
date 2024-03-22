@@ -4,4 +4,4 @@ from mutation_testing.tests.sample_codes.change_used_attribute.code.attribute_dy
 
 class TestAttributeDynamic(unittest.TestCase):
     def test_attribute_dynamic(self):
-        self.assertEqual(func(), "John")
+        self.assertEqual(func(), 90)

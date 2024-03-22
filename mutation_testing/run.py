@@ -39,7 +39,7 @@ def run_for_operator(op_name_arg):
         mutation_testing.run()
 
 
-op_names = ['delete_function_argument']
+op_names = ['change_used_attribute']
 
 
 for op_name in op_names:

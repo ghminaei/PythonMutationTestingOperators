@@ -1,7 +1,7 @@
 import ast
 
 from mutation_testing.mutation_operators import BaseMutationOperator, PatternStatus, HookName
-from mutation_testing.mutation_exceptions import OperatorMutateError
+from mutation_testing.mutation_exceptions import OperatorMutateError, MutationException
 
 CANDIDATE_ATTR_KW = "candidate_attr"
 
@@ -12,33 +12,39 @@ class ChangeUsedAttribute(BaseMutationOperator):
             hook_name=HookName.READ_ATTRIBUTE,
             static_analysis=False,
             dynamic_analysis=True,
-            node_type=ast.Attribute,
+            node_type=ast.Attribute,  # todo:it should be class not attr
         )
 
     @staticmethod
     def mutate(node, **kwargs):
         try:
-            additional_data = kwargs.get("additional_data", {})
-            candidate_attr = additional_data.get(CANDIDATE_ATTR_KW, None)
+            pattern_data = kwargs.get("pattern_data", None)
+            if not pattern_data:
+                raise OperatorMutateError("No additional data found", ChangeUsedAttribute, node)
+            dynamic_data = pattern_data.dynamic_data
+            candidate_attr = dynamic_data.get(CANDIDATE_ATTR_KW, None)
             if candidate_attr:
-                node.attr = candidate_attr
+                return ast.Attribute(
+                    value=node.value,
+                    attr=candidate_attr,
+                    ctx=ast.Load())
             else:
                 raise OperatorMutateError("No candidate attribute found", ChangeUsedAttribute, node)
-        except BaseMutationOperator as e:
+        except MutationException as e:
             print(e)
             return node
 
     @staticmethod
     def _is_dynamic_pattern(attribute_data):
         base = attribute_data.get("base", None)
-        attr_name = attribute_data.get("attr", None)
+        attr_name = attribute_data.get("name", None)
         attrs = vars(base)
         if len(attrs) > 1:
             # get another attribute
             candidate_attr = None
             for attr in attrs:
                 if attr != attr_name:
-                    candidate_attr = getattr(base, attr)
+                    candidate_attr = attr
                     break
             return PatternStatus.DYNAMIC, {CANDIDATE_ATTR_KW: candidate_attr}
         return PatternStatus.EQUIVALENT, None

@@ -17,7 +17,7 @@ class MutationTestingVerifier:
 
     def run(self):
         patterns, _, _ = self.get_patterns()
-        # self.run_mutation_testing(patterns, self.source_code_path)
+        self.run_mutation_testing(patterns, self.source_code_path)
 
     def get_patterns(self):
         self.run_dynamic_analysis(self.source_code_path, self.test_file_path)
@@ -74,7 +74,7 @@ class MutationTestingVerifier:
     @staticmethod
     def mutate_code(pattern, current_source_code_ast):
         mutated_tree = mutate_source_tree(
-            pattern.node, pattern.operator.mutate(pattern.node), current_source_code_ast)
+            pattern.node, pattern.operator.mutate(pattern.node, pattern_data=pattern.pattern_data), current_source_code_ast)
         return ast.unparse(mutated_tree)
 
     def get_test_result(self):

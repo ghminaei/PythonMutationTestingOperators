@@ -66,7 +66,7 @@ class Pattern:
             "operator_name": self.operator_name,
             "pattern_status": self.pattern_status.value,
             "pattern_location": self.pattern_location.serialize_to_dict(),
-            "pattern_data": self.pattern_data.serialize_to_json() if self.pattern_data else ""
+            "pattern_data": self.pattern_data.serialize_to_json() if self.pattern_data else {}
         }
         return json.dumps(pattern_dict, indent=2)
 
@@ -84,8 +84,7 @@ class PatternData:
         self.static_data = static_data
 
     def serialize_to_json(self):
-        pattern_data_dict = {
+        return {
             "dynamic_data": self.dynamic_data,
             "static_data": self.static_data
         }
-        return json.dumps(pattern_data_dict, indent=2)
