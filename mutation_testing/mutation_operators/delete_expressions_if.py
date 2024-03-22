@@ -11,7 +11,7 @@ class DeleteExpressionsIf(BaseMutationOperator):
         )
 
     @staticmethod
-    def mutate(node):
+    def mutate(node, **kwargs):
         if isinstance(node.test, ast.BoolOp):
             node.test.values.pop(0)  # TODO: is it ok to remove the first value
         elif isinstance(node.test, ast.Compare):

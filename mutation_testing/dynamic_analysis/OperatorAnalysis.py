@@ -5,11 +5,11 @@ from dynapyt.analyses.BaseAnalysis import BaseAnalysis
 from dynapyt.utils.nodeLocator import get_node_by_location
 from dynapyt.instrument.IIDs import Location as DynLocation
 
-from mutation_testing.detection.pattern import PatternLocation, Pattern, PatternStatus
+from mutation_testing.detection.pattern import PatternLocation, Pattern, PatternStatus, PatternData
 from mutation_testing.detection.utils import store_patterns_to_file
 from mutation_testing.constants import DYNAMIC_PATTERN_FILENAME
 from mutation_testing.mutation_operators import MutationOperators, HookName
-from mutation_testing.mutation_exceptions import PostCallAnalysisError, ReturnAnalysisError, MutationException
+from mutation_testing.mutation_exceptions import PostCallAnalysisError, ReadAttributeAnalysisError, MutationException
 
 
 class OperatorAnalysis(BaseAnalysis):
@@ -58,10 +58,37 @@ class OperatorAnalysis(BaseAnalysis):
 
         return result
 
+    def read_attribute(
+            self,
+            dyn_ast: str,
+            iid: int,
+            base: Any,
+            name: str,
+            val: Any
+    ) -> Any:
+        try:
+            attribute_data = {
+                "dyn_ast": dyn_ast,
+                "iid": iid,
+                "base": base,
+                "name": name,
+                "val": val,
+            }
+            for operator in self.operators.get(HookName.READ_ATTRIBUTE, []):
+                self.detect_pattern(operator, attribute_data)
+
+        except MutationException as e:
+            loc, _ = self.get_pattern_location_node(dyn_ast, iid)
+            read_attribute_analysis_error = ReadAttributeAnalysisError(
+                e, operator, attribute_data, loc.serialize_to_dict())
+            print(read_attribute_analysis_error)
+
+        return val
+
     def detect_pattern(self, operator, dynamic_data):
         dyn_ast = dynamic_data.get('dyn_ast')
         iid = dynamic_data.get('iid')
-        pattern_status = operator.get_pattern_status(dynamic_data)
+        pattern_status, additional_data = operator.get_pattern_status(dynamic_data)
         if pattern_status == PatternStatus.DYNAMIC or pattern_status == PatternStatus.EQUIVALENT:
             if isinstance(operator, MutationOperators.ChangeParentsOrder.value):
 
@@ -74,9 +101,14 @@ class OperatorAnalysis(BaseAnalysis):
                 pattern_location, node = self.get_pattern_location_node(dyn_ast, iid)
             if (pattern_location.get_unique_value(), pattern_status) in self.unique_location_types:
                 return
+            if additional_data:
+                pattern_data = PatternData(dynamic_data=additional_data)
+            else:
+                pattern_data = None
+
             self.unique_location_types.add((pattern_location.get_unique_value(), pattern_status))
             self.dynamic_patterns.append(
-                Pattern(node, operator, PatternStatus.DYNAMIC, pattern_location)
+                Pattern(node, operator, PatternStatus.DYNAMIC, pattern_location, pattern_data)
             )
 
     def end_execution(self) -> None:

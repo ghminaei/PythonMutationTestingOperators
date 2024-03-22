@@ -27,7 +27,7 @@ class SwapElementsIterable(BaseMutationOperator):
         return PatternStatus.NOT_FOUND
 
     @staticmethod
-    def mutate(node):
+    def mutate(node, **kwargs):
         if isinstance(node, ast.Dict):
             node.keys[0], node.keys[1] = node.keys[1], node.keys[0]
             node.values[0], node.values[1] = node.values[1], node.values[0]

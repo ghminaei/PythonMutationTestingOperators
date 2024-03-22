@@ -53,18 +53,20 @@ class PatternLocation:
 
 
 class Pattern:
-    def __init__(self, node, operator, pattern_status: PatternStatus, pattern_location=None):
+    def __init__(self, node, operator, pattern_status: PatternStatus, pattern_location=None, pattern_data=None):
         self.operator = operator
         self.operator_name = str(operator)
         self.node = node
         self.pattern_location = pattern_location
         self.pattern_status = pattern_status
+        self.pattern_data = pattern_data
 
     def serialize_to_json(self):
         pattern_dict = {
             "operator_name": self.operator_name,
             "pattern_status": self.pattern_status.value,
-            "pattern_location": self.pattern_location.serialize_to_dict()
+            "pattern_location": self.pattern_location.serialize_to_dict(),
+            "pattern_data": self.pattern_data.serialize_to_json() if self.pattern_data else ""
         }
         return json.dumps(pattern_dict, indent=2)
 
@@ -74,3 +76,16 @@ class Pattern:
             self.pattern_location == other.pattern_location and
             self.pattern_status == other.pattern_status
         )
+
+
+class PatternData:
+    def __init__(self, dynamic_data=None, static_data=None):
+        self.dynamic_data = dynamic_data
+        self.static_data = static_data
+
+    def serialize_to_json(self):
+        pattern_data_dict = {
+            "dynamic_data": self.dynamic_data,
+            "static_data": self.static_data
+        }
+        return json.dumps(pattern_data_dict, indent=2)

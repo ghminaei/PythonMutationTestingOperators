@@ -35,7 +35,7 @@ class ChangeParentsOrder(BaseMutationOperator):
             raise OperatorIsDynamicError(e, ChangeParentsOrder, dynamic_data)
 
     @staticmethod
-    def mutate(node):
+    def mutate(node, **kwargs):
         try:
             node.bases = node.bases[::-1]  # Reverse the order of base classes
             return node

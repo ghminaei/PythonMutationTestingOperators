@@ -28,7 +28,7 @@ class DeleteElementsIterable(BaseMutationOperator):
         return PatternStatus.NOT_FOUND
 
     @staticmethod
-    def mutate(node):
+    def mutate(node, **kwargs):
         try:
             if isinstance(node, ast.Dict):
                 node.keys.pop()

@@ -11,6 +11,7 @@ class PatternStatus(Enum):
 
 class HookName(Enum):
     POST_CALL = 'post_call'
+    READ_ATTRIBUTE = 'read_attribute'
     CONDITION = 'condition'  # FIXME
 
 
@@ -32,15 +33,20 @@ class BaseMutationOperator:
         if dynamic_analysis and not hook_name:
             raise ValueError('hook_name must be set if dynamic_analysis is True')
 
-    def get_pattern_status(self, data) -> PatternStatus:
+    def get_pattern_status(self, data):
         if self.dynamic_analysis:
-            return self._is_dynamic_pattern(data)
+            # this part is for handling additional data
+            dynamic_result = self._is_dynamic_pattern(data)
+            if len(dynamic_result) == 2:
+                return dynamic_result
+            else:
+                return dynamic_result, None
         elif self.static_analysis:
-            return self._is_static_pattern(data)
+            return self._is_static_pattern(data), None
         return PatternStatus.NOT_FOUND
 
     @staticmethod
-    def mutate(node):
+    def mutate(node, **kwargs):
         pass
 
     @staticmethod
@@ -48,7 +54,7 @@ class BaseMutationOperator:
         pass
 
     @staticmethod
-    def _is_dynamic_pattern(dynamic_data) -> PatternStatus:
+    def _is_dynamic_pattern(dynamic_data) -> PatternStatus | tuple[PatternStatus, dict]:
         pass
 
     @staticmethod

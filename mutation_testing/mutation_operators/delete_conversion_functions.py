@@ -21,7 +21,7 @@ class DeleteConversionFunctions(BaseMutationOperator):
         )
 
     @staticmethod
-    def mutate(node):
+    def mutate(node, **kwargs):
         try:
             return node.args[0]
         except Exception as e:

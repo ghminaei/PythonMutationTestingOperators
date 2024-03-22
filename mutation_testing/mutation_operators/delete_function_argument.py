@@ -48,7 +48,7 @@ class DeleteFunctionArgument(BaseMutationOperator):
             raise OperatorIsDynamicError(e, DeleteFunctionArgument, dynamic_data)
 
     @staticmethod
-    def mutate(node):
+    def mutate(node, **kwargs):
         # delete the argument that has default value
         for i, arg in enumerate(node.args):  # FIXME
             if arg.arg is not None and arg.arg != "self" and arg.default is not None:
