@@ -48,11 +48,13 @@ class MutationTestingVerifier:
             self.mutate_for_current_pattern(current_source_code_ast, pattern, source_code_path)
 
     def mutate_for_current_pattern(self, current_source_code_ast, pattern, source_code_path):
+        print("\t\t\t*******************")
         copy_source_file(source_code_path)
         change_source_file(source_code_path, self.mutate_code(pattern, current_source_code_ast))
         test_result = self.get_test_result()
         revert_source_file(source_code_path)
         self.log_results(pattern, source_code_path, test_result)
+        print("\t\t\t*******************")
 
     @staticmethod
     def log_results(pattern, source_code_path, test_result):

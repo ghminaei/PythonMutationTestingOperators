@@ -7,6 +7,7 @@ from mutation_testing.mutation_operators.delete_expressions_if import DeleteExpr
 from mutation_testing.mutation_operators.delete_function_argument import DeleteFunctionArgument
 from mutation_testing.mutation_operators.swap_elements_iterable import SwapElementsIterable
 from mutation_testing.mutation_operators.change_used_attribute import ChangeUsedAttribute
+from mutation_testing.mutation_operators.delete_method_call import DeleteMethodCall
 
 
 class MutationOperators(Enum):
@@ -17,6 +18,7 @@ class MutationOperators(Enum):
     DeleteFunctionArgument = DeleteFunctionArgument
     SwapElementsIterable = SwapElementsIterable
     ChangeUsedAttribute = ChangeUsedAttribute
+    DeleteMethodCall = DeleteMethodCall
 
     @staticmethod
     def operators():
@@ -27,5 +29,6 @@ class MutationOperators(Enum):
             DeleteExpressionsIf(),
             DeleteFunctionArgument(),
             SwapElementsIterable(),
-            ChangeUsedAttribute()
+            ChangeUsedAttribute(),
+            DeleteMethodCall(),
         ]

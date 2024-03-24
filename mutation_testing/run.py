@@ -32,14 +32,16 @@ def run_for_operator(op_name_arg):
     print('Test file names: ', test_file_names)
 
     for sample_file in sample_file_names:
+        print('---------------------------')
         print('Sample file: ', sample_file)
         test_code_file = sample_code_dir + '/test/' + 'test_' + sample_file
         source_code_file = sample_code_dir + '/code/' + sample_file
         mutation_testing = MutationTestingVerifier(source_code_file, test_code_file)
         mutation_testing.run()
+        print('---------------------------')
 
 
-op_names = ['change_used_attribute']
+op_names = ['delete_method_call']
 
 
 for op_name in op_names:

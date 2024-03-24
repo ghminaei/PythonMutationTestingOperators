@@ -1,4 +1,5 @@
 import ast
+import inspect
 
 from mutation_testing.mutation_operators import BaseMutationOperator, PatternStatus, HookName
 from mutation_testing.mutation_exceptions import OperatorMutateError, MutationException
@@ -27,7 +28,8 @@ class ChangeUsedAttribute(BaseMutationOperator):
                 return ast.Attribute(
                     value=node.value,
                     attr=candidate_attr,
-                    ctx=ast.Load())
+                    ctx=ast.Load()
+                )
             else:
                 raise OperatorMutateError("No candidate attribute found", ChangeUsedAttribute, node)
         except MutationException as e:
@@ -38,6 +40,9 @@ class ChangeUsedAttribute(BaseMutationOperator):
     def _is_dynamic_pattern(attribute_data):
         base = attribute_data.get("base", None)
         attr_name = attribute_data.get("name", None)
+        attr = attribute_data.get("val", None)
+        if attr and inspect.ismethod(attr):
+            return PatternStatus.NOT_FOUND, None
         attrs = vars(base)
         if len(attrs) > 1:
             # get another attribute
