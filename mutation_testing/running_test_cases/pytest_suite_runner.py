@@ -41,8 +41,9 @@ class PytestRunner(BaseSuiteRunner):
     def get_covered_lines(self):
         covered_lines = {}
         for filename in self.coverage_data.measured_files():
-            lines_covered = self.coverage_data.lines(os.path.abspath(filename))
-            covered_lines[filename] = lines_covered
+            lines_covered = self.coverage_data.lines(filename)
+            abs_filename = os.path.abspath(filename)
+            covered_lines[abs_filename] = lines_covered
         return covered_lines
 
 

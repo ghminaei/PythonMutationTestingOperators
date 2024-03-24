@@ -21,7 +21,8 @@ class StaticAnalyzer:
             for operator in operators:
                 if not operator.static_analysis:
                     continue
-                if operator.get_pattern_status(node) == PatternStatus.STATIC:
+                pattern_status, _ = operator.get_pattern_status(node)
+                if pattern_status == PatternStatus.STATIC:
                     pattern_location = PatternLocation(
                         filename=filename,
                         start_line=node.lineno,
