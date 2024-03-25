@@ -11,15 +11,16 @@ class DeleteMethodCall(BaseMutationOperator):
             hook_name=HookName.READ_ATTRIBUTE,
             static_analysis=False,
             dynamic_analysis=True,
-            node_type=ast.Attribute,
+            node_type=ast.Call,
         )
 
     @staticmethod
     def mutate(node, **kwargs):
         try:
-            if hasattr(node, "value"):
-                return node.value
-            raise OperatorMutateError("Node has no attribute 'value'", DeleteMethodCall, node)
+            if isinstance(node, ast.Call):
+                if isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name):
+                    return node.func.value
+                raise OperatorMutateError("Node is not an instance of ast.Call", DeleteMethodCall, node)
         except MutationException as e:
             print(e)
             return node
