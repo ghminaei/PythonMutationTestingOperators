@@ -75,6 +75,8 @@ class MutationTestingVerifier:
 
     @staticmethod
     def mutate_code(pattern, current_source_code_ast):
+        if pattern.node is None:
+            print("Pattern node is None")
         mutated_tree = mutate_source_tree(
             pattern.node, pattern.operator.mutate(pattern.node, pattern_data=pattern.pattern_data), current_source_code_ast)
         return ast.unparse(mutated_tree)
