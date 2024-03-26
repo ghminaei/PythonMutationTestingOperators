@@ -104,9 +104,14 @@ class MutationTesting:
 
     @staticmethod
     def mutate_code(pattern, current_source_code_ast):
+        pattern_data = pattern.pattern_data
+        if pattern_data is None:
+            pattern_data = {"file_ast": current_source_code_ast}
         try:
             mutated_tree = mutate_source_tree(
-                pattern.node, pattern.operator.mutate(pattern.node), current_source_code_ast)
+                pattern.node,
+                pattern.operator.mutate(pattern.node, pattern_data=pattern_data),
+                current_source_code_ast)
         except MutationException as e:
             print(e.message)
             return current_source_code_ast

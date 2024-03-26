@@ -48,6 +48,9 @@ class MutationTestingVerifier:
             self.mutate_for_current_pattern(current_source_code_ast, pattern, source_code_path)
 
     def mutate_for_current_pattern(self, current_source_code_ast, pattern, source_code_path):
+        pattern_data = pattern.pattern_data
+        if pattern_data is None:
+            pattern_data = {"file_ast": current_source_code_ast}
         print("\t\t\t*******************")
         copy_source_file(source_code_path)
         change_source_file(source_code_path, self.mutate_code(pattern, current_source_code_ast))
@@ -75,10 +78,13 @@ class MutationTestingVerifier:
 
     @staticmethod
     def mutate_code(pattern, current_source_code_ast):
+        pattern_data = pattern.pattern_data
+        if pattern_data is None:
+            pattern_data = {"file_ast": current_source_code_ast}
         if pattern.node is None:
             print("Pattern node is None")
         mutated_tree = mutate_source_tree(
-            pattern.node, pattern.operator.mutate(pattern.node, pattern_data=pattern.pattern_data), current_source_code_ast)
+            pattern.node, pattern.operator.mutate(pattern.node, pattern_data=pattern_data), current_source_code_ast)
         return ast.unparse(mutated_tree)
 
     def get_test_result(self):

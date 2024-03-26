@@ -9,6 +9,7 @@ from mutation_testing.mutation_operators.swap_elements_iterable import SwapEleme
 from mutation_testing.mutation_operators.change_used_attribute import ChangeUsedAttribute
 from mutation_testing.mutation_operators.delete_method_call import DeleteMethodCall
 from mutation_testing.mutation_operators.delete_attribute_access import DeleteAttributeAccess
+from mutation_testing.mutation_operators.switch_similar_functions import SwitchSimilarFunctions
 
 
 class MutationOperators(Enum):
@@ -21,17 +22,19 @@ class MutationOperators(Enum):
     ChangeUsedAttribute = ChangeUsedAttribute
     DeleteMethodCall = DeleteMethodCall
     DeleteAttributeAccess = DeleteAttributeAccess
+    SwitchSimilarFunctions = SwitchSimilarFunctions
 
     @staticmethod
     def operators():
         return [
-            DeleteConversionFunctions(),
-            ChangeParentsOrder(),
-            DeleteElementsIterable(),
-            DeleteExpressionsIf(),
-            DeleteFunctionArgument(),
-            SwapElementsIterable(),
-            ChangeUsedAttribute(),
-            DeleteMethodCall(),
-            DeleteAttributeAccess(),
+            # DeleteConversionFunctions(),
+            # ChangeParentsOrder(),
+            # DeleteElementsIterable(),
+            # DeleteExpressionsIf(),
+            # DeleteFunctionArgument(),
+            # SwapElementsIterable(),
+            # ChangeUsedAttribute(),
+            # DeleteMethodCall(),
+            # DeleteAttributeAccess(),
+            SwitchSimilarFunctions(),
         ]

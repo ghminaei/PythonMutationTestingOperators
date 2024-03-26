@@ -3,12 +3,17 @@ import ast
 from mutation_testing.constants import STATIC_PATTERN_FILENAME
 from mutation_testing.static_analysis import ASTExtractor
 from mutation_testing.mutation_operators import MutationOperators
-from mutation_testing.detection import PatternLocation, Pattern, PatternStatus, store_patterns_to_file
+from mutation_testing.detection import PatternLocation, Pattern, PatternStatus, PatternData, store_patterns_to_file
 
 
 class StaticAnalyzer:
     def __init__(self):
         self.static_patterns = []
+
+
+    # def collect_static_patterns(self):
+    #     for sp in self.static_patterns:
+    #         print(sp)
 
     @staticmethod
     def get_static_patterns(

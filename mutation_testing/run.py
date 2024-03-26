@@ -41,7 +41,7 @@ def run_for_operator(op_name_arg):
         print('---------------------------')
 
 
-op_names = ['delete_method_call']
+op_names = ['switch_similar_functions']
 
 
 for op_name in op_names:

@@ -42,7 +42,11 @@ class BaseMutationOperator:
             else:
                 return dynamic_result, None
         elif self.static_analysis:
-            return self._is_static_pattern(data), None
+            static_result = self._is_static_pattern(data)
+            if isinstance(static_result, tuple) and len(static_result) == 2:
+                return static_result
+            else:
+                return static_result, None
         return PatternStatus.NOT_FOUND
 
     @staticmethod
