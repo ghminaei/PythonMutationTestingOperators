@@ -22,7 +22,8 @@ class MutationTesting:
             exclude_directories=None,
             include_directories=None,
             exclude_patterns=None,
-            test_runner=UNITTEST
+            test_runner=UNITTEST,
+            test_root=None
     ):
         self.root_directory = root_directory
         self.test_file_pattern = test_file_pattern
@@ -30,6 +31,7 @@ class MutationTesting:
         self.exclude_directories = exclude_directories
         self.include_directories = include_directories
         self.exclude_patterns = exclude_patterns
+        self.test_root = test_root
         if self.exclude_directories is None:
             self.exclude_directories = []
         if include_directories is None:
@@ -100,7 +102,7 @@ class MutationTesting:
             return UnittestRunner()
 
     def __initialize_test_runner(self, test_runner):
-        test_runner.create_test_suite(self.root_directory, self.test_file_pattern)
+        test_runner.create_test_suite(self.test_root, self.test_file_pattern)
 
     @staticmethod
     def mutate_code(pattern, current_source_code_ast):
@@ -120,7 +122,7 @@ class MutationTesting:
     def get_test_result(self):
         test_runner = self.get_test_runner()
         self.__initialize_test_runner(test_runner)
-        test_runner.run_tests(self.root_directory)
+        test_runner.run_tests(self.test_root)
         return test_runner.get_result()
 
     def generate_test_script(self):
@@ -129,7 +131,7 @@ class MutationTesting:
             template = f.read()
         script = template.format(
             test_runner_type=self.test_runner,
-            root_directory=self.root_directory,
+            root_directory=self.test_root,
             test_file_pattern=self.test_file_pattern
         )
 
@@ -150,6 +152,6 @@ class MutationTesting:
 
     def get_covered_lines_per_file(self):
         test_runner = self.get_test_runner()
-        test_runner.calculate_coverage(self.root_directory, self.test_file_pattern)
+        test_runner.calculate_coverage(self.test_root, self.test_file_pattern)
         test_runner.print_coverage_report()
         return test_runner.get_covered_lines()

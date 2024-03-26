@@ -11,23 +11,30 @@ def main():
     parser.add_argument("-m", "--test-runner", default="unittest", help="Choose between pytest and unittest")
     parser.add_argument("-i", "--include-directories", nargs="+", help="Paths to the directories to be included")
     parser.add_argument("-p", "--exclude-patterns", nargs="+", help="Patterns to exclude from the result")
+    parser.add_argument("-t", "--test_root", nargs="+", help="Root for test files, by default it is the root directory")
 
     args = parser.parse_args()
+    test_root = args.test_root if args.test_root else args.root_directory
     run_mutation_testing(
         root_directory=args.root_directory,
         exclude_directories=args.exclude_directories,
         test_runner=args.test_runner,
         include_directories=args.include_directories,
-        exclude_patterns=args.exclude_patterns)
+        exclude_patterns=args.exclude_patterns,
+        test_root=test_root
+    )
 
 
-def run_mutation_testing(root_directory, exclude_directories, test_runner, include_directories, exclude_patterns):
+def run_mutation_testing(
+        root_directory, exclude_directories, test_runner, include_directories, exclude_patterns, test_root):
     mutation_testing = MutationTesting(
         root_directory=root_directory,
         exclude_directories=exclude_directories,
         include_directories=include_directories,
         exclude_patterns=exclude_patterns,
-        test_runner=test_runner)
+        test_runner=test_runner,
+        test_root=test_root
+    )
     mutation_testing.run()
 
 

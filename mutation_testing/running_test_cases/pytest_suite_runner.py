@@ -13,12 +13,12 @@ class PytestRunner(BaseSuiteRunner):
             self, project_root=None, test_file_pattern='test_*.py', is_module=False, test_module_path=None):
         pass
 
-    def run_tests(self, project_root=None):
-        pytest.main([project_root])
+    def run_tests(self, test_root=None):
+        pytest.main([test_root])
 
-    def get_result(self, project_root=None):
+    def get_result(self, test_root=None):
         plugin = TestResultPlugin()
-        pytest.main(['-p', 'no:terminal'], plugins=[plugin])
+        pytest.main([test_root, '-p', 'no:terminal'], plugins=[plugin])
         if (len(plugin.passed_tests) + len(plugin.failed_tests)) == 0:
             ratio = None
         else:
