@@ -7,7 +7,7 @@ from mutation_testing.mutator import mutate_source_tree
 from mutation_testing.utils import revert_source_file, copy_source_file, \
     change_source_file, MutationLogger, get_python_files
 from mutation_testing.dyn_run import run_instrumentation, run_analysis, restore_original_files
-from report_generation.html_report_generator import generate_html_report
+from mutation_testing.report_generation.html_report_generator import generate_html_report
 from mutation_testing.constants import (
     TEST_SCRIPT_TEMPLATE, TEST_SCRIPT_FILE, DEFAULT_TEST_PATTERN, PYTEST, UNITTEST)
 from mutation_testing.mutation_exceptions import MutationException

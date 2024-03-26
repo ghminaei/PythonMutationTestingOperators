@@ -1,8 +1,6 @@
 import ast
-import inspect
 
-from mutation_testing.mutation_operators import BaseMutationOperator, PatternStatus, HookName
-from mutation_testing.mutation_exceptions import OperatorMutateError, MutationException
+from mutation_testing.mutation_operators import BaseMutationOperator, PatternStatus
 
 SIMILAR_LIST = [
     ('zip', 'zip_longest'),  # add "from itertools import zip_longest" before
