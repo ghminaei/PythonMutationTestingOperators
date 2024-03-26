@@ -36,7 +36,7 @@ class OperatorAnalysis(BaseAnalysis):
             kw_args: Dict,
     ) -> Any:
         # not instrumenting __repr__ and __str__ methods to prevent infinite recursion
-        name = getattr(call, '__name__', repr(call))
+        name = getattr(call, '__name__', None)
         if name == '__repr__' or name == '__str__':
             return result
         try:
