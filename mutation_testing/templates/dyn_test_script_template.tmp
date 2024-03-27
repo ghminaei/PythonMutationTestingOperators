@@ -4,7 +4,7 @@ PYTEST = "pytest"
 
 
 def get_dyn_test_result(test_runner_mod, test_directory, test_file_pattern):
-    test_runner_mod.create_test_suite(root_directory, test_file_pattern)
+    test_runner_mod.create_test_suite(test_directory, test_file_pattern)
     test_runner_mod.run_tests(test_directory)
     return test_runner_mod.get_result(test_directory)
 
