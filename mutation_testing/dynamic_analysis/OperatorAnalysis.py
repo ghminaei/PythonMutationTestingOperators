@@ -13,7 +13,7 @@ from mutation_testing.mutation_exceptions import PostCallAnalysisError, ReadAttr
 
 
 class OperatorAnalysis(BaseAnalysis):
-    def __init__(self):
+    def __init__(self, output_dir=None):
         super(OperatorAnalysis, self).__init__()
         self.dynamic_patterns = []
         self.operators = {}
