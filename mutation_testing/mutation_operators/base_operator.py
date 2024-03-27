@@ -1,5 +1,7 @@
 from enum import Enum
 
+from mutation_testing.config import ConfigManager
+
 
 class PatternStatus(Enum):
     STATIC = 'STATIC'
@@ -37,6 +39,8 @@ class BaseMutationOperator:
         if self.dynamic_analysis:
             # this part is for handling additional data
             dynamic_result = self._is_dynamic_pattern(data)
+            if dynamic_result == PatternStatus.EQUIVALENT and not self._get_config().equivalency_check:
+                dynamic_result = PatternStatus.DYNAMIC
             if isinstance(dynamic_result, tuple) and len(dynamic_result) == 2:
                 return dynamic_result
             else:
@@ -64,6 +68,10 @@ class BaseMutationOperator:
     @staticmethod
     def _is_equivalent_pattern(*args, **kwargs) -> PatternStatus:
         pass
+
+    @staticmethod
+    def _get_config():
+        return ConfigManager.get_config()
 
     def __repr__(self) -> str:
         return f'{self.__class__.__name__}'

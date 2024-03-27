@@ -1,7 +1,7 @@
 import argparse
-from os import walk
 
 from mutation_testing.mutation import MutationTesting
+from mutation_testing.config import ConfigManager, Config
 
 
 def main():
@@ -12,9 +12,13 @@ def main():
     parser.add_argument("-i", "--include-directories", nargs="+", help="Paths to the directories to be included")
     parser.add_argument("-p", "--exclude-patterns", nargs="+", help="Patterns to exclude from the result")
     parser.add_argument("-t", "--test_root", nargs="+", help="Root for test files, by default it is the root directory")
+    parser.add_argument("-ne", "--no-equivalency-check", action="store_true", help="Turn off equivalency check heuristics")
 
     args = parser.parse_args()
     test_root = args.test_root if args.test_root else args.root_directory
+    if args.no_equivalency_check:
+        ConfigManager.set_config(Config(equivalency_check=False))
+
     run_mutation_testing(
         root_directory=args.root_directory,
         exclude_directories=args.exclude_directories,
