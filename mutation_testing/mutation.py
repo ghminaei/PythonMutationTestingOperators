@@ -123,7 +123,7 @@ class MutationTesting:
         test_runner = self.get_test_runner()
         self.__initialize_test_runner(test_runner)
         test_runner.run_tests(self.test_root)
-        return test_runner.get_result()
+        return test_runner.get_result(self.test_root)
 
     def generate_test_script(self):
         current_path = str(pathlib.Path(__file__).parent.resolve())
@@ -131,7 +131,7 @@ class MutationTesting:
             template = f.read()
         script = template.format(
             test_runner_type=self.test_runner,
-            root_directory=self.test_root,
+            test_directory=self.test_root,
             test_file_pattern=self.test_file_pattern
         )
 

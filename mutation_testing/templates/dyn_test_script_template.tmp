@@ -3,10 +3,10 @@ from mutation_testing.running_test_cases import UnittestRunner, PytestRunner
 PYTEST = "pytest"
 
 
-def get_dyn_test_result(test_runner_mod, root_directory, test_file_pattern):
+def get_dyn_test_result(test_runner_mod, test_directory, test_file_pattern):
     test_runner_mod.create_test_suite(root_directory, test_file_pattern)
-    test_runner_mod.run_tests(root_directory)
-    return test_runner_mod.get_result()
+    test_runner_mod.run_tests(test_directory)
+    return test_runner_mod.get_result(test_directory)
 
 
 def get_test_runner(_test_runner_type):
@@ -18,5 +18,5 @@ def get_test_runner(_test_runner_type):
 
 if __name__ == "__main__":
     test_runner = get_test_runner("{test_runner_type}")
-    get_dyn_test_result(test_runner, "{root_directory}", "{test_file_pattern}")
+    get_dyn_test_result(test_runner, "{test_directory}", "{test_file_pattern}")
 
