@@ -1,0 +1,22 @@
+from dataclasses import dataclass
+
+
+@dataclass
+class Config:
+    equivalency_check: bool = True
+
+
+class ConfigManager:
+    __instance = None
+
+    @classmethod
+    def get_config(cls):
+        if cls.__instance is None:
+            cls.instance = Config()
+        return cls.__instance
+
+    @classmethod
+    def set_config(cls, config):
+        if cls.__instance is None:
+            cls.__instance = config
+        raise AttributeError('Config already set.')
