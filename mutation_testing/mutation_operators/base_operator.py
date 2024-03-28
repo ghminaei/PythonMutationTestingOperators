@@ -35,16 +35,21 @@ class BaseMutationOperator:
         if dynamic_analysis and not hook_name:
             raise ValueError('hook_name must be set if dynamic_analysis is True')
 
+    def _handle_get_dynamic_pattern(self, data):
+        dynamic_result = self._is_dynamic_pattern(data)
+        # dynamic result can be a tuple of (PatternStatus, additional_data) or just PatternStatus
+        if isinstance(dynamic_result, tuple) and len(dynamic_result) == 2:
+            result = dynamic_result
+        else:
+            result = (dynamic_result, None)
+        # equivalency check
+        if result[0] == PatternStatus.EQUIVALENT and not self._get_config().equivalency_check:
+            result = (PatternStatus.DYNAMIC, result[1])
+        return result
+
     def get_pattern_status(self, data):
         if self.dynamic_analysis:
-            # this part is for handling additional data
-            dynamic_result = self._is_dynamic_pattern(data)
-            if dynamic_result == PatternStatus.EQUIVALENT and not self._get_config().equivalency_check:
-                dynamic_result = PatternStatus.DYNAMIC
-            if isinstance(dynamic_result, tuple) and len(dynamic_result) == 2:
-                return dynamic_result
-            else:
-                return dynamic_result, None
+            return self._handle_get_dynamic_pattern(data)
         elif self.static_analysis:
             static_result = self._is_static_pattern(data)
             if isinstance(static_result, tuple) and len(static_result) == 2:
