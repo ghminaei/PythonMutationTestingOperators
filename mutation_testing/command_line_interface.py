@@ -13,11 +13,18 @@ def main():
     parser.add_argument("-p", "--exclude-patterns", nargs="+", help="Patterns to exclude from the result")
     parser.add_argument("-t", "--test_root", nargs="+", help="Root for test files, by default it is the root directory")
     parser.add_argument("-ne", "--no-equivalency-check", action="store_true", help="Turn off equivalency check heuristics")
+    parser.add_argument("-nm", "--no-mutation", action="store_true", help="Turn off mutation")
+    parser.add_argument("-c", "--clean", action="store_true", help="Clean the mutation testing results")
 
     args = parser.parse_args()
     test_root = args.test_root if args.test_root else args.root_directory
     if args.no_equivalency_check:
         ConfigManager.set_config(Config(equivalency_check=False))
+    if args.no_mutation:
+        ConfigManager.set_config(Config(mutation=False))
+
+    if args.clean:
+        clean_results()
 
     run_mutation_testing(
         root_directory=args.root_directory,
@@ -40,6 +47,10 @@ def run_mutation_testing(
         test_root=test_root
     )
     mutation_testing.run()
+
+
+def clean_results():
+    MutationTesting.clean_up()
 
 
 if __name__ == '__main__':

@@ -12,6 +12,7 @@ from mutation_testing.constants import (
     TEST_SCRIPT_TEMPLATE, TEST_SCRIPT_FILE, DEFAULT_TEST_PATTERN, PYTEST, UNITTEST)
 from mutation_testing.mutation_exceptions import MutationException
 from mutation_testing.static_analysis import StaticAnalyzer
+from mutation_testing.config import ConfigManager
 
 
 class MutationTesting:
@@ -43,9 +44,10 @@ class MutationTesting:
 
     def run(self):
         patterns, _, _ = self.get_patterns()
-        patterns_per_file = self.get_patterns_per_file(patterns)
-        for source_code_path in patterns_per_file.keys():
-            self.run_for_current_file(patterns_per_file[source_code_path], source_code_path)
+        if ConfigManager.get_config().mutation:
+            patterns_per_file = self.get_patterns_per_file(patterns)
+            for source_code_path in patterns_per_file.keys():
+                self.run_for_current_file(patterns_per_file[source_code_path], source_code_path)
         generate_html_report()
 
     def get_patterns(self):
@@ -153,5 +155,25 @@ class MutationTesting:
     def get_covered_lines_per_file(self):
         test_runner = self.get_test_runner()
         test_runner.calculate_coverage(self.test_root, self.test_file_pattern)
-        test_runner.print_coverage_report()
+        test_runner.save_coverage_report()
         return test_runner.get_covered_lines()
+
+    @staticmethod
+    def clean_up():
+        import os
+        files_to_delete = [
+            "dynamic_pattern_list.json",
+            "static_pattern_list.json",
+            "coverage_report.json",
+            "txt_results.txt",
+            "dyn_test_script.py",
+            "csv_results.csv",
+            "mutation_testing_report.html"
+        ]
+
+        for file_name in files_to_delete:
+            if os.path.exists(file_name):
+                os.remove(file_name)
+                print(f"Deleted {file_name}")
+            else:
+                print(f"{file_name} does not exist, skipping deletion.")

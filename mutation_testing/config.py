@@ -4,6 +4,7 @@ from dataclasses import dataclass
 @dataclass
 class Config:
     equivalency_check: bool = True
+    mutation: bool = True
 
 
 class ConfigManager:

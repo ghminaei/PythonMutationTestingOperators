@@ -38,6 +38,10 @@ class PytestRunner(BaseSuiteRunner):
         print("\nCoverage Report:")
         print(self.get_covered_lines())
 
+    def save_coverage_report(self, report_path='coverage_report.json'):
+        with open(report_path, 'w') as f:
+            json.dump(self.get_covered_lines(), f, indent=4)
+
     def get_covered_lines(self):
         covered_lines = {}
         for filename in self.coverage_data.measured_files():
