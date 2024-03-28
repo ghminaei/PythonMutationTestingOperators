@@ -12,7 +12,7 @@ class ConfigManager:
     @classmethod
     def get_config(cls):
         if cls.__instance is None:
-            cls.instance = Config()
+            cls.__instance = Config()
         return cls.__instance
 
     @classmethod
