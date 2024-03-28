@@ -19,4 +19,5 @@ class ConfigManager:
     def set_config(cls, config):
         if cls.__instance is None:
             cls.__instance = config
-        raise AttributeError('Config already set.')
+        else:
+            raise AttributeError('Config already set.')
