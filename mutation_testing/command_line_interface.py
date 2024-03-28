@@ -17,14 +17,16 @@ def main():
     parser.add_argument("-c", "--clean", action="store_true", help="Clean the mutation testing results")
 
     args = parser.parse_args()
+
+    if args.clean:
+        clean_results()
+        return
+
     test_root = args.test_root if args.test_root else args.root_directory
     if args.no_equivalency_check:
         ConfigManager.set_config(Config(equivalency_check=False))
     if args.no_mutation:
         ConfigManager.set_config(Config(mutation=False))
-
-    if args.clean:
-        clean_results()
 
     run_mutation_testing(
         root_directory=args.root_directory,

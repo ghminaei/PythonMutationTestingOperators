@@ -162,8 +162,8 @@ class MutationTesting:
     def clean_up():
         import os
         files_to_delete = [
-            "dynamic_pattern_list.json",
-            "static_pattern_list.json",
+            "dynamic_patterns_list.json",
+            "static_patterns_list.json",
             "coverage_report.json",
             "txt_results.txt",
             "dyn_test_script.py",
