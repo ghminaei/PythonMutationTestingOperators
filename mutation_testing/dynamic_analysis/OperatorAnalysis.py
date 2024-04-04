@@ -108,7 +108,7 @@ class OperatorAnalysis(BaseAnalysis):
 
             self.unique_location_types.add((pattern_location.get_unique_value(), pattern_status))
             self.dynamic_patterns.append(
-                Pattern(node, operator, PatternStatus.DYNAMIC, pattern_location, pattern_data)
+                Pattern(node, operator, pattern_status, pattern_location, pattern_data)
             )
 
     def end_execution(self) -> None:
