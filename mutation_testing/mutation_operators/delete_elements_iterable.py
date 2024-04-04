@@ -1,4 +1,5 @@
 import ast
+from copy import deepcopy
 
 from mutation_testing.mutation_operators import BaseMutationOperator, PatternStatus
 from mutation_testing.mutation_exceptions import OperatorMutateError
@@ -29,12 +30,13 @@ class DeleteElementsIterable(BaseMutationOperator):
 
     @staticmethod
     def mutate(node, **kwargs):
+        mutated_node = deepcopy(node)
         try:
-            if isinstance(node, ast.Dict):
-                node.keys.pop()
-                node.values.pop()
-                return node
-            node.elts.pop()
-            return node
+            if isinstance(mutated_node, ast.Dict):
+                mutated_node.keys.pop()
+                mutated_node.values.pop()
+                return mutated_node
+            mutated_node.elts.pop()
+            return mutated_node
         except Exception as e:
             raise OperatorMutateError(e, DeleteElementsIterable, node)

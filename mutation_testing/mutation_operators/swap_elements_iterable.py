@@ -1,4 +1,5 @@
 import ast
+from copy import deepcopy
 
 from mutation_testing.mutation_operators import BaseMutationOperator, PatternStatus
 
@@ -28,9 +29,10 @@ class SwapElementsIterable(BaseMutationOperator):
 
     @staticmethod
     def mutate(node, **kwargs):
-        if isinstance(node, ast.Dict):
-            node.keys[0], node.keys[1] = node.keys[1], node.keys[0]
-            node.values[0], node.values[1] = node.values[1], node.values[0]
-            return node
-        node.elts[0], node.elts[1] = node.elts[1], node.elts[0]
-        return node
+        mutated_node = deepcopy(node)
+        if isinstance(mutated_node, ast.Dict):
+            mutated_node.keys[0], mutated_node.keys[1] = mutated_node.keys[1], mutated_node.keys[0]
+            mutated_node.values[0], mutated_node.values[1] = mutated_node.values[1], mutated_node.values[0]
+            return mutated_node
+        mutated_node.elts[0], mutated_node.elts[1] = mutated_node.elts[1], mutated_node.elts[0]
+        return mutated_node
