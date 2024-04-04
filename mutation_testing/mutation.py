@@ -72,8 +72,8 @@ class MutationTesting:
         return patterns_per_file
 
     def run_for_current_file(self, patterns, source_code_path):
-        current_source_code_ast = self.__initialize_source_code(source_code_path)
         for pattern in patterns:
+            current_source_code_ast = self.__initialize_source_code(source_code_path)
             self.mutate_for_current_pattern(current_source_code_ast, pattern, source_code_path)
 
     def mutate_for_current_pattern(self, current_source_code_ast, pattern, source_code_path):
