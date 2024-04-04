@@ -27,17 +27,16 @@ class StaticAnalyzer:
                 if not operator.static_analysis:
                     continue
                 pattern_status, _ = operator.get_pattern_status(node)
-                if pattern_status == PatternStatus.STATIC:
-                    pattern_location = PatternLocation(
-                        filename=filename,
-                        start_line=node.lineno,
-                        start_col=node.col_offset,
-                        end_line=node.end_lineno,
-                        end_col=node.end_col_offset,
-                        node_name=node.func.attr if hasattr(node, 'func') and hasattr(node.func, 'attr') else None
-                    )
-                    static_pattern = Pattern(node, operator, PatternStatus.STATIC, pattern_location)
-                    static_patterns.append(static_pattern)
+                pattern_location = PatternLocation(
+                    filename=filename,
+                    start_line=node.lineno,
+                    start_col=node.col_offset,
+                    end_line=node.end_lineno,
+                    end_col=node.end_col_offset,
+                    node_name=node.func.attr if hasattr(node, 'func') and hasattr(node.func, 'attr') else None
+                )
+                static_pattern = Pattern(node, operator, pattern_status, pattern_location)
+                static_patterns.append(static_pattern)
         return static_patterns
 
     @staticmethod
