@@ -3,7 +3,7 @@ This file is used to run the mutation testing for all the operators over sample 
 This is NOT a part of the mutation testing framework. This is just a script to run the mutation testing
 for all the test cases.
 """
-
+import os.path
 from os import walk
 from mutation_testing_verifier import MutationTestingVerifier
 
@@ -41,7 +41,11 @@ def run_for_operator(op_name_arg):
         print('---------------------------')
 
 
-op_names = ['switch_similar_functions']
+for i in ('dynamic_patterns_list.json', 'one_file_test_script.py', 'static_patterns_list.json'):
+    if os.path.exists(i):
+        os.remove(i)
+
+op_names = ['delete_function_argument']
 
 
 for op_name in op_names:

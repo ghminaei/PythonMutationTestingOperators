@@ -66,11 +66,11 @@ class DeleteFunctionArgument(BaseMutationOperator):
         if not pattern_data:
             raise OperatorMutateError("No additional data found", DeleteFunctionArgument, node)
         dynamic_data = pattern_data.dynamic_data
-        if candidate_index := dynamic_data.get('candidate_index', None):
+        if candidate_index := dynamic_data.get('candidate_index', None) is not None:
             mutated_node.args.pop(candidate_index)
             return mutated_node
         elif candidate_kw := dynamic_data.get('candidate_kw', None):
-            for i, arg in enumerate(node.args):
+            for i, arg in enumerate(mutated_node.keywords):
                 if arg.arg == candidate_kw:
                     mutated_node.keywords.pop(i)
                     return mutated_node
