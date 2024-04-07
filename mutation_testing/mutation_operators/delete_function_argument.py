@@ -1,8 +1,9 @@
 import ast
 import inspect
+from copy import deepcopy
 
 from mutation_testing.mutation_operators import BaseMutationOperator, PatternStatus, HookName
-from mutation_testing.mutation_exceptions import OperatorIsDynamicError
+from mutation_testing.mutation_exceptions import OperatorIsDynamicError, OperatorMutateError
 
 
 class DeleteFunctionArgument(BaseMutationOperator):
@@ -33,25 +34,45 @@ class DeleteFunctionArgument(BaseMutationOperator):
 
             if is_method or is_class:
                 non_default_params = non_default_params[1:]
-            if defaults or varargs:
-                if (len(pos_args) > len(non_default_params)) or any([i in default_params for i in kw_args_names]):
-                    return PatternStatus.DYNAMIC
-            if varkw:
-                if any([i not in non_default_params for i in kw_args_names]):
-                    return PatternStatus.DYNAMIC
-            return PatternStatus.NOT_FOUND
+
+            if not (defaults or varkw or varargs):
+                return PatternStatus.NOT_FOUND, None
+
+            if len(pos_args) > len(non_default_params):
+                if varargs:
+                    candidate_index = len(non_default_params)
+                else:
+                    candidate_index = len(pos_args) - 1
+                return PatternStatus.DYNAMIC, {'candidate_index': candidate_index}
+
+            if provided_default_kwargs := [i for i in kw_args_names if i in default_params]:
+                return PatternStatus.DYNAMIC, {'candidate_kw': provided_default_kwargs[0]}
+
+            if varkw and (arbitrary_kwargs := [i for i in kw_args_names if i not in args]):
+                return PatternStatus.DYNAMIC, {'candidate_kw': arbitrary_kwargs[0]}
+
+            return PatternStatus.NOT_FOUND, None
         except ValueError as ve:
             if 'no signature found for builtin' in str(ve):
-                return PatternStatus.NOT_FOUND
+                return PatternStatus.NOT_FOUND, None
             raise OperatorIsDynamicError(ve, DeleteFunctionArgument, dynamic_data)
         except Exception as e:
             raise OperatorIsDynamicError(e, DeleteFunctionArgument, dynamic_data)
 
     @staticmethod
-    def mutate(node, **kwargs):
-        # delete the argument that has default value
-        for i, arg in enumerate(node.args):  # FIXME
-            if arg.arg is not None and arg.arg != "self" and arg.default is not None:
-                del node.args[i]
-                return node
-        return node
+    def mutate(node: ast.Call, **kwargs):
+        mutated_node: ast.Call = deepcopy(node)
+        pattern_data = kwargs.get("pattern_data", None)
+        if not pattern_data:
+            raise OperatorMutateError("No additional data found", DeleteFunctionArgument, node)
+        dynamic_data = pattern_data.dynamic_data
+        if candidate_index := dynamic_data.get('candidate_index', None):
+            mutated_node.args.pop(candidate_index)
+            return mutated_node
+        elif candidate_kw := dynamic_data.get('candidate_kw', None):
+            for i, arg in enumerate(node.args):
+                if arg.arg == candidate_kw:
+                    mutated_node.keywords.pop(i)
+                    return mutated_node
+        else:
+            raise OperatorMutateError("No candidate index or keyword found", DeleteFunctionArgument, node)
