@@ -6,7 +6,7 @@ DEFAULT_TEST_PATTERN = 'test_*.py'
 UNITTEST = 'unittest'
 PYTEST = 'pytest'
 
-TEST_PROCESS_PATH = 'mutation_testing/test_process.py'
+TEST_PROCESS_MODULE = 'mutation_testing.test_process'
 
 # mutation testing verifier
 ONE_FILE_TEST_SCRIPT_TEMPLATE = 'templates/one_file_test_script_template.tmp'

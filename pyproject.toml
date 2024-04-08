@@ -12,7 +12,7 @@ ipython = "^8.14.0"
 coverage = "^7.4.1"
 pytest = "^8.0.0"
 jinja2 = "^3.1.2"
-dynapyt = {git = "https://github.com/sola-st/DynaPyt.git", branch = "24f1054"}
+dynapyt = {git = "https://github.com/sola-st/DynaPyt.git"}
 
 
 [build-system]
