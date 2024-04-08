@@ -1,5 +1,6 @@
 import ast
 import pathlib
+import subprocess
 
 from mutation_testing.detection import PatternHandler
 from mutation_testing.running_test_cases import UnittestRunner
@@ -7,7 +8,8 @@ from mutation_testing.mutator import mutate_source_tree
 from mutation_testing.static_analysis import StaticAnalyzer
 from mutation_testing.utils import revert_source_file, copy_source_file, change_source_file
 from mutation_testing.dyn_run import run_instrumentation, run_analysis, restore_original_files
-from mutation_testing.constants import ONE_FILE_TEST_SCRIPT_TEMPLATE, ONE_FILE_TEST_SCRIPT_FILE, SAMPLE_CODE_PATH
+from mutation_testing.constants import (ONE_FILE_TEST_SCRIPT_TEMPLATE, ONE_FILE_TEST_SCRIPT_FILE,
+                                        SAMPLE_CODE_PATH, TEST_PROCESS_PATH, UNITTEST)
 
 
 class MutationTestingVerifier:
@@ -54,7 +56,8 @@ class MutationTestingVerifier:
         print("\t\t\t*******************")
         copy_source_file(source_code_path)
         change_source_file(source_code_path, self.mutate_code(pattern, current_source_code_ast))
-        test_result = self.get_test_result()
+        b_test_result = subprocess.check_output(["python", TEST_PROCESS_PATH, UNITTEST, "True", self.test_file_path])
+        test_result = b_test_result.decode("utf-8")
         revert_source_file(source_code_path)
         self.log_results(pattern, source_code_path, test_result)
         print("\t\t\t*******************")

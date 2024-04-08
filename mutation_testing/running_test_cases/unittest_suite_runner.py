@@ -41,7 +41,7 @@ class UnittestRunner(BaseSuiteRunner):
         for test_dir in test_directories:
             self.test_suite.addTests(self.test_loader.discover(test_dir, pattern=test_file_pattern))
 
-    def get_result(self):
+    def get_result(self, project_root=None):
         # for now, it returns the ratio of passed/all test cases and a list of failed test cases
         all_tests_count = self.test_result.testsRun
         passed_tests_count = all_tests_count - len(self.test_result.failures) - len(self.test_result.errors)

@@ -1,5 +1,6 @@
 import ast
 import pathlib
+import subprocess
 
 from mutation_testing.detection import PatternHandler
 from mutation_testing.running_test_cases import UnittestRunner, PytestRunner
@@ -9,7 +10,7 @@ from mutation_testing.utils import revert_source_file, copy_source_file, \
 from mutation_testing.dyn_run import run_instrumentation, run_analysis, restore_original_files
 from mutation_testing.report_generation.html_report_generator import generate_html_report
 from mutation_testing.constants import (
-    TEST_SCRIPT_TEMPLATE, TEST_SCRIPT_FILE, DEFAULT_TEST_PATTERN, PYTEST, UNITTEST)
+    TEST_SCRIPT_TEMPLATE, TEST_SCRIPT_FILE, DEFAULT_TEST_PATTERN, PYTEST, UNITTEST, TEST_PROCESS_PATH)
 from mutation_testing.mutation_exceptions import MutationException
 from mutation_testing.static_analysis import StaticAnalyzer
 from mutation_testing.config import ConfigManager
@@ -18,13 +19,13 @@ from mutation_testing.config import ConfigManager
 class MutationTesting:
 
     def __init__(
-            self, root_directory=None,
-            test_file_pattern=DEFAULT_TEST_PATTERN,
-            exclude_directories=None,
-            include_directories=None,
-            exclude_patterns=None,
-            test_runner=UNITTEST,
-            test_root=None
+        self, root_directory=None,
+        test_file_pattern=DEFAULT_TEST_PATTERN,
+        exclude_directories=None,
+        include_directories=None,
+        exclude_patterns=None,
+        test_runner=UNITTEST,
+        test_root=None
     ):
         self.root_directory = root_directory
         self.test_file_pattern = test_file_pattern
@@ -79,7 +80,7 @@ class MutationTesting:
     def mutate_for_current_pattern(self, current_source_code_ast, pattern, source_code_path):
         copy_source_file(source_code_path)
         change_source_file(source_code_path, self.mutate_code(pattern, current_source_code_ast))
-        test_result = self.get_test_result()
+        test_result = subprocess.check_output(["python", TEST_PROCESS_PATH, self.test_runner, self.test_root])
         revert_source_file(source_code_path)
         self.log_results(pattern, source_code_path, test_result)
 
@@ -97,14 +98,14 @@ class MutationTesting:
         current_source_code = open(source_code_path, 'r').read()
         return ast.parse(current_source_code)
 
-    def get_test_runner(self):
-        if self.test_runner == PYTEST:
-            return PytestRunner()
-        else:
-            return UnittestRunner()
-
-    def __initialize_test_runner(self, test_runner):
-        test_runner.create_test_suite(self.test_root, self.test_file_pattern)
+    # def get_test_runner(self):
+    #     if self.test_runner == PYTEST:
+    #         return PytestRunner()
+    #     else:
+    #         return UnittestRunner()
+    #
+    # def __initialize_test_runner(self, test_runner):
+    #     test_runner.create_test_suite(self.test_root, self.test_file_pattern)
 
     @staticmethod
     def mutate_code(pattern, current_source_code_ast):
@@ -121,11 +122,11 @@ class MutationTesting:
             return current_source_code_ast
         return ast.unparse(mutated_tree)
 
-    def get_test_result(self):
-        test_runner = self.get_test_runner()
-        self.__initialize_test_runner(test_runner)
-        test_runner.run_tests(self.test_root)
-        return test_runner.get_result(self.test_root)
+    # def get_test_result(self):
+    #     test_runner = self.get_test_runner()
+    #     self.__initialize_test_runner(test_runner)
+    #     test_runner.run_tests(self.test_root)
+    #     return test_runner.get_result(self.test_root)
 
     def generate_test_script(self):
         current_path = str(pathlib.Path(__file__).parent.resolve())
