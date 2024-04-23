@@ -111,7 +111,7 @@ class MutationTesting:
                 current_source_code_ast)
         except MutationException as e:
             print(e.message)
-            return current_source_code_ast
+            return ast.unparse(current_source_code_ast)
         return ast.unparse(mutated_tree)
 
     def generate_test_script(self):
