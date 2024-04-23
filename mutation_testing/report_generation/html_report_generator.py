@@ -55,14 +55,18 @@ def render_html_report(inputs, html_output_file):
 def get_code(filename, start_line):
     with codecs.open(filename, 'r', encoding='utf-8', errors='ignore') as file:
         lines = file.readlines()
-        for i in range(len(lines)):
+        number_of_lines = len(lines)
+        start_range = start_line - 5 if start_line - 5 > 0 else 0
+        end_range = start_line + 5 if start_line + 5 < number_of_lines else number_of_lines
+        for i in range(start_range, end_range + 1):
             lines[i] = str(i + 1) + "\t" + lines[i]
 
-        for i in range(len(lines)):
+        for i in range(start_range, end_range + 1):
             if i + 1 == start_line:
                 lines[i] = "<span style='background-color: #FBF719;'>" + lines[i] + "</span>"
 
-        return ''.join(lines)
+        return ''.join(lines[start_range:end_range + 1])
+
 
 if __name__ == "__main__":
     generate_html_report()
