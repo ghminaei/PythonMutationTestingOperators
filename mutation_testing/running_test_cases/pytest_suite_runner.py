@@ -19,13 +19,17 @@ class PytestRunner(BaseSuiteRunner):
     def get_result(self, test_root=None):
         plugin = TestResultPlugin()
         pytest.main([test_root, '-p', 'no:terminal'], plugins=[plugin])
-        if (len(plugin.passed_tests) + len(plugin.failed_tests)) == 0:
-            ratio = None
-        else:
-            ratio = len(plugin.passed_tests) / (len(plugin.passed_tests) + len(plugin.failed_tests))
-        failed_tests = plugin.failed_tests
+        passed_count = len(plugin.passed_tests)
+        failed_count = len(plugin.failed_tests)
+        skipped_count = len(plugin.skipped_tests)
+        failed_names = plugin.failed_tests
 
-        return ratio, failed_tests
+        return {
+            "passed_count": passed_count,
+            "failed_count": failed_count,
+            "skipped_count": skipped_count,
+            "failed_names": list(failed_names)
+        }
 
     def calculate_coverage(self, project_root=None, test_file_pattern='test_*.py'):
         self.coverage.start()

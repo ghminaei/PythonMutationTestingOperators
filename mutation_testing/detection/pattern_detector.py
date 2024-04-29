@@ -1,6 +1,8 @@
+import os
+
 from mutation_testing.detection.pattern import PatternStatus
-from mutation_testing.detection.utils import patterns_from_file
-from mutation_testing.constants import DYNAMIC_PATTERN_FILENAME
+from mutation_testing.detection.utils import patterns_from_file, store_patterns_to_file
+from mutation_testing.constants import DYNAMIC_PATTERN_FILENAME, STATIC_PATTERN_FILENAME
 
 
 class PatternHandler:
@@ -46,11 +48,12 @@ class PatternHandler:
         refined_static_patterns = []
 
         for pattern in static_patterns:
-            covered_lines_per_file = covered_lines.get(pattern.pattern_location.filename, [])
+            covered_lines_per_file = covered_lines.get(os.path.abspath(pattern.pattern_location.filename), [])
             if pattern.pattern_location.start_col not in covered_lines_per_file:
-                pattern.status = PatternStatus.UNCOVERED
+                pattern.pattern_status = PatternStatus.UNCOVERED
                 uncovered_patterns.append(pattern)
             else:
-                pattern.status = PatternStatus.STATIC
+                pattern.pattern_status = PatternStatus.STATIC
                 refined_static_patterns.append(pattern)
+        store_patterns_to_file(refined_static_patterns+uncovered_patterns, STATIC_PATTERN_FILENAME, True)
         return refined_static_patterns, uncovered_patterns

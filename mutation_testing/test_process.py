@@ -41,7 +41,16 @@ if __name__ == '__main__':
         test_root = args[2]
         test_file_pattern = args[3]
     result = get_test_result(test_runner_name, test_root, test_file_pattern, is_module, test_module_path)
+    passed_count = str(result.get("passed_count", None))
+    failed_count = str(result.get("failed_count", None))
+    skipped_count = str(result.get("skipped_count", None))
+    failed_names = result.get("failed_names", None)
+    if failed_names:
+        failed_names = "**".join(failed_names)
+    else:
+        failed_names = ""
+    return_string = passed_count + "&&" + failed_count + "&&" + skipped_count + "&&" + failed_names
     # return the result to caller of this subprocess
-    print(result)
+    print(return_string)
 
 

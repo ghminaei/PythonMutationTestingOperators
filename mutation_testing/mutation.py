@@ -83,16 +83,23 @@ class MutationTesting:
         test_result = subprocess.check_output(
             ["python", "-m", TEST_PROCESS_MODULE, self.test_runner, self.test_root, self.test_file_pattern])
         revert_source_file(source_code_path)
+        test_result = self.parse_test_result(test_result)
         self.log_results(pattern, source_code_path, test_result)
 
+    @staticmethod
+    def parse_test_result(test_result):
+        test_result = test_result.decode("utf-8")
+        test_result = test_result.split("&&")
+        passed_count = int(test_result[0])
+        failed_count = int(test_result[1])
+        skipped_count = int(test_result[2])
+        failed_names = test_result[3]
+        return passed_count, failed_count, skipped_count, failed_names
+
     def log_results(self, pattern, source_code_path, test_result):
-        ratio_result, failed_tests_result = None, None
-        if test_result:
-            ratio_result = test_result[0]
-            failed_tests_result = test_result[1]
         self.logger.write_to_csv(
             [str(pattern.operator), pattern.pattern_location.start_line, source_code_path,
-             ratio_result, failed_tests_result])
+             test_result[0], test_result[1], test_result[2], test_result[3]])
 
     @staticmethod
     def __initialize_source_code(source_code_path: str):

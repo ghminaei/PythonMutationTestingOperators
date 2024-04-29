@@ -9,12 +9,12 @@ from mutation_testing.mutation_operators import MutationOperators
 from mutation_testing.detection.node_finder import get_ast_node_by_location, get_ast_node_by_name
 
 
-def store_patterns_to_file(pattern_list, filename):
+def store_patterns_to_file(pattern_list, filename, delete_existing_data=False):
     patterns_data = []
 
     for pattern in pattern_list:
-        dynamic_pattern_data = json.loads(pattern.serialize_to_json())
-        patterns_data.append(dynamic_pattern_data)
+        pattern_data = json.loads(pattern.serialize_to_json())
+        patterns_data.append(pattern_data)
 
     try:
         with open(filename, 'r') as file:
@@ -22,6 +22,9 @@ def store_patterns_to_file(pattern_list, filename):
     except FileNotFoundError:
         existing_pattern = []
     except json.decoder.JSONDecodeError:
+        existing_pattern = []
+
+    if delete_existing_data:
         existing_pattern = []
 
     existing_pattern.extend(patterns_data)

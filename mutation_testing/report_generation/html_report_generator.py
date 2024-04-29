@@ -58,14 +58,14 @@ def get_code(filename, start_line):
         number_of_lines = len(lines)
         start_range = start_line - 5 if start_line - 5 > 0 else 0
         end_range = start_line + 5 if start_line + 5 < number_of_lines else number_of_lines
-        for i in range(start_range, end_range + 1):
+        for i in range(start_range, end_range):
             lines[i] = str(i + 1) + "\t" + lines[i]
 
         for i in range(start_range, end_range + 1):
             if i + 1 == start_line:
                 lines[i] = "<span style='background-color: #FBF719;'>" + lines[i] + "</span>"
 
-        return ''.join(lines[start_range:end_range + 1])
+        return ''.join(lines[start_range:end_range])
 
 
 if __name__ == "__main__":
