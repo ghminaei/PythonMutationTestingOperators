@@ -41,7 +41,11 @@ class ChangeUsedAttribute(BaseMutationOperator):
         base = attribute_data.get("base", None)
         attr_name = attribute_data.get("name", None)
         attr = attribute_data.get("val", None)
+        if not attr:
+            return PatternStatus.NOT_FOUND, None
         if attr and inspect.ismethod(attr):
+            return PatternStatus.NOT_FOUND, None
+        if attr and callable(attr):
             return PatternStatus.NOT_FOUND, None
         attrs = [f for f in dir(base) if not callable(getattr(base, f)) and not f.startswith('__')]
         if len(attrs) > 1:
