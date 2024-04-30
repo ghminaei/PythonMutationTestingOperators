@@ -79,12 +79,22 @@ class MutationTesting:
 
     def mutate_for_current_pattern(self, current_source_code_ast, pattern, source_code_path):
         copy_source_file(source_code_path)
-        change_source_file(source_code_path, self.mutate_code(pattern, current_source_code_ast))
+        new_code = self.mutate_code(pattern, current_source_code_ast)
+        change_source_file(source_code_path, new_code)
         test_result = subprocess.check_output(
             ["python", "-m", TEST_PROCESS_MODULE, self.test_runner, self.test_root, self.test_file_pattern])
         revert_source_file(source_code_path)
-        test_result = self.parse_test_result(test_result)
-        self.log_results(pattern, source_code_path, test_result)
+        self.logger.write_to_csv(
+            [str(pattern.operator),
+             source_code_path,
+             pattern.pattern_location.start_line,
+             test_result,
+             new_code
+             ]
+        )
+
+        # test_result = self.parse_test_result(test_result)
+        # self.log_results(pattern, source_code_path, test_result)
 
     @staticmethod
     def parse_test_result(test_result):

@@ -26,8 +26,9 @@ def copy_source_file(source_file):
     shutil.copyfile(original, target)
 
 
-DEFAULT_FIELDNAMES = ['operator', 'source_code_line', 'source_code_path', 'passed_count',
-                      'failed_count', 'skipped_count', 'failed_names']
+# DEFAULT_FIELDNAMES = ['operator', 'source_code_line', 'source_code_path', 'passed_count',
+#                       'failed_count', 'skipped_count', 'failed_names']
+DEFAULT_FIELDNAMES = ['operator', 'source_code_path', 'source_code_line', 'test_result', 'new_code']
 
 
 class MutationLogger:
@@ -100,4 +101,3 @@ def get_python_files(root_directory, exclude_directories=None, include_directori
                             python_files.append(file_path)
 
     return python_files
-

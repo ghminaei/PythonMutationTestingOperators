@@ -76,3 +76,5 @@ class DeleteFunctionArgument(BaseMutationOperator):
                     return mutated_node
         else:
             raise OperatorMutateError("No candidate index or keyword found", DeleteFunctionArgument, node)
+
+        raise OperatorMutateError("No candidate index or keyword found", DeleteFunctionArgument, node)
