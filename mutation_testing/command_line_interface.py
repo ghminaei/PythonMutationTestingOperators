@@ -15,6 +15,7 @@ def main():
     parser.add_argument("-ne", "--no-equivalency-check", action="store_true", help="Turn off equivalency check heuristics")
     parser.add_argument("-nm", "--no-mutation", action="store_true", help="Turn off mutation")
     parser.add_argument("-c", "--clean", action="store_true", help="Clean the mutation testing results")
+    parser.add_argument("-ts", "--test-script", help="Test script to run the tests")
 
     args = parser.parse_args()
 
@@ -34,19 +35,21 @@ def main():
         test_runner=args.test_runner,
         include_directories=args.include_directories,
         exclude_patterns=args.exclude_patterns,
-        test_root=test_root
+        test_root=test_root,
+        test_script=args.test_script
     )
 
 
 def run_mutation_testing(
-        root_directory, exclude_directories, test_runner, include_directories, exclude_patterns, test_root):
+        root_directory, exclude_directories, test_runner, include_directories, exclude_patterns, test_root, test_script):
     mutation_testing = MutationTesting(
         root_directory=root_directory,
         exclude_directories=exclude_directories,
         include_directories=include_directories,
         exclude_patterns=exclude_patterns,
         test_runner=test_runner,
-        test_root=test_root
+        test_root=test_root,
+        test_script=test_script
     )
     mutation_testing.run()
 

@@ -25,7 +25,8 @@ class MutationTesting:
         include_directories=None,
         exclude_patterns=None,
         test_runner=UNITTEST,
-        test_root=None
+        test_root=None,
+        test_script=None
     ):
         self.root_directory = root_directory
         self.test_file_pattern = test_file_pattern
@@ -34,6 +35,7 @@ class MutationTesting:
         self.include_directories = include_directories
         self.exclude_patterns = exclude_patterns
         self.test_root = test_root
+        self.test_script = test_script
         if self.exclude_directories is None:
             self.exclude_directories = []
         if include_directories is None:
