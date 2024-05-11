@@ -16,6 +16,7 @@ def main():
     parser.add_argument("-nm", "--no-mutation", action="store_true", help="Turn off mutation")
     parser.add_argument("-c", "--clean", action="store_true", help="Clean the mutation testing results")
     parser.add_argument("-ts", "--test-script", help="Test script to run the tests")
+    parser.add_argument("-gpr", "--generate-pre-report", action="store_true", help="Generate pre-report")
 
     args = parser.parse_args()
 
@@ -24,6 +25,13 @@ def main():
         return
 
     test_root = args.test_root if args.test_root else args.root_directory
+    main_directories = args.include_directories if args.include_directories else args.root_directory
+
+    if args.generate_pre_report:
+        from mutation_testing.pre_report import generate_pre_report
+        print(generate_pre_report(args.root_directory, main_directories, args.test_script))
+        return
+
     if args.no_equivalency_check:
         ConfigManager.set_config(Config(equivalency_check=False))
     if args.no_mutation:

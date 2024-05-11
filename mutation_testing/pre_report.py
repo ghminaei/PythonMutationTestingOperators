@@ -3,37 +3,56 @@ import coverage
 import json
 
 
-def generate_coverage_report(root_dir, main_src_dir):
+def generate_coverage_report(test_dir):
     # Set up coverage
     cov = coverage.Coverage()
     cov.start()
 
-    # Execute your project's code here
-    # You might want to run tests or whatever triggers your code to execute
-
-    # Stop coverage measurement
+    # Run tests
+    os.system(f"pytest")
     cov.stop()
     cov.save()
 
+    cov_data = cov.get_data()
+    report = cov_data.measured_files()
+
     # Generate coverage report
-    report_dict = cov.report(show_missing=True)
+    # report_dict = cov.report(show_missing=True)
 
-    return report_dict
+    return report
 
 
-def count_lines_of_code(directory):
+def count_lines_of_code(directories):
     total_lines = 0
+    for directory in directories:
+        total_lines += count_lines_of_code_in_directory(directory)
+
+    return total_lines
+
+
+def count_lines_of_code_in_directory(directory):
+    tl = 0
     for root, dirs, files in os.walk(directory):
         for file in files:
             if file.endswith('.py'):
                 with open(os.path.join(root, file), 'r', encoding='utf-8') as f:
-                    total_lines += sum(1 for line in f)
-    return total_lines
+                    tl += sum(1 for line in f)
+    return tl
 
 
-def count_classes_and_functions(directory):
+def count_classes_and_defs(directories):
     total_classes = 0
     total_functions = 0
+    for directory in directories:
+        new_tc, new_tf = count_classes_and_defs_directory(directory)
+        total_classes += new_tc
+        total_functions += new_tf
+    return total_classes, total_functions
+
+
+def count_classes_and_defs_directory(directory):
+    tc = 0
+    tf = 0
     for root, dirs, files in os.walk(directory):
         for file in files:
             if file.endswith('.py'):
@@ -41,20 +60,17 @@ def count_classes_and_functions(directory):
                     lines = f.readlines()
                     for line in lines:
                         if line.strip().startswith("class "):
-                            total_classes += 1
+                            tc += 1
                         elif line.strip().startswith("def "):
-                            total_functions += 1
-    return total_classes, total_functions
+                            tf += 1
+    return tc, tf
 
 
-def main():
-    root_dir = input("Enter the root directory of the project: ")
-    main_src_dir = input("Enter the main source directory of the project: ")
+def generate_pre_report(root_dir, main_src_dirs, test_dir):
+    coverage_report = generate_coverage_report(test_dir)
 
-    coverage_report = generate_coverage_report(root_dir, main_src_dir)
-
-    loc = count_lines_of_code(main_src_dir)
-    classes, functions = count_classes_and_functions(main_src_dir)
+    loc = count_lines_of_code(main_src_dirs)
+    classes, functions = count_classes_and_defs(main_src_dirs)
 
     report = {
         "project_stats": {
@@ -65,12 +81,8 @@ def main():
         }
     }
 
-    # Write the report to a JSON file
-    with open("report.json", "w") as f:
+    with open("pre_report.json", "w") as f:
         json.dump(report, f)
 
     print("Report generated and saved to 'report.json'.")
-
-
-if __name__ == "__main__":
-    main()
+    return report
