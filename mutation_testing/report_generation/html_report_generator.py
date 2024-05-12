@@ -30,14 +30,10 @@ def generate_html_report(
         input_file_paths = {}
     json_file_static = input_file_paths.get("STATIC", STATIC_PATTERN_FILENAME)
     json_file_dynamic = input_file_paths.get("DYNAMIC", DYNAMIC_PATTERN_FILENAME)
-    json_file_uncovered = input_file_paths.get("UNCOVERED", UNCOVERED_PATTERN_FILENAME)
-    json_file_equivalent = input_file_paths.get("EQUIVALENT", EQUIVALENT_PATTERN_FILENAME)
 
     inputs = {
         'data_static': get_json_data(json_file_static),
         'data_dynamic': get_json_data(json_file_dynamic),
-        'data_uncovered': get_json_data(json_file_uncovered),
-        'data_equivalent': get_json_data(json_file_equivalent),
         'get_code': get_code
     }
 
