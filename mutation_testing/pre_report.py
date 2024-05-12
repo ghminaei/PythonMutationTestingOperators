@@ -1,6 +1,7 @@
 import os
 import coverage
 import json
+import pytest
 
 
 def generate_coverage_report(test_dir):
@@ -8,16 +9,12 @@ def generate_coverage_report(test_dir):
     cov = coverage.Coverage()
     cov.start()
 
-    # Run tests
-    os.system(f"pytest")
+    pytest.main([test_dir])
     cov.stop()
     cov.save()
 
-    cov_data = cov.get_data()
-    report = cov_data.measured_files()
-
-    # Generate coverage report
-    # report_dict = cov.report(show_missing=True)
+    cov_data = cov.report(show_missing=True)
+    report = cov_data
 
     return report
 
@@ -84,5 +81,5 @@ def generate_pre_report(root_dir, main_src_dirs, test_dir):
     with open("pre_report.json", "w") as f:
         json.dump(report, f)
 
-    print("Report generated and saved to 'report.json'.")
+    print("Report generated and saved to 'pre_report.json'.")
     return report

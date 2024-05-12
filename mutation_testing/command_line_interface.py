@@ -29,7 +29,7 @@ def main():
 
     if args.generate_pre_report:
         from mutation_testing.pre_report import generate_pre_report
-        print(generate_pre_report(args.root_directory, main_directories, args.test_script))
+        print(generate_pre_report(args.root_directory, main_directories, test_root))
         return
 
     if args.no_equivalency_check:
