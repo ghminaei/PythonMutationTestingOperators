@@ -14,7 +14,6 @@ class PatternStatus(Enum):
 class HookName(Enum):
     POST_CALL = 'post_call'
     READ_ATTRIBUTE = 'read_attribute'
-    CONDITION = 'condition'  # FIXME
 
 
 class BaseMutationOperator:
@@ -35,28 +34,32 @@ class BaseMutationOperator:
         if dynamic_analysis and not hook_name:
             raise ValueError('hook_name must be set if dynamic_analysis is True')
 
-    def _handle_get_dynamic_pattern(self, data):
-        dynamic_result = self._is_dynamic_pattern(data)
-        # dynamic result can be a tuple of (PatternStatus, additional_data) or just PatternStatus
-        if isinstance(dynamic_result, tuple) and len(dynamic_result) == 2:
-            result = dynamic_result
-        else:
-            result = (dynamic_result, None)
-        # equivalency check
-        if result[0] == PatternStatus.EQUIVALENT and not self._get_config().equivalency_check:
-            result = (PatternStatus.DYNAMIC, result[1])
+    def _get_result(self, data):
+        result = None
+        if self.dynamic_analysis:
+            result = self._is_dynamic_pattern(data)
+        elif self.static_analysis:
+            result = self._is_static_pattern(data)
+        if not result:
+            result = PatternStatus.NOT_FOUND, None
+
+        if not (isinstance(result, tuple) and len(result) == 2):
+            result = result, None
+        return result
+
+    @staticmethod
+    def _handle_equivalency(result, is_dynamic_analysis):
+        if result[0] == PatternStatus.EQUIVALENT and not BaseMutationOperator._get_config().equivalency_check:
+            if is_dynamic_analysis:
+                return PatternStatus.DYNAMIC, result[1]
+            else:
+                return PatternStatus.STATIC, result[1]
         return result
 
     def get_pattern_status(self, data):
-        if self.dynamic_analysis:
-            return self._handle_get_dynamic_pattern(data)
-        elif self.static_analysis:
-            static_result = self._is_static_pattern(data)
-            if isinstance(static_result, tuple) and len(static_result) == 2:
-                return static_result
-            else:
-                return static_result, None
-        return PatternStatus.NOT_FOUND
+        result = self._get_result(data)
+        result = self._handle_equivalency(result, self.dynamic_analysis)
+        return result
 
     @staticmethod
     def mutate(node, **kwargs):

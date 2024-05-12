@@ -53,7 +53,6 @@ class PatternHandler:
                 pattern.pattern_status = PatternStatus.UNCOVERED
                 uncovered_patterns.append(pattern)
             else:
-                pattern.pattern_status = PatternStatus.STATIC
                 refined_static_patterns.append(pattern)
         store_patterns_to_file(refined_static_patterns+uncovered_patterns, STATIC_PATTERN_FILENAME, True)
         return refined_static_patterns, uncovered_patterns

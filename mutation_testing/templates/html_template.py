@@ -42,45 +42,22 @@ HTML_TEMPLATE = '''
 
     <h2> Static Patterns </h2>
     {% for entry in data_static %}
-    <p>{{ entry['operator_name'] }} - 
+    <p>{{ entry['operator_name'] }} -
         <a href="#" onclick="showCode('{{ entry['pattern_location']['filename'] }}', {{ entry['pattern_location']['start_line'] }}); return false;">
-            {{ entry['pattern_location']['filename'] }} : {{ entry['pattern_location']['start_line'] }}
+            {{ entry['pattern_location']['filename'] }} : {{ entry['pattern_location']['start_line'] }} - {{ entry['pattern_status'] }}
         </a>
     </p>
     <code id="{{ entry['pattern_location']['filename'] }}-{{ entry['pattern_location']['start_line'] }}" style="display:none;">
         {{ get_code(entry['pattern_location']['filename'], entry['pattern_location']['start_line']) }}
     </code>
+
     {% endfor %}
 
     <h2> Dynamic Patterns </h2>
     {% for entry in data_dynamic %}
-    <p>{{ entry['operator_name'] }} - 
+    <p>{{ entry['operator_name'] }} -
         <a href="#" onclick="showCode('{{ entry['pattern_location']['filename'] }}', {{ entry['pattern_location']['start_line'] }}); return false;">
-            {{ entry['pattern_location']['filename'] }} : {{ entry['pattern_location']['start_line'] }}
-        </a>
-    </p>
-    <code id="{{ entry['pattern_location']['filename'] }}-{{ entry['pattern_location']['start_line'] }}" style="display:none;">
-        {{ get_code(entry['pattern_location']['filename'], entry['pattern_location']['start_line']) }}
-    </code>
-    {% endfor %}
-    
-    <h2> Uncovered Patterns </h2>
-    {% for entry in data_uncovered %}
-    <p>{{ entry['operator_name'] }} - 
-        <a href="#" onclick="showCode('{{ entry['pattern_location']['filename'] }}', {{ entry['pattern_location']['start_line'] }}); return false;">
-            {{ entry['pattern_location']['filename'] }} : {{ entry['pattern_location']['start_line'] }}
-        </a>
-    </p>
-    <code id="{{ entry['pattern_location']['filename'] }}-{{ entry['pattern_location']['start_line'] }}" style="display:none;">
-        {{ get_code(entry['pattern_location']['filename'], entry['pattern_location']['start_line']) }}
-    </code>
-    {% endfor %}
-    
-    <h2> Equivalent Patterns </h2>
-    {% for entry in data_equivalent %}
-    <p>{{ entry['operator_name'] }} - 
-        <a href="#" onclick="showCode('{{ entry['pattern_location']['filename'] }}', {{ entry['pattern_location']['start_line'] }}); return false;">
-            {{ entry['pattern_location']['filename'] }} : {{ entry['pattern_location']['start_line'] }}
+            {{ entry['pattern_location']['filename'] }} : {{ entry['pattern_location']['start_line'] }} - {{ entry['pattern_status'] }}
         </a>
     </p>
     <code id="{{ entry['pattern_location']['filename'] }}-{{ entry['pattern_location']['start_line'] }}" style="display:none;">
