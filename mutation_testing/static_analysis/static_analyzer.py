@@ -10,7 +10,6 @@ class StaticAnalyzer:
     def __init__(self):
         self.static_patterns = []
 
-
     # def collect_static_patterns(self):
     #     for sp in self.static_patterns:
     #         print(sp)
