@@ -81,22 +81,22 @@ class MutationTesting:
 
     def mutate_for_current_pattern(self, current_source_code_ast, pattern, source_code_path):
         copy_source_file(source_code_path)
-        new_code = self.mutate_code(pattern, current_source_code_ast)
+        new_code, new_node = self.mutate_code(pattern, current_source_code_ast)
         change_source_file(source_code_path, new_code)
         test_result = subprocess.check_output(
             ["python", "-m", TEST_PROCESS_MODULE, self.test_runner, self.test_root, self.test_file_pattern])
         revert_source_file(source_code_path)
-        self.logger.write_to_csv(
-            [str(pattern.operator),
-             source_code_path,
-             pattern.pattern_location.start_line,
-             test_result,
-             new_code
-             ]
-        )
 
-        # test_result = self.parse_test_result(test_result)
-        # self.log_results(pattern, source_code_path, test_result)
+        if ConfigManager.get_config().logging:
+            self.logger.write_to_csv(
+                [str(pattern.operator),
+                 source_code_path,
+                 pattern.pattern_location.start_line,
+                 test_result,
+                 ast.unparse(pattern.node),
+                 ast.unparse(new_node)
+                 ]
+            )
 
     @staticmethod
     def parse_test_result(test_result):
@@ -124,14 +124,15 @@ class MutationTesting:
         if pattern_data is None:
             pattern_data = {"file_ast": current_source_code_ast}
         try:
+            mutated_node = pattern.operator.mutate(pattern.node, pattern_data=pattern_data)
             mutated_tree = mutate_source_tree(
                 pattern.node,
-                pattern.operator.mutate(pattern.node, pattern_data=pattern_data),
+                mutated_node,
                 current_source_code_ast)
         except MutationException as e:
             print(e.message)
             return ast.unparse(current_source_code_ast)
-        return ast.unparse(mutated_tree)
+        return ast.unparse(mutated_tree), mutated_node
 
     def generate_test_script(self):
         current_path = str(pathlib.Path(__file__).parent.resolve())
