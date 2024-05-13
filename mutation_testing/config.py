@@ -5,6 +5,7 @@ from dataclasses import dataclass
 class Config:
     equivalency_check: bool = True
     mutation: bool = True
+    logging: bool = True
 
 
 class ConfigManager:

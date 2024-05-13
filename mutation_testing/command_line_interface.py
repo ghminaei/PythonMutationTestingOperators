@@ -17,6 +17,7 @@ def main():
     parser.add_argument("-c", "--clean", action="store_true", help="Clean the mutation testing results")
     parser.add_argument("-ts", "--test-script", help="Test script to run the tests")
     parser.add_argument("-gpr", "--generate-pre-report", action="store_true", help="Generate pre-report")
+    parser.add_argument("-dl", "--disable-logging", action="store_true", help="Disable logging")
 
     args = parser.parse_args()
 
@@ -36,6 +37,8 @@ def main():
         ConfigManager.set_config(Config(equivalency_check=False))
     if args.no_mutation:
         ConfigManager.set_config(Config(mutation=False))
+    if args.disable_logging:
+        ConfigManager.set_config(Config(logging=False))
 
     run_mutation_testing(
         root_directory=args.root_directory,
