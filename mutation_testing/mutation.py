@@ -130,7 +130,6 @@ class MutationTesting:
                 mutated_node,
                 current_source_code_ast)
         except MutationException as e:
-            print(e.message)
             return ast.unparse(current_source_code_ast)
         return ast.unparse(mutated_tree), mutated_node
 
@@ -148,10 +147,12 @@ class MutationTesting:
             f.write(script)
 
     def run_dynamic_analysis(self, python_files):
-        run_instrumentation(python_files)
-        self.generate_test_script()
-        run_analysis(TEST_SCRIPT_FILE)
-        restore_original_files(self.root_directory, self.exclude_directories, [TEST_SCRIPT_FILE])
+        try:
+            run_instrumentation(python_files)
+            self.generate_test_script()
+            run_analysis(TEST_SCRIPT_FILE)
+        finally:
+            restore_original_files(self.root_directory, self.exclude_directories, [TEST_SCRIPT_FILE])
 
     @staticmethod
     def run_static_analysis(python_files):

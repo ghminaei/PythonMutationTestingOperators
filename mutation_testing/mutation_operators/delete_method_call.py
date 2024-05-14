@@ -22,7 +22,6 @@ class DeleteMethodCall(BaseMutationOperator):
                     return node.func.value
                 raise OperatorMutateError("Node is not an instance of ast.Call", DeleteMethodCall, node)
         except MutationException as e:
-            print(e)
             return node
 
     @staticmethod

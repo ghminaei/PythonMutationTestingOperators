@@ -54,7 +54,6 @@ class OperatorAnalysis(BaseAnalysis):
         except MutationException as e:
             loc, _ = self.get_pattern_location_node(dyn_ast, iid)
             post_call_analysis_error = PostCallAnalysisError(e, operator, call_data, loc.serialize_to_dict())
-            print(post_call_analysis_error)
 
         return result
 
@@ -78,10 +77,7 @@ class OperatorAnalysis(BaseAnalysis):
                 self.detect_pattern(operator, attribute_data)
 
         except MutationException as e:
-            loc, _ = self.get_pattern_location_node(dyn_ast, iid)
-            read_attribute_analysis_error = ReadAttributeAnalysisError(
-                e, operator, attribute_data, loc.serialize_to_dict())
-            print(read_attribute_analysis_error)
+            print('error in read_attribute operator')
 
         return val
 
@@ -99,6 +95,8 @@ class OperatorAnalysis(BaseAnalysis):
                 node = call_class
             else:
                 pattern_location, node = self.get_pattern_location_node(dyn_ast, iid)
+                if not pattern_location:
+                    pattern_location = PatternLocation(filename="unknown", node_name="unknown")
             if (pattern_location.get_unique_value(), pattern_status) in self.unique_location_types:
                 return
             if additional_data:
@@ -115,6 +113,9 @@ class OperatorAnalysis(BaseAnalysis):
         store_patterns_to_file(self.dynamic_patterns, DYNAMIC_PATTERN_FILENAME)
 
     def get_pattern_location_node(self, dyn_ast, iid):
+        d_ast = self._get_ast(dyn_ast)
+        if not d_ast:
+            return None, None
         ast, iids = self._get_ast(dyn_ast)
         filename_orig, start_line, start_col, end_line, end_col = iids.iid_to_location[iid]
         location = DynLocation(filename_orig, start_line, start_col, end_line, end_col)

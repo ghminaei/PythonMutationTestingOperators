@@ -6,7 +6,7 @@ class IsEquivalentError(MutationException):
         if not isinstance(mutation_operator, str):
             mutation_operator = mutation_operator.__class__.__name__
         message = (
-            f"Operator {mutation_operator} could not detect equivalent dynamic pattern with data: {dynamic_data}. "
+            f"Operator {mutation_operator} could not detect equivalent dynamic pattern"
             f"Errors are {errors}")
         super().__init__(message, errors)
         self.mutation_operator = mutation_operator

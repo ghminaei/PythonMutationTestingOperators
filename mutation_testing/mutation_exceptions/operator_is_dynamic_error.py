@@ -5,7 +5,7 @@ class OperatorIsDynamicError(MutationException):
     def __init__(self, errors, mutation_operator, dynamic_data):
         if not isinstance(mutation_operator, str):
             mutation_operator = mutation_operator.__class__.__name__
-        message = (f"Operator {mutation_operator} could not detect dynamic pattern with data: {dynamic_data}. "
+        message = (f"Operator {mutation_operator} could not detect dynamic pattern. "
                    f"Errors are {errors}")
         super().__init__(message, errors)
         self.mutation_operator = mutation_operator

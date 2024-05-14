@@ -6,7 +6,7 @@ class PostCallAnalysisError(MutationException):
         if not isinstance(mutation_operator, str):
             mutation_operator = mutation_operator.__class__.__name__
         message = (f"Post call analysis error for operator {mutation_operator}"
-                   f"with data: {call_data}. Node location: {node_location}."
+                   f"Node location: {node_location}."
                    f"Errors: {errors}")
         super().__init__(message, errors)
         self.mutation_operator = mutation_operator

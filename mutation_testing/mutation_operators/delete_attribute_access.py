@@ -21,7 +21,6 @@ class DeleteAttributeAccess(BaseMutationOperator):
                 return node.value
             raise OperatorMutateError("Node is not an attribute access", DeleteAttributeAccess, node)
         except MutationException as e:
-            print(e)
             return node
 
     @staticmethod

@@ -33,7 +33,6 @@ class ChangeUsedAttribute(BaseMutationOperator):
             else:
                 raise OperatorMutateError("No candidate attribute found", ChangeUsedAttribute, node)
         except MutationException as e:
-            print(e)
             return node
 
     @staticmethod
@@ -47,7 +46,14 @@ class ChangeUsedAttribute(BaseMutationOperator):
             return PatternStatus.NOT_FOUND, None
         if attr and callable(attr):
             return PatternStatus.NOT_FOUND, None
-        attrs = [f for f in dir(base) if not callable(getattr(base, f)) and not f.startswith('__')]
+        attrs = []
+        for f in dir(base):
+            if f.startswith('__'):
+                continue
+            getattr_stat = inspect.getattr_static(base, f, None)
+            if not getattr_stat or isinstance(getattr_stat, property):
+                continue
+            attrs.append(f)
         if len(attrs) > 1:
             # get another attribute
             candidate_attr = None

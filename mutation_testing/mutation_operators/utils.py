@@ -20,13 +20,11 @@ def get_members_with_class(members):
 
 
 def find_shared_members(parents_data, child_dict, child_obj):
-    print("parent_data: ", parents_data)
-    print("child_dict: ", child_dict)
+
     inherited_methods = {}
     for method, source in child_dict.items():
         if source != child_obj:
             inherited_methods[method] = source
-    print("inherited_methods: ", inherited_methods)
     shared_methods = []
     for method, source in inherited_methods.items():
         for parent, parent_dict in parents_data.items():
@@ -35,7 +33,6 @@ def find_shared_members(parents_data, child_dict, child_obj):
                 if par_method == method:
                     shared_methods.append((method, parent, par_source))
 
-    print("shared_methods: ", shared_methods)
     result = []
     for i in range(len(shared_methods)):
         method_i, parent_i, source_i = shared_methods[i]
@@ -43,7 +40,6 @@ def find_shared_members(parents_data, child_dict, child_obj):
             method_j, parent_j, source_j = shared_methods[j]
             if method_i == method_j and source_i != source_j and parent_i != parent_j:
                 result.append(method_i)
-    print("result: ", result)
     return result
 
 
