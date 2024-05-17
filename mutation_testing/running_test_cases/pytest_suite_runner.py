@@ -13,8 +13,11 @@ class PytestRunner(BaseSuiteRunner):
             self, project_root=None, test_file_pattern='test_*.py', is_module=False, test_module_path=None):
         pass
 
-    def run_tests(self, test_root=None):
-        pytest.main([test_root])
+    def run_tests(self, test_root=None, parallel_level='8'):
+        if int(parallel_level) > 1:
+            pytest.main(['-n', parallel_level, test_root])
+        else:
+            pytest.main([test_root])
 
     def get_result(self, test_root=None):
         plugin = TestResultPlugin()
@@ -31,9 +34,12 @@ class PytestRunner(BaseSuiteRunner):
             "failed_names": list(failed_names)
         }
 
-    def calculate_coverage(self, project_root=None, test_file_pattern='test_*.py'):
+    def calculate_coverage(self, project_root=None, test_file_pattern='test_*.py', parallel_level='8'):
         self.coverage.start()
-        pytest.main([project_root])
+        if int(parallel_level) > 1:
+            pytest.main(['-n', parallel_level, project_root])
+        else:
+            pytest.main([project_root])
         self.coverage.stop()
         self.coverage.save()
         self.coverage_data = self.coverage.get_data()

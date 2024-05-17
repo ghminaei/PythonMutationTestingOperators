@@ -13,6 +13,7 @@ coverage = "^7.4.1"
 pytest = "^8.0.0"
 jinja2 = "^3.1.2"
 dynapyt = {git = "https://github.com/sola-st/DynaPyt.git"}
+pytest-xdist = "^3.6.1"
 
 
 [build-system]

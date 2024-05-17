@@ -24,9 +24,10 @@ class MutationTesting:
         exclude_directories=None,
         include_directories=None,
         exclude_patterns=None,
-        test_runner=UNITTEST,
+        test_runner=PYTEST,
         test_root=None,
-        test_script=None
+        test_script=None,
+        parallel_level='8'
     ):
         self.root_directory = root_directory
         self.test_file_pattern = test_file_pattern
@@ -44,6 +45,7 @@ class MutationTesting:
             self.exclude_patterns = []
         self.exclude_directories.append(TEST_SCRIPT_FILE)
         self.logger = MutationLogger()
+        self.parallel_level = parallel_level
 
     def run(self):
         patterns, _, _ = self.get_patterns()

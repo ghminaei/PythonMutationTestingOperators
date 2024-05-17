@@ -8,7 +8,7 @@ def main():
     parser = argparse.ArgumentParser(description="Python Project Test Runner")
     parser.add_argument("-r", "--root-directory", required=True, help="Root directory of the Python project")
     parser.add_argument("-x", "--exclude-directories", nargs="+", help="Paths to the directories to be excluded")
-    parser.add_argument("-m", "--test-runner", default="unittest", help="Choose between pytest and unittest")
+    parser.add_argument("-m", "--test-runner", default="pytest", help="Choose between pytest and unittest")
     parser.add_argument("-i", "--include-directories", nargs="+", help="Paths to the directories to be included")
     parser.add_argument("-p", "--exclude-patterns", nargs="+", help="Patterns to exclude from the result")
     parser.add_argument("-t", "--test_root", nargs="+", help="Root for test files, by default it is the root directory")
@@ -18,6 +18,7 @@ def main():
     parser.add_argument("-ts", "--test-script", help="Test script to run the tests")
     parser.add_argument("-gpr", "--generate-pre-report", action="store_true", help="Generate pre-report")
     parser.add_argument("-dl", "--disable-logging", action="store_true", help="Disable logging")
+    parser.add_argument("-pl", "--parallel-level", default='8', help="Number of parallel processes to run tests")
 
     args = parser.parse_args()
 
@@ -30,7 +31,7 @@ def main():
 
     if args.generate_pre_report:
         from mutation_testing.pre_report import generate_pre_report
-        print(generate_pre_report(args.root_directory, main_directories, test_root))
+        print(generate_pre_report(main_directories, test_root, str(args.parallel_level)))
         return
 
     if args.no_equivalency_check:
@@ -47,12 +48,21 @@ def main():
         include_directories=args.include_directories,
         exclude_patterns=args.exclude_patterns,
         test_root=test_root,
-        test_script=args.test_script
+        test_script=args.test_script,
+        parallel_level=args.parallel_level
     )
 
 
 def run_mutation_testing(
-        root_directory, exclude_directories, test_runner, include_directories, exclude_patterns, test_root, test_script):
+        root_directory,
+        exclude_directories,
+        test_runner,
+        include_directories,
+        exclude_patterns,
+        test_root,
+        test_script,
+        parallel_level
+):
     mutation_testing = MutationTesting(
         root_directory=root_directory,
         exclude_directories=exclude_directories,
@@ -60,7 +70,8 @@ def run_mutation_testing(
         exclude_patterns=exclude_patterns,
         test_runner=test_runner,
         test_root=test_root,
-        test_script=test_script
+        test_script=test_script,
+        parallel_level=str(parallel_level)
     )
     mutation_testing.run()
 
