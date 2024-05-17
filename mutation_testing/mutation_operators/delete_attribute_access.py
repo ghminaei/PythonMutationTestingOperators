@@ -28,7 +28,8 @@ class DeleteAttributeAccess(BaseMutationOperator):
         attr = attribute_data.get("val", None)
         if not attr:
             return PatternStatus.NOT_FOUND, None
-        if attr and (inspect.ismethod(attr) or callable(attr)):
+        if inspect.ismethod(attr):
             return PatternStatus.NOT_FOUND, None
-        else:
-            return PatternStatus.DYNAMIC, None
+        if callable(attr):
+            return PatternStatus.NOT_FOUND, None
+        return PatternStatus.DYNAMIC, None
