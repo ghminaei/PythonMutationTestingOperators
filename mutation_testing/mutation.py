@@ -130,7 +130,7 @@ class MutationTesting:
                 mutated_node,
                 current_source_code_ast)
         except MutationException as e:
-            return ast.unparse(current_source_code_ast)
+            return ast.unparse(current_source_code_ast), pattern.node
         return ast.unparse(mutated_tree), mutated_node
 
     def generate_test_script(self):

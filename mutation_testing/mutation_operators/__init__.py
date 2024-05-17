@@ -2,3 +2,5 @@ from mutation_testing.mutation_operators.base_operator import BaseMutationOperat
 from mutation_testing.mutation_operators.delete_conversion_functions import DeleteConversionFunctions
 from mutation_testing.mutation_operators.change_parents_order import ChangeParentsOrder
 from mutation_testing.mutation_operators.operators_registry import MutationOperators
+from mutation_testing.mutation_operators.delete_conversion_functions import CONVERSION_FUNCTIONS
+

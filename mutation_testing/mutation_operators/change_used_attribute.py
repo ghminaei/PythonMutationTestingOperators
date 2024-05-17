@@ -1,5 +1,6 @@
 import ast
 import inspect
+from copy import deepcopy
 
 from mutation_testing.mutation_operators import BaseMutationOperator, PatternStatus, HookName
 from mutation_testing.mutation_exceptions import OperatorMutateError, MutationException
@@ -25,11 +26,10 @@ class ChangeUsedAttribute(BaseMutationOperator):
             dynamic_data = pattern_data.dynamic_data
             candidate_attr = dynamic_data.get(CANDIDATE_ATTR_KW, None)
             if candidate_attr:
-                return ast.Attribute(
-                    value=node.value,
-                    attr=candidate_attr,
-                    ctx=ast.Load()
-                )
+                mutated_node = deepcopy(node)
+                mutated_node.attr = candidate_attr
+                return mutated_node
+
             else:
                 raise OperatorMutateError("No candidate attribute found", ChangeUsedAttribute, node)
         except MutationException as e:

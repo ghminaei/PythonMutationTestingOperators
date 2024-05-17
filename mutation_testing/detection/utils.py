@@ -3,6 +3,7 @@ import libcst
 
 from dynapyt.utils.nodeLocator import get_node_by_location
 from dynapyt.instrument.IIDs import Location as DynLocation
+from filelock import FileLock
 
 from mutation_testing.detection.pattern import PatternLocation, Pattern, PatternStatus, PatternData
 from mutation_testing.mutation_operators import MutationOperators
@@ -17,8 +18,9 @@ def store_patterns_to_file(pattern_list, filename, delete_existing_data=False):
         patterns_data.append(pattern_data)
 
     try:
-        with open(filename, 'r') as file:
-            existing_pattern = json.loads(file.read())
+        with FileLock(filename):
+            with open(filename, 'r') as file:
+                existing_pattern = json.loads(file.read())
     except FileNotFoundError:
         existing_pattern = []
     except json.decoder.JSONDecodeError:
@@ -29,8 +31,9 @@ def store_patterns_to_file(pattern_list, filename, delete_existing_data=False):
 
     existing_pattern.extend(patterns_data)
 
-    with open(filename, 'w+') as file:
-        json.dump(existing_pattern, file, indent=2)
+    with FileLock(filename):
+        with open(filename, 'w+') as file:
+            json.dump(existing_pattern, file, indent=2)
 
 
 def read_dynamic_pattern(read_pattern):

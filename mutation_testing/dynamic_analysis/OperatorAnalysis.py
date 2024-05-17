@@ -1,5 +1,6 @@
 from typing import Any, Callable, Dict, Tuple
 import inspect
+import os
 
 from dynapyt.analyses.BaseAnalysis import BaseAnalysis
 from dynapyt.utils.nodeLocator import get_node_by_location
@@ -10,6 +11,7 @@ from mutation_testing.detection.utils import store_patterns_to_file
 from mutation_testing.constants import DYNAMIC_PATTERN_FILENAME
 from mutation_testing.mutation_operators import MutationOperators, HookName
 from mutation_testing.mutation_exceptions import PostCallAnalysisError, ReadAttributeAnalysisError, MutationException
+from mutation_testing.mutation_operators import CONVERSION_FUNCTIONS
 
 
 class OperatorAnalysis(BaseAnalysis):
@@ -17,6 +19,10 @@ class OperatorAnalysis(BaseAnalysis):
         super(OperatorAnalysis, self).__init__()
         self.dynamic_patterns = []
         self.operators = {}
+        dyna_log_path = 'dyna_log.log'
+        if os.path.exists(dyna_log_path):
+            os.remove(dyna_log_path)
+        self.log_file = open('dyna_log.log', 'a')
 
         for operator in MutationOperators.operators():
             if operator.hook_name and operator.hook_name not in self.operators.keys():
@@ -25,6 +31,13 @@ class OperatorAnalysis(BaseAnalysis):
                 self.operators[operator.hook_name].append(operator)
 
         self.unique_location_types = set()
+        self.unique_hooks = set()
+        self.unique_founds = set()
+
+    def log(self, msg):
+        print(msg)
+        self.log_file.write(msg + '\n')
+        self.log_file.flush()
 
     def post_call(
             self,
@@ -39,6 +52,17 @@ class OperatorAnalysis(BaseAnalysis):
         name = getattr(call, '__name__', None)
         if name == '__repr__' or name == '__str__':
             return result
+
+        if (dyn_ast, iid, PatternStatus.DYNAMIC) in self.unique_founds:
+            return result
+
+        if not (name and name in CONVERSION_FUNCTIONS.keys()):
+            if ('call', dyn_ast, iid) in self.unique_hooks:
+                return result
+            self.unique_hooks.add(('call', dyn_ast, iid))
+
+        self.log(f'Post call: {dyn_ast}, {iid}')
+
         try:
             call_data = {
                 "dyn_ast": dyn_ast,
@@ -65,6 +89,12 @@ class OperatorAnalysis(BaseAnalysis):
             name: str,
             val: Any
     ) -> Any:
+        if ('attribute', dyn_ast, iid) in self.unique_hooks:
+            return val
+        self.unique_hooks.add(('attribute', dyn_ast, iid))
+
+        self.log(f'Read attribute: {dyn_ast}, {iid}')
+
         try:
             attribute_data = {
                 "dyn_ast": dyn_ast,
@@ -104,10 +134,15 @@ class OperatorAnalysis(BaseAnalysis):
             else:
                 pattern_data = None
 
-            self.unique_location_types.add((pattern_location.get_unique_value(), pattern_status))
-            self.dynamic_patterns.append(
-                Pattern(node, operator, pattern_status, pattern_location, pattern_data)
-            )
+            unique_identifier = (pattern_location.get_unique_value(), pattern_status)
+            if unique_identifier in self.unique_location_types:
+                return
+            self.unique_location_types.add(unique_identifier)
+            self.unique_founds.add((dyn_ast, iid, pattern_status))
+            new_pattern = Pattern(node, operator, pattern_status, pattern_location, pattern_data)
+            self.dynamic_patterns.append(new_pattern)
+
+            store_patterns_to_file([new_pattern], DYNAMIC_PATTERN_FILENAME)
 
     def end_execution(self) -> None:
         store_patterns_to_file(self.dynamic_patterns, DYNAMIC_PATTERN_FILENAME)
