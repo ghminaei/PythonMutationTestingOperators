@@ -51,7 +51,7 @@ class ChangeUsedAttribute(BaseMutationOperator):
             if f.startswith('__'):
                 continue
             getattr_stat = inspect.getattr_static(base, f, None)
-            if not getattr_stat or isinstance(getattr_stat, property):
+            if getattr_stat is None or isinstance(getattr_stat, property):
                 continue
             attrs.append(f)
         if len(attrs) > 1:
