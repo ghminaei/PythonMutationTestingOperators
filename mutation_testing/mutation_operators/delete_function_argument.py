@@ -63,7 +63,7 @@ class DeleteFunctionArgument(BaseMutationOperator):
     def mutate(node: ast.Call, **kwargs):
         mutated_node: ast.Call = deepcopy(node)
         pattern_data = kwargs.get("pattern_data", None)
-        if not pattern_data:
+        if pattern_data is None:
             raise OperatorMutateError("No additional data found", DeleteFunctionArgument, node)
         dynamic_data = pattern_data.dynamic_data
         if (candidate_index := dynamic_data.get('candidate_index', None)) is not None:

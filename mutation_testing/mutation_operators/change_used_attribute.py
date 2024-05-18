@@ -40,7 +40,7 @@ class ChangeUsedAttribute(BaseMutationOperator):
         base = attribute_data.get("base", None)
         attr_name = attribute_data.get("name", None)
         attr = attribute_data.get("val", None)
-        if not attr:
+        if attr is None:
             return PatternStatus.NOT_FOUND, None
         if inspect.ismethod(attr):
             return PatternStatus.NOT_FOUND, None

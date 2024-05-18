@@ -56,7 +56,7 @@ class OperatorAnalysis(BaseAnalysis):
         if (dyn_ast, iid, PatternStatus.DYNAMIC) in self.unique_founds:
             return result
 
-        if not (name and name in CONVERSION_FUNCTIONS.keys()):
+        if name is None or name not in CONVERSION_FUNCTIONS.keys():
             if ('call', dyn_ast, iid) in self.unique_hooks:
                 return result
             self.unique_hooks.add(('call', dyn_ast, iid))
@@ -125,7 +125,7 @@ class OperatorAnalysis(BaseAnalysis):
                 node = call_class
             else:
                 pattern_location, node = self.get_pattern_location_node(dyn_ast, iid)
-                if not pattern_location:
+                if pattern_location is None:
                     pattern_location = PatternLocation(filename="unknown", node_name="unknown")
             if (pattern_location.get_unique_value(), pattern_status) in self.unique_location_types:
                 return
@@ -149,7 +149,7 @@ class OperatorAnalysis(BaseAnalysis):
 
     def get_pattern_location_node(self, dyn_ast, iid):
         d_ast = self._get_ast(dyn_ast)
-        if not d_ast:
+        if d_ast is None:
             return None, None
         ast, iids = self._get_ast(dyn_ast)
         filename_orig, start_line, start_col, end_line, end_col = iids.iid_to_location[iid]

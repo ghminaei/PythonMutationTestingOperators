@@ -26,7 +26,7 @@ class DeleteAttributeAccess(BaseMutationOperator):
     @staticmethod
     def _is_dynamic_pattern(attribute_data):
         attr = attribute_data.get("val", None)
-        if not attr:
+        if attr is None:
             return PatternStatus.NOT_FOUND, None
         if inspect.ismethod(attr):
             return PatternStatus.NOT_FOUND, None

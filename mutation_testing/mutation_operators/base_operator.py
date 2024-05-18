@@ -31,7 +31,7 @@ class BaseMutationOperator:
         self.node_type = node_type
         self.node_name = node_name
 
-        if dynamic_analysis and not hook_name:
+        if dynamic_analysis and hook_name is None:
             raise ValueError('hook_name must be set if dynamic_analysis is True')
 
     def _get_result(self, data):
@@ -40,7 +40,7 @@ class BaseMutationOperator:
             result = self._is_dynamic_pattern(data)
         elif self.static_analysis:
             result = self._is_static_pattern(data)
-        if not result:
+        if result is None:
             result = PatternStatus.NOT_FOUND, None
 
         if not (isinstance(result, tuple) and len(result) == 2):
