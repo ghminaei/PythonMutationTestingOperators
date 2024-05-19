@@ -63,21 +63,19 @@ class OperatorAnalysis(BaseAnalysis):
 
         self.log(f'Post call: {dyn_ast}, {iid}')
 
-        try:
-            call_data = {
-                "dyn_ast": dyn_ast,
-                "iid": iid,
-                "result": result,
-                "call": call,
-                "pos_args": pos_args,
-                "kw_args": kw_args,
-            }
-            for operator in self.operators.get(HookName.POST_CALL, []):
+        call_data = {
+            "dyn_ast": dyn_ast,
+            "iid": iid,
+            "result": result,
+            "call": call,
+            "pos_args": pos_args,
+            "kw_args": kw_args,
+        }
+        for operator in self.operators.get(HookName.POST_CALL, []):
+            try:
                 self.detect_pattern(operator, call_data)
-
-        except MutationException as e:
-            loc, _ = self.get_pattern_location_node(dyn_ast, iid)
-            post_call_analysis_error = PostCallAnalysisError(e, operator, call_data, loc.serialize_to_dict())
+            except Exception:
+                self.log(f'Error in post_call operator: {operator} at {dyn_ast}, {iid}')
 
         return result
 
@@ -95,19 +93,18 @@ class OperatorAnalysis(BaseAnalysis):
 
         self.log(f'Read attribute: {dyn_ast}, {iid}')
 
-        try:
-            attribute_data = {
-                "dyn_ast": dyn_ast,
-                "iid": iid,
-                "base": base,
-                "name": name,
-                "val": val,
-            }
-            for operator in self.operators.get(HookName.READ_ATTRIBUTE, []):
+        attribute_data = {
+            "dyn_ast": dyn_ast,
+            "iid": iid,
+            "base": base,
+            "name": name,
+            "val": val,
+        }
+        for operator in self.operators.get(HookName.READ_ATTRIBUTE, []):
+            try:
                 self.detect_pattern(operator, attribute_data)
-
-        except MutationException as e:
-            print('error in read_attribute operator')
+            except Exception:
+                self.log(f'Error in read_attribute operator: {operator} at {dyn_ast}, {iid}')
 
         return val
 
