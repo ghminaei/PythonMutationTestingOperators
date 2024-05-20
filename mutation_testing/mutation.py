@@ -1,6 +1,8 @@
 import ast
 import pathlib
 import subprocess
+import time
+import os
 
 from mutation_testing.detection import PatternHandler
 from mutation_testing.running_test_cases import UnittestRunner, PytestRunner
@@ -46,21 +48,63 @@ class MutationTesting:
         self.exclude_directories.append(TEST_SCRIPT_FILE)
         self.logger = MutationLogger()
         self.parallel_level = parallel_level
+        self.times = {
+            "start": time.time(),
+            "end": 0.0,
+            "start_static": 0.0,
+            "end_static": 0.0,
+            "start_dynamic": 0.0,
+            "end_dynamic": 0.0,
+            "start_mutation": 0.0,
+            "end_mutation": 0.0,
+        }
+
+        if os.path.exists('mutation_log.log'):
+            os.remove('mutation_log.log')
+        self.log_file = open('mutation_log.log', 'a')
+
+    def log(self, msg):
+        self.log_file.write(msg + '\n')
+        self.log_file.flush()
 
     def run(self):
         patterns, _, _ = self.get_patterns()
         if ConfigManager.get_config().mutation:
             patterns_per_file = self.get_patterns_per_file(patterns)
+            self.times["start_mutation"] = time.time()
             for source_code_path in patterns_per_file.keys():
                 self.run_for_current_file(patterns_per_file[source_code_path], source_code_path)
+            self.times["start_mutation"] = time.time()
+        self.times["end"] = time.time()
+        self.report_times()
         generate_html_report()
+
+    def report_times(self):
+        print("Time taken for static analysis: ", self.times["end_static"] - self.times["start_static"])
+        print("Time taken for dynamic analysis: ", self.times["end_dynamic"] - self.times["start_dynamic"])
+        print("Time taken for mutation: ", self.times["end_mutation"] - self.times["start_mutation"])
+        print("Total time taken: ", self.times["end"] - self.times["start"])
+        # write to a file
+        with open("time_report.txt", "w") as f:
+            f.write("Time taken for static analysis: " + str(self.times["end_static"] - self.times["start_static"]) + "\n")
+            f.write("Time taken for dynamic analysis: " + str(self.times["end_dynamic"] - self.times["start_dynamic"]) + "\n")
+            f.write("Time taken for mutation: " + str(self.times["end_mutation"] - self.times["start_mutation"]) + "\n")
+            f.write("Total time taken: " + str(self.times["end"] - self.times["start"]) + "\n")
 
     def get_patterns(self):
         python_files = get_python_files(
             self.root_directory, self.exclude_directories, self.include_directories, self.exclude_patterns)
         covered_lines = self.get_covered_lines_per_file()
+        self.times["start_static"] = time.time()
         static_analyzer = self.run_static_analysis(python_files)
+        self.times["end_static"] = time.time()
+        if ConfigManager.get_config().logging:
+            self.log("Static analysis done time: " + str(self.times["end_static"] - self.times["start_static"]))
+        self.times["start_dynamic"] = time.time()
         self.run_dynamic_analysis(python_files)
+        self.times["end_dynamic"] = time.time()
+        if ConfigManager.get_config().logging:
+            self.log("Dynamic analysis done time: " + str(self.times["end_dynamic"] - self.times["start_dynamic"]))
         patterns, equivalents, uncovered = PatternHandler.get_patterns(
             static_analyzer=static_analyzer,
             covered_lines=covered_lines
@@ -77,17 +121,44 @@ class MutationTesting:
         return patterns_per_file
 
     def run_for_current_file(self, patterns, source_code_path):
+        if ConfigManager.get_config().logging:
+            self.log("Running Mutation for file: " + source_code_path)
         for pattern in patterns:
             current_source_code_ast = self.__initialize_source_code(source_code_path)
             self.mutate_for_current_pattern(current_source_code_ast, pattern, source_code_path)
 
     def mutate_for_current_pattern(self, current_source_code_ast, pattern, source_code_path):
+        if ConfigManager.get_config().logging:
+            self.log("Mutating for operator: {} at {} line {}".format(
+                str(pattern.operator), source_code_path, pattern.pattern_location.start_line))
+        start_current_mutation = time.time()
         copy_source_file(source_code_path)
-        new_code, new_node = self.mutate_code(pattern, current_source_code_ast)
+        try:
+            new_code, new_node = self.mutate_code(pattern, current_source_code_ast)
+        except MutationException as e:
+            if ConfigManager.get_config().logging:
+                self.log("Mutating for operator: {} at {} line {}. error is {}".format(
+                    str(pattern.operator), source_code_path, pattern.pattern_location.start_line, e))
+            revert_source_file(source_code_path)
+            return
+        except Exception as e:
+            if ConfigManager.get_config().logging:
+                self.log("ERROR: Mutating for operator: {} at {} line {}. error is {}".format(
+                    str(pattern.operator), source_code_path, pattern.pattern_location.start_line, e))
+            revert_source_file(source_code_path)
+            return
         change_source_file(source_code_path, new_code)
         test_result = subprocess.check_output(
             ["python", "-m", TEST_PROCESS_MODULE, self.test_runner, self.test_root, self.test_file_pattern])
         revert_source_file(source_code_path)
+        end_current_mutation = time.time()
+        if ConfigManager.get_config().logging:
+            self.log("Mutation done for operator: {} at {} line {} in {} seconds".format(
+                str(pattern.operator),
+                source_code_path,
+                pattern.pattern_location.start_line,
+                end_current_mutation - start_current_mutation
+            ))
 
         if ConfigManager.get_config().logging:
             self.logger.write_to_csv(
@@ -96,7 +167,8 @@ class MutationTesting:
                  pattern.pattern_location.start_line,
                  test_result,
                  ast.unparse(pattern.node),
-                 ast.unparse(new_node)
+                 ast.unparse(new_node),
+                 end_current_mutation - start_current_mutation
                  ]
             )
 
@@ -132,7 +204,7 @@ class MutationTesting:
                 mutated_node,
                 current_source_code_ast)
         except MutationException as e:
-            return ast.unparse(current_source_code_ast), pattern.node
+            raise e
         return ast.unparse(mutated_tree), mutated_node
 
     def generate_test_script(self):

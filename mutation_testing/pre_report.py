@@ -4,14 +4,11 @@ import json
 import pytest
 
 
-def generate_coverage_report(test_dir, parallel_level='8'):
+def generate_coverage_report(test_dir, parallel_level='8', main_src_dirs=None):
     # Set up coverage
-    cov = coverage.Coverage()
+    cov = coverage.Coverage(branch=True, source=main_src_dirs)
     cov.start()
-    if int(parallel_level) > 1:
-        pytest.main(['-n', parallel_level, test_dir])
-    else:
-        pytest.main([test_dir])
+    pytest.main([test_dir, '--import-mode=importlib'])
     cov.stop()
     cov.save()
 
@@ -66,7 +63,8 @@ def count_classes_and_defs_directory(directory):
 
 
 def generate_pre_report(main_src_dirs, test_dir, parallel_level='8'):
-    coverage_report = generate_coverage_report(test_dir, parallel_level)
+    print(f"Generating pre-report for project with main source directories: {main_src_dirs} and test directory: {test_dir} .")
+    coverage_report = generate_coverage_report(test_dir, parallel_level, main_src_dirs)
 
     loc = count_lines_of_code(main_src_dirs)
     classes, functions = count_classes_and_defs(main_src_dirs)
