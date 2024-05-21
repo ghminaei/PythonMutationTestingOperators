@@ -74,7 +74,7 @@ class MutationTesting:
             self.times["start_mutation"] = time.time()
             for source_code_path in patterns_per_file.keys():
                 self.run_for_current_file(patterns_per_file[source_code_path], source_code_path)
-            self.times["start_mutation"] = time.time()
+            self.times["end_mutation"] = time.time()
         self.times["end"] = time.time()
         self.report_times()
         generate_html_report()
@@ -205,6 +205,7 @@ class MutationTesting:
                 current_source_code_ast)
         except MutationException as e:
             raise e
+
         return ast.unparse(mutated_tree), mutated_node
 
     def generate_test_script(self):
