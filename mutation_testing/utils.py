@@ -1,6 +1,10 @@
 import os
 import csv
 import fnmatch
+import json
+import glob
+
+from mutation_testing.constants import DYNAMIC_PATTERN_FILENAME
 
 
 def change_source_file(source_file, new_code):
@@ -99,3 +103,46 @@ def get_python_files(root_directory, exclude_directories=None, include_directori
                             python_files.append(file_path)
 
     return python_files
+
+
+def hashable_pattern_location(location):
+    return (
+        location['filename'],
+        location['short_filename'],
+        location['start_line'],
+        location['start_col'],
+        location['end_line'],
+        location['end_col'],
+        location['node_name']
+    )
+
+def create_key(entry):
+    return (
+        entry['operator_name'],
+        entry['pattern_status'],
+        hashable_pattern_location(entry['pattern_location'])
+    )
+
+def merge_dynamic_results(
+        output_file=DYNAMIC_PATTERN_FILENAME,
+        general_input_name=DYNAMIC_PATTERN_FILENAME,
+        glob_pattern='gw*'
+):
+
+    input_files = glob.glob(f"{glob_pattern}_{general_input_name}")
+
+    combined_entries = []
+    seen_entries = set()
+    for file in input_files:
+        with open(file, 'r') as f:
+            data = json.load(f)
+            for entry in data:
+                key = create_key(entry)
+                if key not in seen_entries:
+                    seen_entries.add(key)
+                    combined_entries.append(entry)
+
+    with open(output_file, 'w') as f:
+        json.dump(combined_entries, f, indent=4)
+
+    print(f"Combined JSON written to {output_file}")

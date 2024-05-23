@@ -1,5 +1,6 @@
 import json
 import libcst
+import os
 
 from dynapyt.utils.nodeLocator import get_node_by_location
 from dynapyt.instrument.IIDs import Location as DynLocation
@@ -10,7 +11,9 @@ from mutation_testing.mutation_operators import MutationOperators
 from mutation_testing.detection.node_finder import get_ast_node_by_location, get_ast_node_by_name
 
 
-def store_patterns_to_file(pattern_list, filename, delete_existing_data=False):
+def store_patterns_to_file(pattern_list, filename, delete_existing_data=False, from_dynamic_analysis=False):
+    if from_dynamic_analysis:
+        filename = f'{os.environ.get("PYTEST_XDIST_WORKER")}_{filename}'
     patterns_data = []
 
     for pattern in pattern_list:

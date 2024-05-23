@@ -139,10 +139,9 @@ class OperatorAnalysis(BaseAnalysis):
             new_pattern = Pattern(node, operator, pattern_status, pattern_location, pattern_data)
             self.dynamic_patterns.append(new_pattern)
 
-            store_patterns_to_file([new_pattern], DYNAMIC_PATTERN_FILENAME)
 
     def end_execution(self) -> None:
-        store_patterns_to_file(self.dynamic_patterns, DYNAMIC_PATTERN_FILENAME)
+        store_patterns_to_file(self.dynamic_patterns, DYNAMIC_PATTERN_FILENAME, from_dynamic_analysis=True)
 
     def get_pattern_location_node(self, dyn_ast, iid):
         d_ast = self._get_ast(dyn_ast)

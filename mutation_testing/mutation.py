@@ -3,12 +3,13 @@ import pathlib
 import subprocess
 import time
 import os
+import glob
 
 from mutation_testing.detection import PatternHandler
 from mutation_testing.running_test_cases import UnittestRunner, PytestRunner
 from mutation_testing.mutator import mutate_source_tree
 from mutation_testing.utils import revert_source_file, copy_source_file, \
-    change_source_file, MutationLogger, get_python_files
+    change_source_file, MutationLogger, get_python_files, merge_dynamic_results
 from mutation_testing.dyn_run import run_instrumentation, run_analysis, restore_original_files
 from mutation_testing.report_generation.html_report_generator import generate_html_report
 from mutation_testing.constants import (
@@ -228,6 +229,7 @@ class MutationTesting:
             run_analysis(TEST_SCRIPT_FILE)
         finally:
             restore_original_files(self.root_directory, self.exclude_directories, [TEST_SCRIPT_FILE])
+            merge_dynamic_results()
 
     @staticmethod
     def run_static_analysis(python_files):
@@ -250,6 +252,8 @@ class MutationTesting:
     @staticmethod
     def clean_up():
         import os
+        # delete all files with names gw*_dynamic_patterns_list.json
+        gw_files = glob.glob('gw*_dynamic_patterns_list.json')
         files_to_delete = [
             "dynamic_patterns_list.json",
             "static_patterns_list.json",
@@ -257,8 +261,10 @@ class MutationTesting:
             "txt_results.txt",
             "dyn_test_script.py",
             "csv_results.csv",
-            "mutation_testing_report.html"
-        ]
+            "mutation_testing_report.html",
+            "dyna_log.log",
+            "mutation_log.log"
+        ] + gw_files
 
         for file_name in files_to_delete:
             if os.path.exists(file_name):

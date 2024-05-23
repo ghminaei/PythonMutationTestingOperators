@@ -36,10 +36,8 @@ class PytestRunner(BaseSuiteRunner):
 
     def calculate_coverage(self, project_root=None, test_file_pattern='test_*.py', parallel_level='8'):
         self.coverage.start()
-        if int(parallel_level) > 1:
-            pytest.main(['-n', parallel_level, project_root])
-        else:
-            pytest.main([project_root])
+        pytest.main([project_root])
+
         self.coverage.stop()
         self.coverage.save()
         self.coverage_data = self.coverage.get_data()
