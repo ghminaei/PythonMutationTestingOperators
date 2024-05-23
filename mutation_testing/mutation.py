@@ -154,7 +154,7 @@ class MutationTesting:
             ["python", "-m", TEST_PROCESS_MODULE, self.test_runner, self.test_root, self.test_file_pattern], timeout=5)
         except subprocess.TimeoutExpired:
             test_result = "TIMEOUT"
-            revert_source_file(source_code_path)
+        revert_source_file(source_code_path)
         end_current_mutation = time.time()
         if ConfigManager.get_config().logging:
             if test_result == "TIMEOUT":
