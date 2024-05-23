@@ -1,4 +1,5 @@
 import ast
+import types
 import inspect
 from copy import deepcopy
 
@@ -25,6 +26,10 @@ class DeleteFunctionArgument(BaseMutationOperator):
             call = dynamic_data.get("call", None)
             pos_args = dynamic_data.get('pos_args', [])
             kw_args = dynamic_data.get('kw_args', {})
+
+            if isinstance(call, types.BuiltinFunctionType):
+                return PatternStatus.NOT_FOUND, None
+
             args, varargs, varkw, defaults, _, _, _ = inspect.getfullargspec(call)
             non_default_params = args[:-len(defaults)] if defaults else args
             default_params = args[-len(defaults):] if defaults else []
