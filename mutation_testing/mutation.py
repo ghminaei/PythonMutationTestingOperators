@@ -149,17 +149,28 @@ class MutationTesting:
             revert_source_file(source_code_path)
             return
         change_source_file(source_code_path, new_code)
-        test_result = subprocess.check_output(
-            ["python", "-m", TEST_PROCESS_MODULE, self.test_runner, self.test_root, self.test_file_pattern])
-        revert_source_file(source_code_path)
+        try:
+            test_result = subprocess.check_output(
+            ["python", "-m", TEST_PROCESS_MODULE, self.test_runner, self.test_root, self.test_file_pattern], timeout=5)
+        except subprocess.TimeoutExpired:
+            test_result = "TIMEOUT"
+            revert_source_file(source_code_path)
         end_current_mutation = time.time()
         if ConfigManager.get_config().logging:
-            self.log("Mutation done for operator: {} at {} line {} in {} seconds".format(
+            if test_result == "TIMEOUT":
+                self.log("Timeout for operator: {} at {} line {} in {} seconds".format(
                 str(pattern.operator),
                 source_code_path,
                 pattern.pattern_location.start_line,
                 end_current_mutation - start_current_mutation
             ))
+            else:
+                self.log("Mutation done for operator: {} at {} line {} in {} seconds".format(
+                    str(pattern.operator),
+                    source_code_path,
+                    pattern.pattern_location.start_line,
+                    end_current_mutation - start_current_mutation
+                ))
 
         if ConfigManager.get_config().logging:
             self.logger.write_to_csv(
