@@ -274,7 +274,8 @@ class MutationTesting:
             "csv_results.csv",
             "mutation_testing_report.html",
             "dyna_log.log",
-            "mutation_log.log"
+            "mutation_log.log",
+            "static_log.log",
         ] + gw_files
 
         for file_name in files_to_delete:

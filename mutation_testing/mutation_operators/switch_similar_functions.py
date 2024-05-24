@@ -1,6 +1,8 @@
 import ast
+import copy
 
 from mutation_testing.mutation_operators import BaseMutationOperator, PatternStatus
+from mutation_testing.mutation_exceptions import OperatorMutateError, MutationException, OperatorIsStaticError
 
 SIMILAR_LIST = [
     ('zip', 'zip_longest'),  # add "from itertools import zip_longest" before
@@ -27,28 +29,28 @@ class SwitchSimilarFunctions(BaseMutationOperator):
     def _is_static_pattern(node):
         if is_node_call(node):
             node_name = get_node_name(node)
+            if node_name is None:
+                raise OperatorIsStaticError("Node name is None", SwitchSimilarFunctions)
             for similar_pair in SIMILAR_LIST:
-
                 if node_name in similar_pair:
-                    if node_name == 'append':
-                        if len(node.args) == 1 and isinstance(node.args[0],
-                                                              ITERABLE_TYPES):
-                            return PatternStatus.STATIC
-                    else:
-                        return PatternStatus.STATIC
+                    if node_name == 'pop' and len(node.args) == 0:
+                        return PatternStatus.NOT_FOUND
+                    return PatternStatus.STATIC
         return PatternStatus.NOT_FOUND
 
     @staticmethod
     def mutate(node, **kwargs):
-        if is_node_call(node):
-
+        mutated_node = copy.deepcopy(node)
+        if is_node_call(mutated_node):
+            node_name = get_node_name(mutated_node)
+            if node_name is None:
+                raise OperatorMutateError("Node name is None", SwitchSimilarFunctions, node)
             for similar_pair in SIMILAR_LIST:
-                node_name = get_node_name(node)
                 if node_name in similar_pair:
                     index = similar_pair.index(node_name)
                     candidate = similar_pair[1 - index]
-                    return create_new_node(node, candidate, **kwargs)
-        return node
+                    return create_new_node(mutated_node, candidate, **kwargs)
+        return mutated_node
 
 
 def get_node_name(node):
@@ -67,64 +69,91 @@ def is_node_call(node):
     return isinstance(node, ast.Call)
 
 
+def get_last_future_import_index(file_ast):
+    last_future_import_index = -1
+    for idx, stmt in enumerate(file_ast.body):
+        if isinstance(stmt, ast.ImportFrom) and stmt.module == '__future__':
+            last_future_import_index = idx
+    return last_future_import_index
+
+
+def add_import_to_file_ast(file_ast, module_name, import_name, alias_name=None):
+    last_index = get_last_future_import_index(file_ast)
+    file_ast.body.insert(last_index + 1, ast.ImportFrom(
+        module=module_name, names=[ast.alias(name=import_name, asname=alias_name)], level=0))
+
+
+def create_simple_call_node(node, candidate):
+    return ast.Call(
+        func=ast.Name(id=candidate), args=node.args, keywords=node.keywords)
+
+
 def create_new_node(node, candidate, **kwargs):
-    if candidate == 'pop':  # then node_name is 'remove'
-        return ast.Call(func=ast.Attribute(value=node.args[0], attr=candidate),
-                        args=node.args[1:],
-                        keywords=node.keywords)
-    elif candidate == 'sort':  # then node_name is 'sorted'
-        # should get the base node for example a.sort() we should get a
+    if candidate == 'zip':  # zip_longest -> zip
+        return create_simple_call_node(node, candidate)
+
+    elif candidate == 'zip_longest':  # zip -> zip_longest
+        file_ast = kwargs.get('pattern_data').get('file_ast')
+        add_import_to_file_ast(file_ast, 'itertools', 'zip_longest')
+        return ast.Call(
+            func=ast.Attribute(
+                value=ast.Name(id='itertools'), attr='zip_longest'), args=node.args, keywords=node.keywords)
+
+    elif candidate == 'map':  # filter -> map
+        return create_simple_call_node(node, candidate)
+    elif candidate == 'filter':  # map -> filter
+        return create_simple_call_node(node, candidate)
+
+    elif candidate == 'remove':  # pop -> remove
+        if len(node.args) == 0:
+            raise OperatorMutateError("pop should have an argument to mutate to 'remove", SwitchSimilarFunctions, node)
+        return create_simple_call_node(node, candidate)
+
+    elif candidate == 'pop':  # remove -> pop
+        return create_simple_call_node(node, candidate)
+    elif candidate == 'sort':  # sorted -> sort
+        """
+        Examples:
+            - sorted(a) -> a.sort()
+            - sorted(a, key=func) -> a.sort(key=func)
+            - sorted(a, key=func, reverse=True) -> a.sort(key=func, reverse=True)
+        """
         if len(node.args) > 0:
             return ast.Call(
                 func=ast.Attribute(value=node.args[0], attr='sort'), args=node.args[1:],
                 keywords=node.keywords)
-        else:
+        else:  # sorted(a) -> a.sort()
             return ast.Call(
                 func=ast.Attribute(value=node.args[0], attr='sort'), args=[],
                 keywords=node.keywords)
-    elif candidate == 'sorted':  # then node_name is 'sort'
-        # first arg will be base the second arg will be first arg of node
+
+    elif candidate == 'sorted':  # sort -> sorted
         base = node.func.value
-        # now we should replace the whole base and function call with sorted(base) in ast
-        # also we should add the second argument if it exists
-        return ast.Call(func=ast.Name(id='sorted'), args=[base] + node.args,
-                        keywords=node.keywords)
-    elif candidate == 'append':  # then node_name is 'extend'
-        # change it to append if the arg is iterable
-        if len(node.args) == 1 and isinstance(node.args[0], ITERABLE_TYPES):
-            return ast.Call(
-                func=ast.Attribute(value=node.args[0], attr=candidate),
-                args=node.args[1:], keywords=node.keywords)
-        else:
-            return node
+        return ast.Call(
+            func=ast.Name(id='sorted'), args=[base] + node.args, keywords=node.keywords)
+    elif candidate == 'extend':  # append -> extend
+        return create_simple_call_node(node, candidate)
+    elif candidate == 'append':  # extend -> append
+        return create_simple_call_node(node, candidate)
+    elif candidate == 'copy':  # deepcopy -> copy
+        return create_simple_call_node(node, candidate)
     elif candidate == 'deepcopy':
-        # add "from copy import deepcopy" before, it can't be before "import from __future__"s
         file_ast = kwargs.get('pattern_data').get('file_ast')
-        # find the last import from __future__
-        last_future_import_index = -1
-        for idx, stmt in enumerate(file_ast.body):
-            if isinstance(stmt, ast.ImportFrom) and stmt.module == '__future__':
-                last_future_import_index = idx
-
-        file_ast.body.insert(last_future_import_index + 1, ast.Import(
-            names=[ast.alias(name='copy', asname='mutation_testing_copy')]))
-        return ast.Call(func=ast.Attribute(value=ast.Name(id='mutation_testing_copy'), attr='deepcopy'),
-                        args=node.args,
-                        keywords=node.keywords)
-    elif candidate == 'zip_longest':
-        file_ast = kwargs.get('pattern_data').get('file_ast')
-        # find the last import from __future__
-        last_future_import_index = -1
-        for idx, stmt in enumerate(file_ast.body):
-            if isinstance(stmt, ast.ImportFrom) and stmt.module == '__future__':
-                last_future_import_index = idx
-
-        file_ast.body.insert(last_future_import_index + 1, ast.ImportFrom(
-            module='itertools', names=[ast.alias(name='zip_longest', asname=None)],
-            level=0))
-        return ast.Call(func=ast.Attribute(
-            value=ast.Name(id='itertools'), attr='zip_longest'), args=node.args,
-            keywords=node.keywords)
+        add_import_to_file_ast(file_ast, 'copy', 'deepcopy', 'mutation_testing_copy')
+        return ast.Call(
+            func=ast.Attribute(value=ast.Name(id='mutation_testing_copy'), attr='deepcopy'),
+            args=node.args,
+            keywords=node.keywords
+        )
+    elif candidate == 'isinstance':  # issubclass -> isinstance
+        return create_simple_call_node(node, candidate)
+    elif candidate == 'issubclass':  # isinstance -> issubclass
+        return create_simple_call_node(node, candidate)
+    elif candidate == 'isdigit':
+        return create_simple_call_node(node, candidate)
+    elif candidate == 'isnumeric':
+        return create_simple_call_node(node, candidate)
+    elif candidate == 'isdecimal':
+        return create_simple_call_node(node, candidate)
     else:
-        return ast.Call(func=ast.Name(id=candidate), args=node.args,
-                        keywords=node.keywords)
+        raise OperatorMutateError(f"Unknown candidate {candidate}", SwitchSimilarFunctions, node)

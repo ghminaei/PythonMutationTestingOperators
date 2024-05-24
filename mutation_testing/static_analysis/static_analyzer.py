@@ -4,6 +4,7 @@ from mutation_testing.constants import STATIC_PATTERN_FILENAME
 from mutation_testing.static_analysis import ASTExtractor
 from mutation_testing.mutation_operators import MutationOperators
 from mutation_testing.detection import PatternLocation, Pattern, PatternStatus, PatternData, store_patterns_to_file
+from mutation_testing.mutation_exceptions import MutationException
 
 
 class StaticAnalyzer:
@@ -13,6 +14,14 @@ class StaticAnalyzer:
     # def collect_static_patterns(self):
     #     for sp in self.static_patterns:
     #         print(sp)
+
+
+    @staticmethod
+    def log(msg):
+        print(msg)
+        with open('static_log.log', 'a+') as log_file:
+            log_file.write(msg + '\n')
+            log_file.flush()
 
     @staticmethod
     def get_static_patterns(
@@ -25,7 +34,11 @@ class StaticAnalyzer:
             for operator in operators:
                 if not operator.static_analysis:
                     continue
-                pattern_status, _ = operator.get_pattern_status(node)
+                try:
+                    pattern_status, _ = operator.get_pattern_status(node)
+                except MutationException as e:
+                    StaticAnalyzer.log(f"Error in detecting pattern: {e}, node is {node}")
+                    continue
                 if pattern_status != PatternStatus.NOT_FOUND:
                     pattern_location = PatternLocation(
                         filename=filename,
