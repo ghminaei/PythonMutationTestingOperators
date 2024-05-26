@@ -19,6 +19,8 @@ def main():
     parser.add_argument("-gpr", "--generate-pre-report", action="store_true", help="Generate pre-report")
     parser.add_argument("-dl", "--disable-logging", action="store_true", help="Disable logging")
     parser.add_argument("-pl", "--parallel-level", default='8', help="Number of parallel processes to run tests")
+    parser.add_argument("-ss", "--subset-selection", action="store_true", help="Enable subset selection(random)")
+    parser.add_argument("-ssv", "--subset-value", default='0.2', help="Subset selection value")
 
     args = parser.parse_args()
 
@@ -40,6 +42,8 @@ def main():
         ConfigManager.set_config(Config(mutation=False))
     if args.disable_logging:
         ConfigManager.set_config(Config(logging=False))
+    if args.subset_selection:
+        ConfigManager.set_config(Config(subset_selection=True))
 
     run_mutation_testing(
         root_directory=args.root_directory,
@@ -49,7 +53,8 @@ def main():
         exclude_patterns=args.exclude_patterns,
         test_root=test_root,
         test_script=args.test_script,
-        parallel_level=args.parallel_level
+        parallel_level=args.parallel_level,
+        selection_value=args.subset_value
     )
 
 
@@ -61,7 +66,8 @@ def run_mutation_testing(
         exclude_patterns,
         test_root,
         test_script,
-        parallel_level
+        parallel_level,
+        selection_value
 ):
     mutation_testing = MutationTesting(
         root_directory=root_directory,
@@ -71,7 +77,8 @@ def run_mutation_testing(
         test_runner=test_runner,
         test_root=test_root,
         test_script=test_script,
-        parallel_level=str(parallel_level)
+        parallel_level=str(parallel_level),
+        selection_value=float(selection_value)
     )
     mutation_testing.run()
 

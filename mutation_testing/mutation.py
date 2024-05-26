@@ -4,6 +4,8 @@ import subprocess
 import time
 import os
 import glob
+import random
+import math
 
 from mutation_testing.detection import PatternHandler
 from mutation_testing.running_test_cases import UnittestRunner, PytestRunner
@@ -22,15 +24,16 @@ from mutation_testing.config import ConfigManager
 class MutationTesting:
 
     def __init__(
-        self, root_directory=None,
-        test_file_pattern=DEFAULT_TEST_PATTERN,
-        exclude_directories=None,
-        include_directories=None,
-        exclude_patterns=None,
-        test_runner=PYTEST,
-        test_root=None,
-        test_script=None,
-        parallel_level='8'
+            self, root_directory=None,
+            test_file_pattern=DEFAULT_TEST_PATTERN,
+            exclude_directories=None,
+            include_directories=None,
+            exclude_patterns=None,
+            test_runner=PYTEST,
+            test_root=None,
+            test_script=None,
+            parallel_level='8',
+            selection_value=0.2
     ):
         self.root_directory = root_directory
         self.test_file_pattern = test_file_pattern
@@ -59,6 +62,7 @@ class MutationTesting:
             "start_mutation": 0.0,
             "end_mutation": 0.0,
         }
+        self.selection_value = selection_value
 
         if os.path.exists('mutation_log.log'):
             os.remove('mutation_log.log')
@@ -69,7 +73,11 @@ class MutationTesting:
         self.log_file.flush()
 
     def run(self):
-        patterns, _, _ = self.get_patterns()
+        all_patterns, _, _ = self.get_patterns()
+        if ConfigManager.get_config().subset_selection:
+            patterns = self.select_subset(all_patterns, strategy="random", value=self.selection_value)
+        else:
+            patterns = all_patterns
         if ConfigManager.get_config().mutation:
             patterns_per_file = self.get_patterns_per_file(patterns)
             self.times["start_mutation"] = time.time()
@@ -80,6 +88,12 @@ class MutationTesting:
         self.report_times()
         generate_html_report()
 
+    @staticmethod
+    def select_subset(patterns, strategy="random", value=0.2):
+        if strategy == "random":
+            return random.sample(patterns, math.floor(len(patterns) * value))
+        return patterns
+
     def report_times(self):
         print("Time taken for static analysis: ", self.times["end_static"] - self.times["start_static"])
         print("Time taken for dynamic analysis: ", self.times["end_dynamic"] - self.times["start_dynamic"])
@@ -87,8 +101,10 @@ class MutationTesting:
         print("Total time taken: ", self.times["end"] - self.times["start"])
         # write to a file
         with open("time_report.txt", "w") as f:
-            f.write("Time taken for static analysis: " + str(self.times["end_static"] - self.times["start_static"]) + "\n")
-            f.write("Time taken for dynamic analysis: " + str(self.times["end_dynamic"] - self.times["start_dynamic"]) + "\n")
+            f.write(
+                "Time taken for static analysis: " + str(self.times["end_static"] - self.times["start_static"]) + "\n")
+            f.write("Time taken for dynamic analysis: " + str(
+                self.times["end_dynamic"] - self.times["start_dynamic"]) + "\n")
             f.write("Time taken for mutation: " + str(self.times["end_mutation"] - self.times["start_mutation"]) + "\n")
             f.write("Total time taken: " + str(self.times["end"] - self.times["start"]) + "\n")
 
@@ -151,7 +167,8 @@ class MutationTesting:
         change_source_file(source_code_path, new_code)
         try:
             test_result = subprocess.check_output(
-            ["python", "-m", TEST_PROCESS_MODULE, self.test_runner, self.test_root, self.test_file_pattern], timeout=5)
+                ["python", "-m", TEST_PROCESS_MODULE, self.test_runner, self.test_root, self.test_file_pattern],
+                timeout=5)
         except subprocess.TimeoutExpired:
             test_result = "TIMEOUT"
         revert_source_file(source_code_path)
@@ -159,11 +176,11 @@ class MutationTesting:
         if ConfigManager.get_config().logging:
             if test_result == "TIMEOUT":
                 self.log("Timeout for operator: {} at {} line {} in {} seconds".format(
-                str(pattern.operator),
-                source_code_path,
-                pattern.pattern_location.start_line,
-                end_current_mutation - start_current_mutation
-            ))
+                    str(pattern.operator),
+                    source_code_path,
+                    pattern.pattern_location.start_line,
+                    end_current_mutation - start_current_mutation
+                ))
             else:
                 self.log("Mutation done for operator: {} at {} line {} in {} seconds".format(
                     str(pattern.operator),
@@ -266,17 +283,17 @@ class MutationTesting:
         # delete all files with names gw*_dynamic_patterns_list.json
         gw_files = glob.glob('gw*_dynamic_patterns_list.json')
         files_to_delete = [
-            "dynamic_patterns_list.json",
-            "static_patterns_list.json",
-            "coverage_report.json",
-            "txt_results.txt",
-            "dyn_test_script.py",
-            "csv_results.csv",
-            "mutation_testing_report.html",
-            "dyna_log.log",
-            "mutation_log.log",
-            "static_log.log",
-        ] + gw_files
+                              "dynamic_patterns_list.json",
+                              "static_patterns_list.json",
+                              "coverage_report.json",
+                              "txt_results.txt",
+                              "dyn_test_script.py",
+                              "csv_results.csv",
+                              "mutation_testing_report.html",
+                              "dyna_log.log",
+                              "mutation_log.log",
+                              "static_log.log",
+                          ] + gw_files
 
         for file_name in files_to_delete:
             if os.path.exists(file_name):

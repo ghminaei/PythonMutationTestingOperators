@@ -6,6 +6,7 @@ class Config:
     equivalency_check: bool = True
     mutation: bool = True
     logging: bool = True
+    subset_selection: bool = False
 
 
 class ConfigManager:
