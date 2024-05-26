@@ -22,12 +22,17 @@ class PatternHandler:
         patterns = PatternHandler.get_dynamic_patterns()
         static_patterns = []
         uncovered_patterns = []
+        equivalent_patterns = []
         if static_analyzer:
             static_patterns = PatternHandler.get_static_patterns(static_analyzer)
         if covered_lines:
-            static_patterns, uncovered_patterns = PatternHandler.mark_uncovered_patterns(static_patterns, covered_lines)
+            static_patterns, uncovered_patterns, equivalent_patterns = PatternHandler.mark_uncovered_patterns(static_patterns, covered_lines)
         patterns[PatternStatus.STATIC] = static_patterns
         patterns[PatternStatus.UNCOVERED] = uncovered_patterns
+        if PatternStatus.EQUIVALENT in patterns:
+            patterns[PatternStatus.EQUIVALENT].extend(equivalent_patterns)
+        else:
+            patterns[PatternStatus.EQUIVALENT] = equivalent_patterns
         return patterns
 
     @staticmethod
@@ -46,13 +51,16 @@ class PatternHandler:
     def mark_uncovered_patterns(static_patterns, covered_lines):
         uncovered_patterns = []
         refined_static_patterns = []
+        equivalent_patterns = []
 
         for pattern in static_patterns:
             covered_lines_per_file = covered_lines.get(os.path.abspath(pattern.pattern_location.filename), [])
             if pattern.pattern_location.start_col not in covered_lines_per_file:
                 pattern.pattern_status = PatternStatus.UNCOVERED
                 uncovered_patterns.append(pattern)
+            elif pattern.pattern_status == PatternStatus.EQUIVALENT:
+                equivalent_patterns.append(pattern)
             else:
                 refined_static_patterns.append(pattern)
-        store_patterns_to_file(refined_static_patterns+uncovered_patterns, STATIC_PATTERN_FILENAME, True)
-        return refined_static_patterns, uncovered_patterns
+        store_patterns_to_file(refined_static_patterns+uncovered_patterns+equivalent_patterns, STATIC_PATTERN_FILENAME, True)
+        return refined_static_patterns, uncovered_patterns, equivalent_patterns

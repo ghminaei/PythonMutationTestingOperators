@@ -37,7 +37,7 @@ class StaticAnalyzer:
                 try:
                     pattern_status, _ = operator.get_pattern_status(node)
                 except MutationException as e:
-                    StaticAnalyzer.log(f"Error in detecting pattern: {e}, node is {node}")
+                    StaticAnalyzer.log(f"Error in detecting pattern: {e}, node is {node} in {filename} at line {node.lineno} and col {node.col_offset}")
                     continue
                 if pattern_status != PatternStatus.NOT_FOUND:
                     pattern_location = PatternLocation(

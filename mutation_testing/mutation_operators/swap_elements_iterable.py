@@ -46,7 +46,11 @@ class SwapElementsIterable(BaseMutationOperator):
                 if node.parent.type is node:
                     return True
             if isinstance(node.parent, ast.Call):
-                parent_name = node.parent.func.id if hasattr(node.parent.func, 'id') else node.parent.func.attr
+                try:
+                    parent_name = node.parent.func.id if hasattr(node.parent.func, 'id') else node.parent.func.attr
+                except Exception as e:
+                    print(e)
+                    return False
                 if parent_name == 'isinstance':
                     return True
         return False
