@@ -36,14 +36,16 @@ def main():
         print(generate_pre_report(main_directories, test_root, str(args.parallel_level)))
         return
 
+    _config = Config()
     if args.no_equivalency_check:
-        ConfigManager.set_config(Config(equivalency_check=False))
+        _config.equivalency_check = False
     if args.no_mutation:
-        ConfigManager.set_config(Config(mutation=False))
+        _config.mutation = False
     if args.disable_logging:
-        ConfigManager.set_config(Config(logging=False))
+        _config.logging = False
     if args.subset_selection:
-        ConfigManager.set_config(Config(subset_selection=True))
+        _config.subset_selection = True
+    ConfigManager.set_config(_config)
 
     run_mutation_testing(
         root_directory=args.root_directory,

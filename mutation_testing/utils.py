@@ -131,6 +131,9 @@ def merge_dynamic_results(
 
     input_files = glob.glob(f"{glob_pattern}_{general_input_name}")
 
+    if not input_files:
+        print(f"No files found matching pattern '{glob_pattern}_{general_input_name}'")
+        return
     combined_entries = []
     seen_entries = set()
     for file in input_files:

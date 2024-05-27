@@ -15,10 +15,14 @@ from mutation_testing.utils import revert_source_file, copy_source_file, \
 from mutation_testing.dyn_run import run_instrumentation, run_analysis, restore_original_files
 from mutation_testing.report_generation.html_report_generator import generate_html_report
 from mutation_testing.constants import (
-    TEST_SCRIPT_TEMPLATE, TEST_SCRIPT_FILE, DEFAULT_TEST_PATTERN, PYTEST, UNITTEST, TEST_PROCESS_MODULE)
+    TEST_SCRIPT_TEMPLATE_PARALLEL, TEST_SCRIPT_TEMPLATE_SERIAL, TEST_SCRIPT_FILE,
+    DEFAULT_TEST_PATTERN,
+    PYTEST, TEST_PROCESS_MODULE, RANDOM_SELECTED_PATTERNS_FILENAME,
+    DEFAULT_TIMEOUT)
 from mutation_testing.mutation_exceptions import MutationException
 from mutation_testing.static_analysis import StaticAnalyzer
 from mutation_testing.config import ConfigManager
+from mutation_testing.detection.utils import store_patterns_to_file
 
 
 class MutationTesting:
@@ -67,6 +71,7 @@ class MutationTesting:
         if os.path.exists('mutation_log.log'):
             os.remove('mutation_log.log')
         self.log_file = open('mutation_log.log', 'a')
+        self.timeout = DEFAULT_TIMEOUT
 
     def log(self, msg):
         self.log_file.write(msg + '\n')
@@ -91,8 +96,11 @@ class MutationTesting:
     @staticmethod
     def select_subset(patterns, strategy="random", value=0.2):
         if strategy == "random":
-            return random.sample(patterns, math.floor(len(patterns) * value))
-        return patterns
+            selected_patterns = random.sample(patterns, math.floor(len(patterns) * value))
+            store_patterns_to_file(selected_patterns, RANDOM_SELECTED_PATTERNS_FILENAME)
+        else:
+            selected_patterns = patterns
+        return selected_patterns
 
     def report_times(self):
         print("Time taken for static analysis: ", self.times["end_static"] - self.times["start_static"])
@@ -167,8 +175,8 @@ class MutationTesting:
         change_source_file(source_code_path, new_code)
         try:
             test_result = subprocess.check_output(
-                ["python", "-m", TEST_PROCESS_MODULE, self.test_runner, self.test_root, self.test_file_pattern],
-                timeout=5)
+                ["python", "-m", TEST_PROCESS_MODULE, self.parallel_level],
+                timeout=self.timeout)
         except subprocess.TimeoutExpired:
             test_result = "TIMEOUT"
         revert_source_file(source_code_path)
@@ -237,14 +245,16 @@ class MutationTesting:
 
         return ast.unparse(mutated_tree), mutated_node
 
-    def generate_test_script(self):
+    def generate_test_script(self):  # Dynapyt entry point
         current_path = str(pathlib.Path(__file__).parent.resolve())
-        with open(current_path + "/" + TEST_SCRIPT_TEMPLATE, 'r') as f:
-            template = f.read()
+        if self.parallel_level == '1':
+            with open(current_path + "/" + TEST_SCRIPT_TEMPLATE_SERIAL, 'r') as f:
+                template = f.read()
+        else:
+            with open(current_path + "/" + TEST_SCRIPT_TEMPLATE_PARALLEL, 'r') as f:
+                template = f.read()
         script = template.format(
-            test_runner_type=self.test_runner,
-            test_directory=self.test_root,
-            test_file_pattern=self.test_file_pattern
+            parallel_level=self.parallel_level,
         )
 
         with open(TEST_SCRIPT_FILE, 'w') as f:
@@ -267,7 +277,10 @@ class MutationTesting:
 
     def get_covered_lines_per_file(self):
         test_runner = self.get_test_runner()
+        before_tests = time.time()
         test_runner.calculate_coverage(self.test_root, self.test_file_pattern)
+        total_test_time = time.time() - before_tests
+        self.timeout = total_test_time * 3
         test_runner.save_coverage_report()
         return test_runner.get_covered_lines()
 
@@ -293,6 +306,7 @@ class MutationTesting:
                               "dyna_log.log",
                               "mutation_log.log",
                               "static_log.log",
+                              RANDOM_SELECTED_PATTERNS_FILENAME
                           ] + gw_files
 
         for file_name in files_to_delete:

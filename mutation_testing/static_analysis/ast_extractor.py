@@ -1,8 +1,5 @@
 import ast
 
-from mutation_testing.config import ConfigManager
-
-
 class ASTExtractor(ast.NodeTransformer):
     """
     This class is used to extract all the nodes from the AST and also set the parent of each node
@@ -39,8 +36,7 @@ class ASTExtractor(ast.NodeTransformer):
         return node
 
     def visit(self, node):
-        if ASTExtractor._get_config().equivalency_check:
-            node = ASTExtractor.remove_type_annotations(node)
+        node = ASTExtractor.remove_type_annotations(node)
 
         self.nodes.append(node)
         node.parent = self.parent
@@ -53,7 +49,3 @@ class ASTExtractor(ast.NodeTransformer):
 
     def get_nodes(self):
         return self.nodes
-
-    @staticmethod
-    def _get_config():
-        return ConfigManager.get_config()

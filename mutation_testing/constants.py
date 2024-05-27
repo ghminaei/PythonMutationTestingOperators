@@ -1,5 +1,6 @@
 # mutation testing process
-TEST_SCRIPT_TEMPLATE = "templates/dyn_test_script_template.tmp"
+TEST_SCRIPT_TEMPLATE_PARALLEL = "templates/dyn_test_script_template_parallel.tmp"
+TEST_SCRIPT_TEMPLATE_SERIAL = "templates/dyn_test_script_template_one_proc.tmp"
 TEST_SCRIPT_FILE = "dyn_test_script.py"
 
 DEFAULT_TEST_PATTERN = 'test_*.py'
@@ -19,5 +20,9 @@ STATIC_PATTERN_FILENAME = "static_patterns_list.json"
 UNCOVERED_PATTERN_FILENAME = "uncovered_patterns_list.json"
 EQUIVALENT_PATTERN_FILENAME = "equivalent_patterns_list.json"
 
+RANDOM_SELECTED_PATTERNS_FILENAME = "random_selected_patterns.json"
+
 # report generation
 HTML_REPORT_FILENAME = "mutation_testing_report.html"
+
+DEFAULT_TIMEOUT = 50  # seconds

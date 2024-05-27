@@ -12,7 +12,7 @@ from mutation_testing.detection.node_finder import get_ast_node_by_location, get
 
 
 def store_patterns_to_file(pattern_list, filename, delete_existing_data=False, from_dynamic_analysis=False):
-    if from_dynamic_analysis:
+    if from_dynamic_analysis and os.environ.get("PYTEST_XDIST_WORKER") is not None:
         filename = f'{os.environ.get("PYTEST_XDIST_WORKER")}_{filename}'
     patterns_data = []
 

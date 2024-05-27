@@ -10,19 +10,19 @@ from mutation_testing.detection.pattern import PatternLocation, Pattern, Pattern
 from mutation_testing.detection.utils import store_patterns_to_file
 from mutation_testing.constants import DYNAMIC_PATTERN_FILENAME
 from mutation_testing.mutation_operators import MutationOperators, HookName
-from mutation_testing.mutation_exceptions import PostCallAnalysisError, ReadAttributeAnalysisError, MutationException
 from mutation_testing.mutation_operators import CONVERSION_FUNCTIONS
-
+from mutation_testing.config import ConfigManager
 
 class OperatorAnalysis(BaseAnalysis):
     def __init__(self, output_dir=None):
         super(OperatorAnalysis, self).__init__()
         self.dynamic_patterns = []
         self.operators = {}
-        dyna_log_path = 'dyna_log.log'
-        if os.path.exists(dyna_log_path):
-            os.remove(dyna_log_path)
-        self.log_file = open('dyna_log.log', 'a')
+        if ConfigManager.get_config().logging:
+            dyna_log_path = 'dyna_log.log'
+            if os.path.exists(dyna_log_path):
+                os.remove(dyna_log_path)
+            self.log_file = open('dyna_log.log', 'a')
 
         for operator in MutationOperators.operators():
             if operator.hook_name and operator.hook_name not in self.operators.keys():
@@ -35,9 +35,9 @@ class OperatorAnalysis(BaseAnalysis):
         self.unique_founds = set()
 
     def log(self, msg):
-        print(msg)
-        self.log_file.write(msg + '\n')
-        self.log_file.flush()
+        if ConfigManager.get_config().logging:
+            self.log_file.write(msg + '\n')
+            self.log_file.flush()
 
     def post_call(
             self,
@@ -60,8 +60,8 @@ class OperatorAnalysis(BaseAnalysis):
             if ('call', dyn_ast, iid) in self.unique_hooks:
                 return result
             self.unique_hooks.add(('call', dyn_ast, iid))
-
-        self.log(f'Post call: {dyn_ast}, {iid}')
+        if ConfigManager.get_config().logging:
+            self.log(f'Post call: {dyn_ast}, {iid}')
 
         call_data = {
             "dyn_ast": dyn_ast,
@@ -75,7 +75,9 @@ class OperatorAnalysis(BaseAnalysis):
             try:
                 self.detect_pattern(operator, call_data)
             except Exception:
-                self.log(f'Error in post_call operator: {operator} at {dyn_ast}, {iid}')
+                if ConfigManager.get_config().logging:
+                    self.log(f'Error in post_call operator: {operator} at {dyn_ast}, {iid}')
+                pass
 
         return result
 
@@ -91,7 +93,8 @@ class OperatorAnalysis(BaseAnalysis):
             return val
         self.unique_hooks.add(('attribute', dyn_ast, iid))
 
-        self.log(f'Read attribute: {dyn_ast}, {iid}')
+        if ConfigManager.get_config().logging:
+            self.log(f'Read attribute: {dyn_ast}, {iid}')
 
         attribute_data = {
             "dyn_ast": dyn_ast,
@@ -104,7 +107,9 @@ class OperatorAnalysis(BaseAnalysis):
             try:
                 self.detect_pattern(operator, attribute_data)
             except Exception:
-                self.log(f'Error in read_attribute operator: {operator} at {dyn_ast}, {iid}')
+                if ConfigManager.get_config().logging:
+                    self.log(f'Error in read_attribute operator: {operator} at {dyn_ast}, {iid}')
+                pass
 
         return val
 
