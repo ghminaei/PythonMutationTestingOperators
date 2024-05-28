@@ -40,7 +40,7 @@ class SwapElementsIterable(BaseMutationOperator):
         if hasattr(node, 'parent'):
             if isinstance(node.parent, ast.Compare):
                 operator = node.parent.ops[0]
-                if isinstance(operator, ast.In):
+                if isinstance(operator, (ast.In, ast.NotIn)):
                     return True
             if isinstance(node.parent, ast.ExceptHandler):
                 if node.parent.type is node:
