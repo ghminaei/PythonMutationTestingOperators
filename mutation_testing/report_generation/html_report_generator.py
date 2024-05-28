@@ -52,6 +52,8 @@ def get_code(filename, start_line):
     with codecs.open(filename, 'r', encoding='utf-8', errors='ignore') as file:
         lines = file.readlines()
         number_of_lines = len(lines)
+        if start_line is None:
+            start_line = 1
         start_range = start_line - 5 if start_line - 5 > 0 else 0
         end_range = start_line + 5 if start_line + 5 < number_of_lines else number_of_lines
         for i in range(start_range, end_range):
