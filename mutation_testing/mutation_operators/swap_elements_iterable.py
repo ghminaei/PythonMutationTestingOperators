@@ -3,7 +3,7 @@ from copy import deepcopy
 
 from mutation_testing.mutation_operators import BaseMutationOperator, PatternStatus
 
-ITERABLE_TYPES = (ast.List, ast.Tuple, ast.Set, ast.Dict)
+ITERABLE_TYPES = (ast.List, ast.Tuple, ast.Dict)
 
 
 class SwapElementsIterable(BaseMutationOperator):
