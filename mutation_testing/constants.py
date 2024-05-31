@@ -26,3 +26,7 @@ RANDOM_SELECTED_PATTERNS_FILENAME = "random_selected_patterns.json"
 HTML_REPORT_FILENAME = "mutation_testing_report.html"
 
 DEFAULT_TIMEOUT = 50  # seconds
+
+# subset selection strategy
+RANDOM_STRATEGY = 'random'
+OPERATOR_RANDOM_STRATEGY = 'operator_random'

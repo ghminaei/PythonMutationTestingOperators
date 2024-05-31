@@ -18,7 +18,8 @@ from mutation_testing.constants import (
     TEST_SCRIPT_TEMPLATE_PARALLEL, TEST_SCRIPT_TEMPLATE_SERIAL, TEST_SCRIPT_FILE,
     DEFAULT_TEST_PATTERN,
     PYTEST, TEST_PROCESS_MODULE, RANDOM_SELECTED_PATTERNS_FILENAME,
-    DEFAULT_TIMEOUT)
+    DEFAULT_TIMEOUT,
+    RANDOM_STRATEGY, OPERATOR_RANDOM_STRATEGY)
 from mutation_testing.mutation_exceptions import MutationException
 from mutation_testing.static_analysis import StaticAnalyzer
 from mutation_testing.config import ConfigManager
@@ -80,7 +81,7 @@ class MutationTesting:
     def run(self):
         all_patterns, _, _ = self.get_patterns()
         if ConfigManager.get_config().subset_selection:
-            patterns = self.select_subset(all_patterns, strategy="random", value=self.selection_value)
+            patterns = self.select_subset(all_patterns, strategy=OPERATOR_RANDOM_STRATEGY, value=self.selection_value)
         else:
             patterns = all_patterns
         if ConfigManager.get_config().mutation:
@@ -94,10 +95,26 @@ class MutationTesting:
         generate_html_report()
 
     @staticmethod
-    def select_subset(patterns, strategy="random", value=0.2):
-        if strategy == "random":
+    def select_subset(patterns, strategy=OPERATOR_RANDOM_STRATEGY, value=0.2):
+        if strategy == RANDOM_STRATEGY:
+            """
+            Randomly selecting a percentage of patterns
+            """
             selected_patterns = random.sample(patterns, math.floor(len(patterns) * value))
             store_patterns_to_file(selected_patterns, RANDOM_SELECTED_PATTERNS_FILENAME)
+        elif strategy == OPERATOR_RANDOM_STRATEGY:
+            """
+            Choosing a percentage of each operator
+            """
+            operator_patterns = {}
+            for pattern in patterns:
+                if pattern.operator not in operator_patterns:
+                    operator_patterns[pattern.operator] = []
+                operator_patterns[pattern.operator].append(pattern)
+            selected_patterns = []
+            for operator in operator_patterns.keys():
+                selected_patterns.extend(random.sample(
+                    operator_patterns[operator], math.ceil(len(operator_patterns[operator]) * value)))
         else:
             selected_patterns = patterns
         return selected_patterns
