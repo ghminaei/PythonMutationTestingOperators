@@ -38,7 +38,8 @@ class MutationTesting:
             test_root=None,
             test_script=None,
             parallel_level='8',
-            selection_value=0.2
+            selection_value=0.2,
+            timeout_coefficient=3
     ):
         self.root_directory = root_directory
         self.test_file_pattern = test_file_pattern
@@ -73,6 +74,7 @@ class MutationTesting:
             os.remove('mutation_log.log')
         self.log_file = open('mutation_log.log', 'a')
         self.timeout = DEFAULT_TIMEOUT
+        self.timeout_coefficient = timeout_coefficient
 
     def log(self, msg):
         self.log_file.write(msg + '\n')
@@ -108,13 +110,15 @@ class MutationTesting:
             """
             operator_patterns = {}
             for pattern in patterns:
-                if pattern.operator not in operator_patterns:
-                    operator_patterns[pattern.operator] = []
-                operator_patterns[pattern.operator].append(pattern)
+                pattern_name = str(pattern.operator)
+                if pattern_name not in operator_patterns:
+                    operator_patterns[pattern_name] = []
+                operator_patterns[pattern_name].append(pattern)
             selected_patterns = []
             for operator in operator_patterns.keys():
                 selected_patterns.extend(random.sample(
                     operator_patterns[operator], math.ceil(len(operator_patterns[operator]) * value)))
+            store_patterns_to_file(selected_patterns, RANDOM_SELECTED_PATTERNS_FILENAME)
         else:
             selected_patterns = patterns
         return selected_patterns
@@ -297,7 +301,7 @@ class MutationTesting:
         before_tests = time.time()
         test_runner.calculate_coverage(self.test_root, self.test_file_pattern)
         total_test_time = time.time() - before_tests
-        self.timeout = total_test_time * 3
+        self.timeout = total_test_time * self.timeout_coefficient
         test_runner.save_coverage_report()
         return test_runner.get_covered_lines()
 

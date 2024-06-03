@@ -30,7 +30,8 @@ def copy_source_file(source_file):
     shutil.copyfile(original, target)
 
 
-DEFAULT_FIELDNAMES = ['operator', 'source_code_path', 'source_code_line', 'test_result', 'before_lines', 'after_lines', 'duration']
+DEFAULT_FIELDNAMES = ['operator', 'source_code_path', 'source_code_line', 'test_result', 'before_lines', 'after_lines',
+                      'duration']
 
 
 class MutationLogger:
@@ -116,6 +117,7 @@ def hashable_pattern_location(location):
         location['node_name']
     )
 
+
 def create_key(entry):
     return (
         entry['operator_name'],
@@ -123,12 +125,12 @@ def create_key(entry):
         hashable_pattern_location(entry['pattern_location'])
     )
 
+
 def merge_dynamic_results(
         output_file=DYNAMIC_PATTERN_FILENAME,
         general_input_name=DYNAMIC_PATTERN_FILENAME,
         glob_pattern='gw*'
 ):
-
     input_files = glob.glob(f"{glob_pattern}_{general_input_name}")
 
     if not input_files:
