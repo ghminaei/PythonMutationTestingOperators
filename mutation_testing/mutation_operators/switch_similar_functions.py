@@ -50,7 +50,8 @@ class SwitchSimilarFunctions(BaseMutationOperator):
                     index = similar_pair.index(node_name)
                     candidate = similar_pair[1 - index]
                     return create_new_node(mutated_node, candidate, **kwargs)
-        return mutated_node
+
+        raise OperatorMutateError("Error in SwitchSimilarFunctions.mutate", SwitchSimilarFunctions, node)
 
 
 def get_node_name(node):

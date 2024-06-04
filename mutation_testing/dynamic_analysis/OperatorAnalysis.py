@@ -13,6 +13,7 @@ from mutation_testing.mutation_operators import MutationOperators, HookName
 from mutation_testing.mutation_operators import CONVERSION_FUNCTIONS
 from mutation_testing.config import ConfigManager
 
+
 class OperatorAnalysis(BaseAnalysis):
     def __init__(self, output_dir=None):
         super(OperatorAnalysis, self).__init__()
@@ -143,7 +144,6 @@ class OperatorAnalysis(BaseAnalysis):
             self.unique_founds.add((dyn_ast, iid, pattern_status))
             new_pattern = Pattern(node, operator, pattern_status, pattern_location, pattern_data)
             self.dynamic_patterns.append(new_pattern)
-
 
     def end_execution(self) -> None:
         store_patterns_to_file(self.dynamic_patterns, DYNAMIC_PATTERN_FILENAME, from_dynamic_analysis=True)

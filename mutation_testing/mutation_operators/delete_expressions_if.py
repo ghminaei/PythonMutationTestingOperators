@@ -1,5 +1,8 @@
 import ast
+from copy import deepcopy
+import random
 
+from mutation_testing.mutation_exceptions import OperatorMutateError
 from mutation_testing.mutation_operators import BaseMutationOperator, PatternStatus, HookName
 
 
@@ -12,19 +15,41 @@ class DeleteExpressionsIf(BaseMutationOperator):
 
     @staticmethod
     def mutate(node, **kwargs):
-        if isinstance(node.test, ast.BoolOp):
-            node.test.values.pop(0)  # TODO: is it ok to remove the first value
-        elif isinstance(node.test, ast.Compare):
-            node.test.ops.pop(0)
-        return node
+        mutated_node = deepcopy(node)
+        if hasattr(mutated_node, 'test'):
+            if isinstance(mutated_node.test, ast.BoolOp):
+                idx = random.randint(0, len(mutated_node.test.values) - 1)
+                mutated_node.test.values.pop(idx)
+            elif isinstance(mutated_node.test, ast.Compare):
+                idx = random.randint(0, len(mutated_node.test.ops) - 1)
+                mutated_node.test.ops.pop(idx)
+            return mutated_node
+
+        if hasattr(mutated_node, 'value'):
+            if isinstance(mutated_node.value, ast.BoolOp):
+                idx = random.randint(0, len(mutated_node.value.values) - 1)
+                mutated_node.value.values.pop(idx)
+            elif isinstance(mutated_node.value, ast.Compare):
+                idx = random.randint(0, len(mutated_node.value.ops) - 1)
+                mutated_node.value.ops.pop(idx)
+            return mutated_node
+
+        raise OperatorMutateError("Error in DeleteExpressionsIf.mutate", DeleteExpressionsIf, node)
 
     @staticmethod
     def _is_static_pattern(node):
-        if isinstance(node, ast.If):
+        if isinstance(node, (ast.If, ast.While)):
             if isinstance(node.test, ast.BoolOp):
                 if len(node.test.values) > 1:
                     return PatternStatus.STATIC
             elif isinstance(node.test, ast.Compare):
                 if len(node.test.ops) > 1:
+                    return PatternStatus.STATIC
+        if hasattr(node, 'value'):
+            if isinstance(node.value, ast.BoolOp):
+                if len(node.value.values) > 1:
+                    return PatternStatus.STATIC
+            elif isinstance(node.value, ast.Compare):
+                if len(node.value.ops) > 1:
                     return PatternStatus.STATIC
         return PatternStatus.NOT_FOUND

@@ -1,5 +1,6 @@
 import ast
 from copy import deepcopy
+import random
 
 from mutation_testing.mutation_operators import BaseMutationOperator, PatternStatus
 
@@ -59,8 +60,20 @@ class SwapElementsIterable(BaseMutationOperator):
     def mutate(node, **kwargs):
         mutated_node = deepcopy(node)
         if isinstance(mutated_node, ast.Dict):
-            mutated_node.keys[0], mutated_node.keys[1] = mutated_node.keys[1], mutated_node.keys[0]
-            mutated_node.values[0], mutated_node.values[1] = mutated_node.values[1], mutated_node.values[0]
+            idx1 = random.randint(0, len(mutated_node.keys) - 1)
+            while True:
+                idx2 = random.randint(0, len(mutated_node.keys) - 1)
+                if idx1 != idx2:
+                    break
+
+            mutated_node.keys[idx1], mutated_node.keys[idx2] = mutated_node.keys[idx2], mutated_node.keys[idx1]
+            mutated_node.values[idx1], mutated_node.values[idx2] = mutated_node.values[idx2], mutated_node.values[idx1]
             return mutated_node
-        mutated_node.elts[0], mutated_node.elts[1] = mutated_node.elts[1], mutated_node.elts[0]
+
+        idx1 = random.randint(0, len(mutated_node.elts) - 1)
+        while True:
+            idx2 = random.randint(0, len(mutated_node.elts) - 1)
+            if idx1 != idx2:
+                break
+        mutated_node.elts[idx1], mutated_node.elts[idx2] = mutated_node.elts[idx2], mutated_node.elts[idx1]
         return mutated_node

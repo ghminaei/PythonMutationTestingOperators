@@ -1,6 +1,7 @@
 import ast
 import inspect
 from copy import deepcopy
+import random
 
 from mutation_testing.mutation_operators import BaseMutationOperator, PatternStatus, HookName
 from mutation_testing.mutation_exceptions import OperatorMutateError, MutationException
@@ -14,7 +15,7 @@ class ChangeUsedAttribute(BaseMutationOperator):
             hook_name=HookName.READ_ATTRIBUTE,
             static_analysis=False,
             dynamic_analysis=True,
-            node_type=ast.Attribute,  # todo:it should be class not attr
+            node_type=ast.Attribute,
         )
 
     @staticmethod
@@ -56,10 +57,11 @@ class ChangeUsedAttribute(BaseMutationOperator):
             attrs.append(f)
         if len(attrs) > 1:
             # get another attribute
-            candidate_attr = None
+            candidate_attrs = []
             for attr in attrs:
                 if attr != attr_name:
-                    candidate_attr = attr
-                    break
-            return PatternStatus.DYNAMIC, {CANDIDATE_ATTR_KW: candidate_attr}
+                    candidate_attrs.append(attr)
+            if len(candidate_attrs) > 0:
+                candidate_attr = random.choice(candidate_attrs)
+                return PatternStatus.DYNAMIC, {CANDIDATE_ATTR_KW: candidate_attr}
         return PatternStatus.EQUIVALENT, None
