@@ -1,4 +1,4 @@
-from typing import Any, Callable, Dict, Tuple
+from typing import Any, Callable, Dict, Tuple, List
 import inspect
 import os
 
@@ -78,7 +78,6 @@ class OperatorAnalysis(BaseAnalysis):
             except Exception:
                 if ConfigManager.get_config().logging:
                     self.log(f'Error in post_call operator: {operator} at {dyn_ast}, {iid}')
-                pass
 
         return result
 
@@ -110,9 +109,74 @@ class OperatorAnalysis(BaseAnalysis):
             except Exception:
                 if ConfigManager.get_config().logging:
                     self.log(f'Error in read_attribute operator: {operator} at {dyn_ast}, {iid}')
-                pass
 
         return val
+
+    def pre_call(
+        self,
+        dyn_ast: str,
+        iid: int,
+        function: Callable,
+        pos_args: Tuple,
+        kw_args: Dict,
+        pos_args_copy: List,
+        kw_args_copy: List,
+    ):
+        name = getattr(function, '__name__', None)
+        if name == '__repr__' or name == '__str__':
+            return
+
+        if (dyn_ast, iid, PatternStatus.DYNAMIC) in self.unique_founds:
+            return
+
+        if ConfigManager.get_config().logging:
+            self.log(f'Pre call: {dyn_ast}, {iid}')
+
+        call_data = {
+            "dyn_ast": dyn_ast,
+            "iid": iid,
+            "function": function,
+            "pos_args": pos_args,
+            "kw_args": kw_args,
+            "pos_args_copy": pos_args_copy,
+            "kw_args_copy": kw_args_copy,
+        }
+        for operator in self.operators.get(HookName.PRE_CALL, []):
+            try:
+                if isinstance(operator, MutationOperators.DeleteFunctionArgument.value):
+                    pattern_data_list = []
+                    pattern_status, additional_data = operator.get_pattern_status(call_data)
+                    if pattern_status == PatternStatus.DYNAMIC:
+                        pattern_location, node = self.get_pattern_location_node(dyn_ast, iid)
+                        if pattern_location is None:
+                            pattern_location = PatternLocation(filename="unknown", node_name="unknown")
+                        unique_identifier = (pattern_location.get_unique_value(), pattern_status)
+                        if unique_identifier in self.unique_location_types:
+                            continue
+                        self.unique_location_types.add(unique_identifier)
+                        if additional_data:
+
+                            for key, value in additional_data.items():
+
+                                if key == 'removable_positions':
+                                    for candidate_index in value:
+                                        pattern_data_list.append(PatternData(dynamic_data={'candidate_index':candidate_index}))
+                                elif key == 'removable_keys':
+                                    for candidate_kw in value:
+                                        pattern_data_list.append(PatternData(dynamic_data={'candidate_kw': candidate_kw}))
+                                elif key == 'removable_double_starred_arg_positions':
+                                    for candidate_dstarred_pos in value:
+                                        pattern_data_list.append(PatternData(dynamic_data={'candidate_dstarred_pos': candidate_dstarred_pos}))
+                        pattern_list = []
+                        for pattern_data in pattern_data_list:
+                            pattern_list.append(Pattern(node, operator, pattern_status, pattern_location, pattern_data))
+                        self.unique_founds.add((dyn_ast, iid, pattern_status))
+                        self.dynamic_patterns.extend(pattern_list)
+
+            except Exception:
+                if ConfigManager.get_config().logging:
+                    self.log(f'Error in pre_call operator: {operator} at {dyn_ast}, {iid}')
+
 
     def detect_pattern(self, operator, dynamic_data):
         dyn_ast = dynamic_data.get('dyn_ast')

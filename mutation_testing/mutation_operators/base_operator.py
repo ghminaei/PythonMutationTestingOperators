@@ -14,6 +14,7 @@ class PatternStatus(Enum):
 class HookName(Enum):
     POST_CALL = 'post_call'
     READ_ATTRIBUTE = 'read_attribute'
+    PRE_CALL = 'pre_call'
 
 
 class BaseMutationOperator:
