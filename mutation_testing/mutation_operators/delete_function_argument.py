@@ -54,7 +54,7 @@ class DeleteFunctionArgument(BaseMutationOperator):
                         required_args_index += 1
                     else:
                         removable_arg_positions.append(pos)
-                elif star =='*':
+                elif star == '*':
                     if len(required_params) > required_args_index:
                         required_args_index += len(arg)
                     else:
@@ -92,24 +92,17 @@ class DeleteFunctionArgument(BaseMutationOperator):
         if (candidate_index := dynamic_data.get('candidate_index', None)) is not None:
             mutated_node.args.pop(candidate_index)
             return mutated_node
-        elif candidate_kw := dynamic_data.get('candidate_kw', None):
+        elif (candidate_kw := dynamic_data.get('candidate_kw', None)) is not None:
             for i, arg in enumerate(mutated_node.keywords):
                 if arg.arg == candidate_kw:
                     mutated_node.keywords.pop(i)
                     return mutated_node
-        elif candidate_double_starred_arg_position := dynamic_data.get('candidate_dstarred_pos', None):
-            double_starred_args = []
+        elif (candidate_double_starred_arg_position := dynamic_data.get('candidate_dstarred_pos', None)) is not None:
+            idx = 0
             for i, arg in enumerate(mutated_node.keywords):
                 if arg.arg is None:
-                    double_starred_args.append((i, arg))
-            idx = 0
-            for i, arg in double_starred_args:
-                if idx == candidate_double_starred_arg_position:
-                    mutated_node.keywords.pop(i)
-                    return mutated_node
-                idx += 1
-
-
-            raise OperatorMutateError("No candidate index or keyword found", DeleteFunctionArgument, node)
-
+                    if idx == candidate_double_starred_arg_position:
+                        mutated_node.keywords.pop(i)
+                        return mutated_node
+                    idx += 1
         raise OperatorMutateError("No candidate index or keyword found", DeleteFunctionArgument, node)
