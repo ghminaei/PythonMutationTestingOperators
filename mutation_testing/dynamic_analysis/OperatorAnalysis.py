@@ -113,14 +113,14 @@ class OperatorAnalysis(BaseAnalysis):
         return val
 
     def pre_call(
-        self,
-        dyn_ast: str,
-        iid: int,
-        function: Callable,
-        pos_args: Tuple,
-        kw_args: Dict,
-        pos_args_copy: List,
-        kw_args_copy: List,
+            self,
+            dyn_ast: str,
+            iid: int,
+            function: Callable,
+            pos_args: Tuple,
+            kw_args: Dict,
+            pos_args_copy: List,
+            kw_args_copy: List,
     ):
         name = getattr(function, '__name__', None)
         if name == '__repr__' or name == '__str__':
@@ -155,18 +155,24 @@ class OperatorAnalysis(BaseAnalysis):
                             continue
                         self.unique_location_types.add(unique_identifier)
                         if additional_data:
-
+                            self.log(f'additional_data: {additional_data}')
                             for key, value in additional_data.items():
-
+                                self.log(f'key: {key}, value: {value}')
                                 if key == 'removable_positions':
                                     for candidate_index in value:
-                                        pattern_data_list.append(PatternData(dynamic_data={'candidate_index':candidate_index}))
+                                        self.log(f'candidate_index: {candidate_index}')
+                                        pattern_data_list.append(
+                                            PatternData(dynamic_data={'candidate_index': candidate_index}))
                                 elif key == 'removable_keys':
                                     for candidate_kw in value:
-                                        pattern_data_list.append(PatternData(dynamic_data={'candidate_kw': candidate_kw}))
+                                        self.log(f'candidate_kw: {candidate_kw}')
+                                        pattern_data_list.append(
+                                            PatternData(dynamic_data={'candidate_kw': candidate_kw}))
                                 elif key == 'removable_double_starred_arg_positions':
                                     for candidate_dstarred_pos in value:
-                                        pattern_data_list.append(PatternData(dynamic_data={'candidate_dstarred_pos': candidate_dstarred_pos}))
+                                        self.log(f'candidate_dstarred_pos: {candidate_dstarred_pos}')
+                                        pattern_data_list.append(PatternData(
+                                            dynamic_data={'candidate_dstarred_pos': candidate_dstarred_pos}))
                         pattern_list = []
                         for pattern_data in pattern_data_list:
                             pattern_list.append(Pattern(node, operator, pattern_status, pattern_location, pattern_data))
@@ -176,7 +182,6 @@ class OperatorAnalysis(BaseAnalysis):
             except Exception:
                 if ConfigManager.get_config().logging:
                     self.log(f'Error in pre_call operator: {operator} at {dyn_ast}, {iid}')
-
 
     def detect_pattern(self, operator, dynamic_data):
         dyn_ast = dynamic_data.get('dyn_ast')

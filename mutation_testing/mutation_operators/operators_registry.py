@@ -28,7 +28,7 @@ class MutationOperators(Enum):
     def operators():
         return [
             DeleteConversionFunctions(),
-            ChangeParentsOrder(),
+            # ChangeParentsOrder(),
             DeleteElementsIterable(),
             DeleteExpressionsIf(),
             DeleteFunctionArgument(),
