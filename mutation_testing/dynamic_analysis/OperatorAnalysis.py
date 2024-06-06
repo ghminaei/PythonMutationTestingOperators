@@ -150,6 +150,7 @@ class OperatorAnalysis(BaseAnalysis):
                         pattern_location, node = self.get_pattern_location_node(dyn_ast, iid)
                         if pattern_location is None:
                             pattern_location = PatternLocation(filename="unknown", node_name="unknown")
+                        pattern_location.node_name = function.__name__
                         unique_identifier = (pattern_location.get_unique_value(), pattern_status)
                         if unique_identifier in self.unique_location_types:
                             continue

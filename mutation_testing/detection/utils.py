@@ -8,7 +8,7 @@ from filelock import FileLock
 
 from mutation_testing.detection.pattern import PatternLocation, Pattern, PatternStatus, PatternData
 from mutation_testing.mutation_operators import MutationOperators
-from mutation_testing.detection.node_finder import get_ast_node_by_location, get_ast_node_by_name
+from mutation_testing.detection.node_finder import get_ast_node_by_location, get_ast_node_by_name, get_ast_node_multiple_calls
 
 
 def store_patterns_to_file(pattern_list, filename, delete_existing_data=False, from_dynamic_analysis=False):
@@ -58,18 +58,15 @@ def read_dynamic_pattern(read_pattern):
     operator_name = read_pattern.get("operator_name")
     _operator = MutationOperators[operator_name].value
     operator = _operator()
-    if isinstance(operator, MutationOperators.ChangeParentsOrder.value):
-        node_name = pattern_location_data.get("node_name")
-        node = get_ast_node_by_name(
-            node_name,
-            pattern_location.filename,
-            operator.node_type
+    node_name = None
+    if isinstance(operator, MutationOperators.DeleteFunctionArgument.value):
+        node_name = pattern_location_data.get("node_name", None)
+        node = get_ast_node_multiple_calls(
+            pattern_location,
+            operator.node_type,
+            operator.node_name,
+            node_name
         )
-        pattern_location.start_line = node.lineno
-        pattern_location.start_col = node.col_offset
-        pattern_location.end_line = node.end_lineno
-        pattern_location.end_col = node.col_offset
-        pattern_location.node_name = node_name
     else:
         node = get_ast_node_by_location(
             pattern_location,
