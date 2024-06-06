@@ -35,6 +35,8 @@ class OperatorAnalysis(BaseAnalysis):
         self.unique_hooks = set()
         self.unique_founds = set()
 
+        self.pre_call_visited = set()
+
     def log(self, msg):
         if ConfigManager.get_config().logging:
             self.log_file.write(msg + '\n')
@@ -125,6 +127,10 @@ class OperatorAnalysis(BaseAnalysis):
         name = getattr(function, '__name__', None)
         if name == '__repr__' or name == '__str__':
             return
+
+        if ('pre_call', dyn_ast, iid) in self.pre_call_visited:
+            return
+        self.pre_call_visited.add(('pre_call', dyn_ast, iid))
 
         if (dyn_ast, iid, PatternStatus.DYNAMIC) in self.unique_founds:
             return
