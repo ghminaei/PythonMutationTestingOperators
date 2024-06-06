@@ -75,6 +75,8 @@ class MutationTesting:
         self.log_file = open('mutation_log.log', 'a')
         self.timeout = DEFAULT_TIMEOUT
         self.timeout_coefficient = timeout_coefficient
+        self.pattern_count = 0
+        self.all_patterns_count = 0
 
     def log(self, msg):
         self.log_file.write(msg + '\n')
@@ -86,6 +88,9 @@ class MutationTesting:
             patterns = self.select_subset(all_patterns, strategy=OPERATOR_RANDOM_STRATEGY, value=self.selection_value)
         else:
             patterns = all_patterns
+        self.all_patterns_count = len(patterns)
+        if ConfigManager.get_config().logging:
+            self.log("Total selected patterns: " + str(self.all_patterns_count))
         if ConfigManager.get_config().mutation:
             patterns_per_file = self.get_patterns_per_file(patterns)
             self.times["start_mutation"] = time.time()
@@ -170,6 +175,7 @@ class MutationTesting:
         if ConfigManager.get_config().logging:
             self.log("Running Mutation for file: " + source_code_path)
         for pattern in patterns:
+            self.pattern_count += 1
             current_source_code_ast = self.__initialize_source_code(source_code_path)
             self.mutate_for_current_pattern(current_source_code_ast, pattern, source_code_path)
 
@@ -177,6 +183,7 @@ class MutationTesting:
         if ConfigManager.get_config().logging:
             self.log("Mutating for operator: {} at {} line {}".format(
                 str(pattern.operator), source_code_path, pattern.pattern_location.start_line))
+            self.log("Pattern {}/{}".format(self.pattern_count, self.all_patterns_count))
         start_current_mutation = time.time()
         copy_source_file(source_code_path)
         try:
