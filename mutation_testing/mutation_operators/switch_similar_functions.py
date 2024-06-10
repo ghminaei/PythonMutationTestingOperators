@@ -1,5 +1,6 @@
 import ast
 import copy
+import random
 
 from mutation_testing.mutation_operators import BaseMutationOperator, PatternStatus
 from mutation_testing.mutation_exceptions import OperatorMutateError, MutationException, OperatorIsStaticError
@@ -47,8 +48,8 @@ class SwitchSimilarFunctions(BaseMutationOperator):
                 raise OperatorMutateError("Node name is None", SwitchSimilarFunctions, node)
             for similar_pair in SIMILAR_LIST:
                 if node_name in similar_pair:
-                    index = similar_pair.index(node_name)
-                    candidate = similar_pair[1 - index]
+                    candidates_list = [x for x in similar_pair if x != node_name]
+                    candidate = random.choice(candidates_list)
                     return create_new_node(mutated_node, candidate, **kwargs)
 
         raise OperatorMutateError("Error in SwitchSimilarFunctions.mutate", SwitchSimilarFunctions, node)
