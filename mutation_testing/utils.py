@@ -122,20 +122,28 @@ def hashable_pattern_data(data):
     key = []
     if 'dynamic_data' in data and data['dynamic_data'] is not None:
         for k, v in data['dynamic_data'].items():
-            key.append(str(str(k)+str(v)))
+            key.append(str(str(k) + str(v)))
 
     if 'static_data' in data and data['static_data'] is not None:
         for k, v in data['static_data'].items():
-            key.append(str(str(k)+str(v)))
+            key.append(str(str(k) + str(v)))
 
     return ','.join(key)
 
+
 def create_key(entry):
+    operator_name = entry['operator_name']
+    if operator_name == 'DeleteFunctionArgument':
+        return (
+            entry['operator_name'],
+            entry['pattern_status'],
+            hashable_pattern_location(entry['pattern_location'], ),
+            hashable_pattern_data(entry['pattern_data'])
+        )
     return (
         entry['operator_name'],
         entry['pattern_status'],
         hashable_pattern_location(entry['pattern_location'], ),
-        hashable_pattern_data(entry['pattern_data'])
     )
 
 
