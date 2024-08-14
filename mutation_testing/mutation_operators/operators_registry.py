@@ -32,7 +32,7 @@ class MutationOperators(Enum):
             DeleteElementsIterable(),
             DeleteExpressionsIf(),
             DeleteFunctionArgument(),
-            SwapElementsIterable(),
+            # SwapElementsIterable(),
             ChangeUsedAttribute(),
             DeleteMethodCall(),
             DeleteAttributeAccess(),
