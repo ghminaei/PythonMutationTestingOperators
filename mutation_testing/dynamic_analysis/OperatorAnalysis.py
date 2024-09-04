@@ -162,22 +162,17 @@ class OperatorAnalysis(BaseAnalysis):
                             continue
                         self.unique_location_types.add(unique_identifier)
                         if additional_data:
-                            self.log(f'additional_data: {additional_data}')
                             for key, value in additional_data.items():
-                                self.log(f'key: {key}, value: {value}')
                                 if key == 'removable_positions':
                                     for candidate_index in value:
-                                        self.log(f'candidate_index: {candidate_index}')
                                         pattern_data_list.append(
                                             PatternData(dynamic_data={'candidate_index': candidate_index}))
                                 elif key == 'removable_keys':
                                     for candidate_kw in value:
-                                        self.log(f'candidate_kw: {candidate_kw}')
                                         pattern_data_list.append(
                                             PatternData(dynamic_data={'candidate_kw': candidate_kw}))
                                 elif key == 'removable_double_starred_arg_positions':
                                     for candidate_dstarred_pos in value:
-                                        self.log(f'candidate_dstarred_pos: {candidate_dstarred_pos}')
                                         pattern_data_list.append(PatternData(
                                             dynamic_data={'candidate_dstarred_pos': candidate_dstarred_pos}))
                         pattern_list = []

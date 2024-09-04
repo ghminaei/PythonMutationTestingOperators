@@ -11,7 +11,7 @@ from mutation_testing.detection import PatternHandler
 from mutation_testing.running_test_cases import UnittestRunner, PytestRunner
 from mutation_testing.mutator import mutate_source_tree
 from mutation_testing.utils import revert_source_file, copy_source_file, \
-    change_source_file, MutationLogger, get_python_files, merge_dynamic_results
+    change_source_file, MutationLogger, get_python_files, merge_dynamic_results, determine_mutant_result
 from mutation_testing.dyn_run import run_instrumentation, run_analysis, restore_original_files
 from mutation_testing.report_generation.html_report_generator import generate_html_report
 from mutation_testing.constants import (
@@ -67,6 +67,8 @@ class MutationTesting:
             "end_dynamic": 0.0,
             "start_mutation": 0.0,
             "end_mutation": 0.0,
+            "start_post_processing": 0.0,
+            "end_post_processing": 0.0
         }
         self.selection_value = selection_value
 
@@ -77,6 +79,15 @@ class MutationTesting:
         self.timeout_coefficient = timeout_coefficient
         self.pattern_count = 0
         self.all_patterns_count = 0
+
+        self.mutant_results = {
+            "DEAD": 0,
+            "ALIVE": 0,
+            "ERROR": 0,
+            "TIMEOUT": 0,
+            "ALL": 0,
+            "Mutation Score": 0.0
+        }
 
     def log(self, msg):
         self.log_file.write(msg + '\n')
@@ -98,8 +109,15 @@ class MutationTesting:
                 self.run_for_current_file(patterns_per_file[source_code_path], source_code_path)
             self.times["end_mutation"] = time.time()
         self.times["end"] = time.time()
+        self.report()
+
+    def report(self):
+        self.times["start_post_processing"] = time.time()
+        self.mutant_results['Mutation Score'] = self.mutant_results['DEAD'] / (self.mutant_results['ALL'])
+        self.times["end_post_processing"] = time.time()
         self.report_times()
         generate_html_report()
+
 
     @staticmethod
     def select_subset(patterns, strategy=OPERATOR_RANDOM_STRATEGY, value=0.2):
@@ -132,15 +150,17 @@ class MutationTesting:
         print("Time taken for static analysis: ", self.times["end_static"] - self.times["start_static"])
         print("Time taken for dynamic analysis: ", self.times["end_dynamic"] - self.times["start_dynamic"])
         print("Time taken for mutation: ", self.times["end_mutation"] - self.times["start_mutation"])
+        print("Time taken for post processing: ", self.times["end_post_processing"] - self.times["start_post"])
         print("Total time taken: ", self.times["end"] - self.times["start"])
-        # write to a file
-        with open("time_report.txt", "w") as f:
-            f.write(
-                "Time taken for static analysis: " + str(self.times["end_static"] - self.times["start_static"]) + "\n")
-            f.write("Time taken for dynamic analysis: " + str(
-                self.times["end_dynamic"] - self.times["start_dynamic"]) + "\n")
-            f.write("Time taken for mutation: " + str(self.times["end_mutation"] - self.times["start_mutation"]) + "\n")
-            f.write("Total time taken: " + str(self.times["end"] - self.times["start"]) + "\n")
+
+        with open("time_report.csv", "w") as f:
+            static_time = self.times["end_static"] - self.times["start_static"]
+            dynamic_time = self.times["end_dynamic"] - self.times["start_dynamic"]
+            mutation_time = self.times["end_mutation"] - self.times["start_mutation"]
+            post_processing_time = self.times["end_post_processing"] - self.times["start_post_processing"]
+            total_time = self.times["end"] - self.times["start"]
+            f.write('static_time,dynamic_time,mutation_time,post_processing_time,total_time\n')
+            f.write(f"{static_time},{dynamic_time},{mutation_time},{post_processing_time},{total_time}")
 
     def get_patterns(self):
         python_files = get_python_files(
@@ -225,17 +245,27 @@ class MutationTesting:
                     end_current_mutation - start_current_mutation
                 ))
 
-        if ConfigManager.get_config().logging:
-            self.logger.write_to_csv(
-                [str(pattern.operator),
-                 source_code_path,
-                 pattern.pattern_location.start_line,
-                 test_result,
-                 ast.unparse(pattern.node),
-                 ast.unparse(new_node),
-                 end_current_mutation - start_current_mutation
-                 ]
-            )
+        try:
+            mutation_result = determine_mutant_result(test_result)
+        except Exception as e:
+            mutation_result = "ERROR"
+            if ConfigManager.get_config().logging:
+                self.log(f"Error in determining result for operator: {str(pattern.operator)} at {source_code_path} line "
+                            f"{pattern.pattern_location.start_line}. Error: {e}")
+        if mutation_result not in self.mutant_results:
+            self.mutant_results[mutation_result] = 0
+        self.mutant_results[mutation_result] += 1
+        self.mutant_results["ALL"] += 1
+        self.logger.write_to_csv(
+            [str(pattern.operator),
+             source_code_path,
+             pattern.pattern_location.start_line,
+             mutation_result,
+             ast.unparse(pattern.node),
+             ast.unparse(new_node),
+             end_current_mutation - start_current_mutation
+             ]
+        )
 
     @staticmethod
     def parse_test_result(test_result):

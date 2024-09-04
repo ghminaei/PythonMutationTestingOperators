@@ -30,7 +30,7 @@ def copy_source_file(source_file):
     shutil.copyfile(original, target)
 
 
-DEFAULT_FIELDNAMES = ['operator', 'source_code_path', 'source_code_line', 'test_result', 'before_lines', 'after_lines',
+DEFAULT_FIELDNAMES = ['operator', 'source_code_path', 'source_code_line', 'mutant_result', 'before_lines', 'after_lines',
                       'duration']
 
 
@@ -172,3 +172,51 @@ def merge_dynamic_results(
         json.dump(combined_entries, f, indent=4)
 
     print(f"Combined JSON written to {output_file}")
+
+
+def determine_mutant_result(test_result):
+    last_line = get_last_line(test_result)
+    test_parts = extract_test_parts(test_result)
+    status = result_status(last_line, test_parts)
+    return status
+
+
+def get_last_line(value):
+    if value in ['', 'TIMEOUT']:
+        return value
+
+    value = value[2:-1]
+    value = value.strip()
+    value = value.split('\\n')
+    if len(value) < 2:
+        return ''
+    last_line = value[-2].replace('=', '').strip()
+    return last_line
+
+
+def extract_test_parts(text):
+    if text != '' and text != 'TIMEOUT':
+        count_time = text.split('in')
+        time = count_time[-1].strip()
+        counts = count_time[0].split(',')
+        counts = [count.strip() for count in counts]
+        count_dict = {}
+        for count in counts:
+            count = count.split(' ')
+            count_dict[str('test_'+count[-1])] = int(count[0])
+        count_dict['test_time'] = time
+        return count_dict
+    return {}
+
+
+def result_status(last_line_value, test_parts_values):
+    if last_line_value == 'TIMEOUT':
+        return 'TIMEOUT'
+    if last_line_value == '':
+        return 'DEAD'
+    try:
+        if test_parts_values['test_failed'] > 0 or test_parts_values['test_errors'] > 0 or test_parts_values['test_error'] > 0:
+            return 'DEAD'
+    except KeyError:
+        return 'ALIVE'
+    return 'ALIVE'
