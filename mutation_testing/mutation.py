@@ -117,6 +117,7 @@ class MutationTesting:
         self.times["end_post_processing"] = time.time()
         self.report_times()
         self.report_mutant_results()
+        self.print_reports()
         generate_html_report()
 
 
@@ -154,16 +155,16 @@ class MutationTesting:
             f.write(','.join(keys) + '\n')
             f.write(','.join(values) + '\n')
 
+    def print_reports(self):
         print("Mutation Score: " + str(self.mutant_results['mutation_score']))
-
-    def report_times(self):
         print("Time taken for static analysis: ", self.times["end_static"] - self.times["start_static"])
         print("Time taken for dynamic analysis: ", self.times["end_dynamic"] - self.times["start_dynamic"])
         print("Time taken for mutation: ", self.times["end_mutation"] - self.times["start_mutation"])
-        print("Time taken for post processing: ", self.times["end_post_processing"] - self.times["start_post_processing"])
+        print("Time taken for post processing: ",
+              self.times["end_post_processing"] - self.times["start_post_processing"])
         print("Total time taken: ", self.times["end"] - self.times["start"])
-        print("Mutation Score: ", self.mutant_results['Mutation Score'])
 
+    def report_times(self):
         with open("time_report.csv", "w") as f:
             static_time = self.times["end_static"] - self.times["start_static"]
             dynamic_time = self.times["end_dynamic"] - self.times["start_dynamic"]
