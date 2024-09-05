@@ -176,16 +176,18 @@ def merge_dynamic_results(
 
 def determine_mutant_result(test_result):
     last_line = get_last_line(test_result)
-    test_parts = extract_test_parts(test_result)
+    test_parts = extract_test_parts(last_line)
     status = result_status(last_line, test_parts)
     return status
 
 
 def get_last_line(value):
+    if isinstance(value, bytes):
+        value = value.decode('utf-8')  # Convert bytes to string
+
     if value in ['', 'TIMEOUT']:
         return value
 
-    value = value[2:-1]
     value = value.strip()
     value = value.split('\\n')
     if len(value) < 2:
@@ -195,6 +197,9 @@ def get_last_line(value):
 
 
 def extract_test_parts(text):
+    if isinstance(text, bytes):
+        text = text.decode('utf-8')  # Convert bytes to string
+
     if text != '' and text != 'TIMEOUT':
         count_time = text.split('in')
         time = count_time[-1].strip()
@@ -203,7 +208,8 @@ def extract_test_parts(text):
         count_dict = {}
         for count in counts:
             count = count.split(' ')
-            count_dict[str('test_'+count[-1])] = int(count[0])
+            if count[0].isnumeric():
+                count_dict[str('test_' + count[-1])] = int(count[0])
         count_dict['test_time'] = time
         return count_dict
     return {}
@@ -215,7 +221,9 @@ def result_status(last_line_value, test_parts_values):
     if last_line_value == '':
         return 'DEAD'
     try:
-        if test_parts_values['test_failed'] > 0 or test_parts_values['test_errors'] > 0 or test_parts_values['test_error'] > 0:
+        if test_parts_values.get('test_failed', 0) > 0 or test_parts_values.get('test_errors',
+                                                                                0) > 0 or test_parts_values.get(
+                'test_error', 0) > 0:
             return 'DEAD'
     except KeyError:
         return 'ALIVE'

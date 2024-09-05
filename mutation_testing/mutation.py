@@ -86,7 +86,7 @@ class MutationTesting:
             "ERROR": 0,
             "TIMEOUT": 0,
             "ALL": 0,
-            "Mutation Score": 0.0
+            "mutation_score": 0.0
         }
 
     def log(self, msg):
@@ -113,9 +113,10 @@ class MutationTesting:
 
     def report(self):
         self.times["start_post_processing"] = time.time()
-        self.mutant_results['Mutation Score'] = self.mutant_results['DEAD'] / (self.mutant_results['ALL'])
+        self.mutant_results['mutation_score'] = self.mutant_results['DEAD'] / (self.mutant_results['ALL'])
         self.times["end_post_processing"] = time.time()
         self.report_times()
+        self.report_mutant_results()
         generate_html_report()
 
 
@@ -146,12 +147,22 @@ class MutationTesting:
             selected_patterns = patterns
         return selected_patterns
 
+    def report_mutant_results(self):
+        with open("summary_report.csv", "w") as f:
+            keys = list(self.mutant_results.keys())
+            values = [str(self.mutant_results[key]) for key in keys]
+            f.write(','.join(keys) + '\n')
+            f.write(','.join(values) + '\n')
+
+        print("Mutation Score: " + str(self.mutant_results['mutation_score']))
+
     def report_times(self):
         print("Time taken for static analysis: ", self.times["end_static"] - self.times["start_static"])
         print("Time taken for dynamic analysis: ", self.times["end_dynamic"] - self.times["start_dynamic"])
         print("Time taken for mutation: ", self.times["end_mutation"] - self.times["start_mutation"])
-        print("Time taken for post processing: ", self.times["end_post_processing"] - self.times["start_post"])
+        print("Time taken for post processing: ", self.times["end_post_processing"] - self.times["start_post_processing"])
         print("Total time taken: ", self.times["end"] - self.times["start"])
+        print("Mutation Score: ", self.mutant_results['Mutation Score'])
 
         with open("time_report.csv", "w") as f:
             static_time = self.times["end_static"] - self.times["start_static"]
