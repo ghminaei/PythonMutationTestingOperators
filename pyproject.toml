@@ -21,4 +21,4 @@ requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
 
 [tool.poetry.scripts]
-pymeow = 'mutation_testing.command_line_interface:main'
+flame = 'mutation_testing.command_line_interface:main'
