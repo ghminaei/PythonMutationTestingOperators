@@ -21,7 +21,7 @@ def main():
     parser.add_argument("-gpr", "--generate-pre-report", action="store_true", help="Generate pre-report")
     parser.add_argument("-dl", "--disable-logging", action="store_true", help="Disable logging")
     parser.add_argument("-pl", "--parallel-level", default='8', help="Number of parallel processes to run tests")
-    parser.add_argument("-ss", "--subset-selection", action="store_true", help="Enable subset selection(operator_random)")
+    parser.add_argument("-ss", "--subset-selection", action="store_true", help="Enable subset selection(operator_random_threshold)")
     parser.add_argument("-ssv", "--subset-value", default='0.2', help="Subset selection value")
     parser.add_argument("-sst", "--subset-threshold", default='10', help="Subset selection threshold")
     parser.add_argument("-to", "--timeout-co", default='3', help="Timeout coefficient for each test case")

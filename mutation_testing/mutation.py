@@ -154,8 +154,10 @@ class MutationTesting:
             for operator in operator_patterns.keys():
                 random_selected = random.sample(
                     operator_patterns[operator], math.ceil(len(operator_patterns[operator]) * value))
-                if len(random_selected) < threshold:
+                if len(random_selected) < threshold <= len(operator_patterns[operator]):
                     random_selected = random.sample(operator_patterns[operator], threshold)
+                else:
+                    random_selected = operator_patterns[operator]
                 selected_patterns.extend(random_selected)
             store_patterns_to_file(selected_patterns, RANDOM_SELECTED_PATTERNS_FILENAME)
         elif strategy == OPERATOR_RANDOM_STRATEGY:
