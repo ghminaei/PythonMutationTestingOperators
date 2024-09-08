@@ -19,7 +19,7 @@ from mutation_testing.constants import (
     DEFAULT_TEST_PATTERN,
     PYTEST, TEST_PROCESS_MODULE, RANDOM_SELECTED_PATTERNS_FILENAME,
     DEFAULT_TIMEOUT,
-    RANDOM_STRATEGY, OPERATOR_RANDOM_STRATEGY)
+    RANDOM_STRATEGY, OPERATOR_RANDOM_STRATEGY, OPERATOR_RANDOM_STRATEGY_THRESHOLD)
 from mutation_testing.mutation_exceptions import MutationException
 from mutation_testing.static_analysis import StaticAnalyzer
 from mutation_testing.config import ConfigManager
@@ -39,6 +39,7 @@ class MutationTesting:
             test_script=None,
             parallel_level='8',
             selection_value=0.2,
+            selection_threshold=10,
             timeout_coefficient=3
     ):
         self.root_directory = root_directory
@@ -71,6 +72,7 @@ class MutationTesting:
             "end_post_processing": 0.0
         }
         self.selection_value = selection_value
+        self.selection_threshold = selection_threshold
 
         if os.path.exists('mutation_log.log'):
             os.remove('mutation_log.log')
@@ -96,7 +98,12 @@ class MutationTesting:
     def run(self):
         all_patterns, _, _ = self.get_patterns()
         if ConfigManager.get_config().subset_selection:
-            patterns = self.select_subset(all_patterns, strategy=OPERATOR_RANDOM_STRATEGY, value=self.selection_value)
+            patterns = self.select_subset(
+                all_patterns,
+                strategy=OPERATOR_RANDOM_STRATEGY_THRESHOLD,
+                value=self.selection_value,
+                threshold=self.selection_threshold
+            )
         else:
             patterns = all_patterns
         self.all_patterns_count = len(patterns)
@@ -113,7 +120,10 @@ class MutationTesting:
 
     def report(self):
         self.times["start_post_processing"] = time.time()
-        self.mutant_results['mutation_score'] = self.mutant_results['DEAD'] / (self.mutant_results['ALL'])
+        if self.mutant_results['ALL'] == 0:
+            self.mutant_results['mutation_score'] = 0.0
+        else:
+            self.mutant_results['mutation_score'] = self.mutant_results['DEAD'] / (self.mutant_results['ALL'])
         self.times["end_post_processing"] = time.time()
         self.report_times()
         self.report_mutant_results()
@@ -122,12 +132,31 @@ class MutationTesting:
 
 
     @staticmethod
-    def select_subset(patterns, strategy=OPERATOR_RANDOM_STRATEGY, value=0.2):
+    def select_subset(patterns, strategy=OPERATOR_RANDOM_STRATEGY_THRESHOLD, value=0.2, threshold=10):
         if strategy == RANDOM_STRATEGY:
             """
             Randomly selecting a percentage of patterns
             """
             selected_patterns = random.sample(patterns, math.floor(len(patterns) * value))
+            store_patterns_to_file(selected_patterns, RANDOM_SELECTED_PATTERNS_FILENAME)
+        elif strategy == OPERATOR_RANDOM_STRATEGY_THRESHOLD:
+            """
+            Randomly selecting a percentage of each operator with 
+            at least threshold mutants from each operator
+            """
+            operator_patterns = {}
+            for pattern in patterns:
+                pattern_name = str(pattern.operator)
+                if pattern_name not in operator_patterns:
+                    operator_patterns[pattern_name] = []
+                operator_patterns[pattern_name].append(pattern)
+            selected_patterns = []
+            for operator in operator_patterns.keys():
+                random_selected = random.sample(
+                    operator_patterns[operator], math.ceil(len(operator_patterns[operator]) * value))
+                if len(random_selected) < threshold:
+                    random_selected = random.sample(operator_patterns[operator], threshold)
+                selected_patterns.extend(random_selected)
             store_patterns_to_file(selected_patterns, RANDOM_SELECTED_PATTERNS_FILENAME)
         elif strategy == OPERATOR_RANDOM_STRATEGY:
             """

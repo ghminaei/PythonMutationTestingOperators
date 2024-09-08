@@ -1,5 +1,7 @@
 import argparse
 
+from pygments.styles.dracula import selection
+
 from mutation_testing.mutation import MutationTesting
 from mutation_testing.config import ConfigManager, Config
 
@@ -21,6 +23,7 @@ def main():
     parser.add_argument("-pl", "--parallel-level", default='8', help="Number of parallel processes to run tests")
     parser.add_argument("-ss", "--subset-selection", action="store_true", help="Enable subset selection(operator_random)")
     parser.add_argument("-ssv", "--subset-value", default='0.2', help="Subset selection value")
+    parser.add_argument("-sst", "--subset-threshold", default='10', help="Subset selection threshold")
     parser.add_argument("-to", "--timeout-co", default='3', help="Timeout coefficient for each test case")
 
     args = parser.parse_args()
@@ -58,6 +61,7 @@ def main():
         test_script=args.test_script,
         parallel_level=args.parallel_level,
         selection_value=args.subset_value,
+        selection_threshold=args.subset_threshold,
         timeout_coefficient=args.timeout_co
 
     )
@@ -73,6 +77,7 @@ def run_mutation_testing(
         test_script,
         parallel_level,
         selection_value,
+        selection_threshold,
         timeout_coefficient
 ):
     mutation_testing = MutationTesting(
@@ -85,6 +90,7 @@ def run_mutation_testing(
         test_script=test_script,
         parallel_level=str(parallel_level),
         selection_value=float(selection_value),
+        selection_threshold=int(selection_threshold),
         timeout_coefficient=int(timeout_coefficient)
     )
     mutation_testing.run()
