@@ -1,7 +1,5 @@
 import argparse
 
-from pygments.styles.dracula import selection
-
 from mutation_testing.mutation import MutationTesting
 from mutation_testing.config import ConfigManager, Config
 
