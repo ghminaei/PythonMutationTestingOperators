@@ -12,7 +12,7 @@ class PatternHandler:
         if static_analyzer:
             static_patterns = static_analyzer.static_patterns
         else:
-            static_patterns = patterns_from_file(filename)
+            static_patterns = patterns_from_file(filename)[PatternStatus.STATIC]
         return static_patterns
 
     @staticmethod
@@ -23,10 +23,9 @@ class PatternHandler:
     @staticmethod
     def get_categorized_patterns(static_analyzer=None, covered_lines=None) -> dict:
         patterns = PatternHandler.get_dynamic_patterns()
-        static_patterns = []
+        static_patterns = PatternHandler.get_static_patterns(static_analyzer)
         uncovered_patterns = []
         equivalent_patterns = []
-        static_patterns = PatternHandler.get_static_patterns(static_analyzer)
         if covered_lines:
             static_patterns, uncovered_patterns, equivalent_patterns = (
                 PatternHandler.mark_uncovered_patterns(static_patterns, covered_lines))
@@ -50,7 +49,6 @@ class PatternHandler:
         return (static_dynamic_patterns,
                 patterns.get(PatternStatus.EQUIVALENT, []),
                 patterns.get(PatternStatus.UNCOVERED, []))
-
 
     @staticmethod
     def mark_uncovered_patterns(static_patterns, covered_lines):

@@ -79,6 +79,32 @@ def read_dynamic_pattern(read_pattern):
     return dynamic_pattern
 
 
+def read_static_pattern(read_pattern):
+    pattern_location_data = read_pattern.get("pattern_location", {})
+    pattern_location = PatternLocation(
+        filename=pattern_location_data.get("filename"),
+        start_line=pattern_location_data.get("start_line"),
+        start_col=pattern_location_data.get("start_col"),
+        end_line=pattern_location_data.get("end_line"),
+        end_col=pattern_location_data.get("end_col")
+    )
+
+    operator_name = read_pattern.get("operator_name")
+    _operator = MutationOperators[operator_name].value
+    operator = _operator()
+    pattern_status = PatternStatus(read_pattern.get("pattern_status"))
+
+    pattern_data_data = read_pattern.get("pattern_data", {})
+    pattern_data = PatternData(
+        dynamic_data=pattern_data_data.get("dynamic_data"),
+        static_data=pattern_data_data.get("static_data")
+    )
+
+    return Pattern(node=None, operator=operator, pattern_status=pattern_status,
+                                pattern_location=pattern_location, pattern_data=pattern_data)
+
+
+
 def patterns_from_file(filename):
     patterns = {
         PatternStatus.DYNAMIC: [],
@@ -96,6 +122,8 @@ def patterns_from_file(filename):
                 pattern_status = PatternStatus(pattern_status_value)
                 if pattern_status == PatternStatus.DYNAMIC or pattern_status == PatternStatus.EQUIVALENT:
                     pattern = read_dynamic_pattern(read_pattern)
+                elif pattern_status == PatternStatus.STATIC or pattern_status == PatternStatus.UNCOVERED:
+                    pattern = read_static_pattern(read_pattern)
 
                 patterns[pattern_status].append(pattern)
 
