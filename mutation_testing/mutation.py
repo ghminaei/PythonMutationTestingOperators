@@ -13,17 +13,19 @@ from mutation_testing.mutator import mutate_source_tree
 from mutation_testing.utils import revert_source_file, copy_source_file, \
     change_source_file, MutationLogger, get_python_files, merge_dynamic_results, determine_mutant_result
 from mutation_testing.dyn_run import run_instrumentation, run_analysis, restore_original_files
-from mutation_testing.report_generation.html_report_generator import generate_html_report
+# from mutation_testing.report_generation.html_report_generator import generate_html_report
 from mutation_testing.constants import (
     TEST_SCRIPT_TEMPLATE_PARALLEL, TEST_SCRIPT_TEMPLATE_SERIAL, TEST_SCRIPT_FILE,
     DEFAULT_TEST_PATTERN,
     PYTEST, TEST_PROCESS_MODULE, RANDOM_SELECTED_PATTERNS_FILENAME,
     DEFAULT_TIMEOUT,
-    RANDOM_STRATEGY, OPERATOR_RANDOM_STRATEGY, OPERATOR_RANDOM_STRATEGY_THRESHOLD)
+    RANDOM_STRATEGY, OPERATOR_RANDOM_STRATEGY, OPERATOR_RANDOM_STRATEGY_THRESHOLD, OPERATOR_DIFF_STRATEGY)
 from mutation_testing.mutation_exceptions import MutationException
 from mutation_testing.static_analysis import StaticAnalyzer
 from mutation_testing.config import ConfigManager
 from mutation_testing.detection.utils import store_patterns_to_file
+from mutation_testing.get_diff import get_changes as get_diff_changes, DIFF_TYPE_DELETED, DIFF_TYPE_UNKNOWN
+
 
 
 class MutationTesting:
@@ -38,9 +40,12 @@ class MutationTesting:
             test_root=None,
             test_script=None,
             parallel_level='8',
+            subset_selection="no_op",
             selection_value=0.2,
             selection_threshold=10,
-            timeout_coefficient=3
+            timeout_coefficient=3,
+            commit_before=None,
+            commit_after=None
     ):
         self.root_directory = root_directory
         self.test_file_pattern = test_file_pattern
@@ -71,8 +76,11 @@ class MutationTesting:
             "start_post_processing": 0.0,
             "end_post_processing": 0.0
         }
+        self.subset_selection = subset_selection
         self.selection_value = selection_value
         self.selection_threshold = selection_threshold
+        self.commit_before = commit_before
+        self.commit_after = commit_after
 
         if os.path.exists('mutation_log.log'):
             os.remove('mutation_log.log')
@@ -100,7 +108,7 @@ class MutationTesting:
         if ConfigManager.get_config().subset_selection:
             patterns = self.select_subset(
                 all_patterns,
-                strategy=OPERATOR_RANDOM_STRATEGY_THRESHOLD,
+                strategy=self.subset_selection,
                 value=self.selection_value,
                 threshold=self.selection_threshold
             )
@@ -128,11 +136,18 @@ class MutationTesting:
         self.report_times()
         self.report_mutant_results()
         self.print_reports()
-        generate_html_report()
+        # generate_html_report()
 
 
     @staticmethod
-    def select_subset(patterns, strategy=OPERATOR_RANDOM_STRATEGY_THRESHOLD, value=0.2, threshold=10):
+    def select_subset(
+            patterns,
+            strategy=OPERATOR_RANDOM_STRATEGY_THRESHOLD,
+            value=0.2,
+            threshold=10,
+            commit_before=None,
+            commit_after=None
+    ):
         if strategy == RANDOM_STRATEGY:
             """
             Randomly selecting a percentage of patterns
@@ -175,6 +190,21 @@ class MutationTesting:
                 selected_patterns.extend(random.sample(
                     operator_patterns[operator], math.ceil(len(operator_patterns[operator]) * value)))
             store_patterns_to_file(selected_patterns, RANDOM_SELECTED_PATTERNS_FILENAME)
+        elif strategy == OPERATOR_DIFF_STRATEGY:
+            """
+            choosing mutants from the diff of two commits
+            """
+            changes = get_diff_changes(commit_before, commit_after)
+
+            selected_patterns = []
+            for pattern in patterns:
+                for change in changes:
+                    if change['type'] in [DIFF_TYPE_DELETED, DIFF_TYPE_UNKNOWN]:
+                        continue
+                    if  pattern.pattern_location.filename == change['filename']:
+                        if pattern.pattern_location.start_line in change['lines'] or\
+                            pattern.pattern_location.end_line in change['lines']:
+                            selected_patterns.append(pattern)
         else:
             selected_patterns = patterns
         return selected_patterns
@@ -209,14 +239,16 @@ class MutationTesting:
         python_files = get_python_files(
             self.root_directory, self.exclude_directories, self.include_directories, self.exclude_patterns)
         covered_lines = self.get_covered_lines_per_file()
-        self.times["start_static"] = time.time()
-        static_analyzer = self.run_static_analysis(python_files)
-        self.times["end_static"] = time.time()
-        if ConfigManager.get_config().logging:
-            self.log("Static analysis done time: " + str(self.times["end_static"] - self.times["start_static"]))
-        self.times["start_dynamic"] = time.time()
-        self.run_dynamic_analysis(python_files)
-        self.times["end_dynamic"] = time.time()
+        static_analyzer = None
+        if ConfigManager.get_config().detection:
+            self.times["start_static"] = time.time()
+            static_analyzer = self.run_static_analysis(python_files)
+            self.times["end_static"] = time.time()
+            if ConfigManager.get_config().logging:
+                self.log("Static analysis done time: " + str(self.times["end_static"] - self.times["start_static"]))
+            self.times["start_dynamic"] = time.time()
+            self.run_dynamic_analysis(python_files)
+            self.times["end_dynamic"] = time.time()
         if ConfigManager.get_config().logging:
             self.log("Dynamic analysis done time: " + str(self.times["end_dynamic"] - self.times["start_dynamic"]))
         patterns, equivalents, uncovered = PatternHandler.get_patterns(
@@ -360,6 +392,7 @@ class MutationTesting:
 
         with open(TEST_SCRIPT_FILE, 'w') as f:
             f.write(script)
+
 
     def run_dynamic_analysis(self, python_files):
         try:

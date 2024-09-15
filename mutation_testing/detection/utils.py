@@ -88,7 +88,7 @@ def patterns_from_file(filename):
     }
 
     try:
-        with (open(filename, 'r') as file):
+        with open(filename, 'r') as file:
             read_patterns = json.load(file)
 
             for read_pattern in read_patterns:

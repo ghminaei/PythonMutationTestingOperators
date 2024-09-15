@@ -8,8 +8,11 @@ from mutation_testing.constants import DYNAMIC_PATTERN_FILENAME, STATIC_PATTERN_
 class PatternHandler:
 
     @staticmethod
-    def get_static_patterns(static_analyzer):
-        static_patterns = static_analyzer.static_patterns
+    def get_static_patterns(static_analyzer, filename=STATIC_PATTERN_FILENAME):
+        if static_analyzer:
+            static_patterns = static_analyzer.static_patterns
+        else:
+            static_patterns = patterns_from_file(filename)
         return static_patterns
 
     @staticmethod
@@ -23,10 +26,10 @@ class PatternHandler:
         static_patterns = []
         uncovered_patterns = []
         equivalent_patterns = []
-        if static_analyzer:
-            static_patterns = PatternHandler.get_static_patterns(static_analyzer)
+        static_patterns = PatternHandler.get_static_patterns(static_analyzer)
         if covered_lines:
-            static_patterns, uncovered_patterns, equivalent_patterns = PatternHandler.mark_uncovered_patterns(static_patterns, covered_lines)
+            static_patterns, uncovered_patterns, equivalent_patterns = (
+                PatternHandler.mark_uncovered_patterns(static_patterns, covered_lines))
         patterns[PatternStatus.STATIC] = static_patterns
         patterns[PatternStatus.UNCOVERED] = uncovered_patterns
         if PatternStatus.EQUIVALENT in patterns:
@@ -34,6 +37,7 @@ class PatternHandler:
         else:
             patterns[PatternStatus.EQUIVALENT] = equivalent_patterns
         return patterns
+
 
     @staticmethod
     def get_patterns(static_analyzer=None, covered_lines=None):
@@ -46,6 +50,7 @@ class PatternHandler:
         return (static_dynamic_patterns,
                 patterns.get(PatternStatus.EQUIVALENT, []),
                 patterns.get(PatternStatus.UNCOVERED, []))
+
 
     @staticmethod
     def mark_uncovered_patterns(static_patterns, covered_lines):

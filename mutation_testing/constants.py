@@ -31,3 +31,4 @@ DEFAULT_TIMEOUT = 50  # seconds
 RANDOM_STRATEGY = 'random'
 OPERATOR_RANDOM_STRATEGY = 'operator_random'
 OPERATOR_RANDOM_STRATEGY_THRESHOLD = 'operator_random_threshold'
+OPERATOR_DIFF_STRATEGY = 'operator_diff'
