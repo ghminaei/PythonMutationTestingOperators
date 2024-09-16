@@ -101,9 +101,9 @@ def read_static_pattern(read_pattern):
     )
 
     node = get_ast_node_by_location(
-        pattern_location,
-        operator.node_type,
-        # operator.node_name
+        pattern_location=pattern_location,
+        node_type=operator.node_type,
+        node_condition=operator.node_condition
     )
 
     return Pattern(node=node, operator=operator, pattern_status=pattern_status,

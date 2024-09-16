@@ -380,7 +380,7 @@ class MutationTesting:
         except MutationException as e:
             raise e
 
-        return ast.unparse(mutated_tree), mutated_node
+        return astunparse.unparse(mutated_tree), mutated_node
 
     def generate_test_script(self):  # Dynapyt entry point
         current_path = str(pathlib.Path(__file__).parent.resolve())

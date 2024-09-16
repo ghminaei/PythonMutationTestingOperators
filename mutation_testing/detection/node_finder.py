@@ -2,10 +2,11 @@ import ast
 
 
 class LocationVisitor(ast.NodeVisitor):
-    def __init__(self, location, node_type=None, node_type_name=None):
+    def __init__(self, location, node_type=None, node_type_name=None, node_condition=None):
         self.location = location
         self.node_type = node_type
         self.node_type_name = node_type_name
+        self.node_condition = node_condition
         self.found_node = None
 
     def visit(self, node):
@@ -14,12 +15,17 @@ class LocationVisitor(ast.NodeVisitor):
             end_location = (node.end_lineno, node.end_col_offset)
 
             if start_location <= self.location <= end_location:
-                if self.node_type is None or isinstance(node, self.node_type):
+                if self.node_condition is not None:
+                    if self.node_condition(node):
+                        self.found_node = node
+                elif self.node_type is None or isinstance(node, self.node_type):
                     if self.node_type_name is not None:
                         if self.is_node_name_type(node, self.node_type_name):
                             self.found_node = node
                     elif self.node_type_name is None:
                         self.found_node = node
+
+
 
         self.generic_visit(node)
 
@@ -94,14 +100,15 @@ class NameVisitor(ast.NodeVisitor):
         self.generic_visit(node)
 
 
-def get_ast_node_by_location(pattern_location, node_type=None, node_type_name=None):
+def get_ast_node_by_location(pattern_location, node_type=None, node_type_name=None, node_condition=None):
     filename = pattern_location.filename
     start_line = pattern_location.start_line
     start_col = pattern_location.start_col
     with open(filename) as f:
         source_code = f.read()
     source_code_tree = ast.parse(source_code)
-    visitor = LocationVisitor((start_line, start_col), node_type=node_type, node_type_name=node_type_name)
+    visitor = LocationVisitor(
+        (start_line, start_col), node_type=node_type, node_type_name=node_type_name, node_condition=node_condition)
     visitor.visit(source_code_tree)
     found_node = visitor.found_node
     return found_node

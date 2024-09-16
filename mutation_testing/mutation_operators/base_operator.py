@@ -25,12 +25,14 @@ class BaseMutationOperator:
             dynamic_analysis: bool = False,
             node_type=None,
             node_name: str = None,
+            node_condition = None
     ) -> None:
         self.hook_name = hook_name
         self.static_analysis = static_analysis
         self.dynamic_analysis = dynamic_analysis
         self.node_type = node_type
         self.node_name = node_name
+        self.node_condition = node_condition
 
         if dynamic_analysis and hook_name is None:
             raise ValueError('hook_name must be set if dynamic_analysis is True')

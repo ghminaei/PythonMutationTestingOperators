@@ -11,8 +11,22 @@ class DeleteExpressionsIf(BaseMutationOperator):
         super().__init__(
             static_analysis=True,
             dynamic_analysis=False,
-            node_type=(ast.BoolOp, ast.Compare),
+            node_condition=DeleteExpressionsIf.get_node_condition
         )
+
+    @staticmethod
+    def get_node_condition(node):
+        if isinstance(node, (ast.If, ast.While)):
+            if isinstance(node.test, ast.BoolOp):
+                return True
+            elif isinstance(node.test, ast.Compare):
+                return True
+        if hasattr(node, 'value'):
+            if isinstance(node.value, ast.BoolOp):
+                return True
+            elif isinstance(node.value, ast.Compare):
+                return True
+        return False
 
     @staticmethod
     def mutate(node, **kwargs):
