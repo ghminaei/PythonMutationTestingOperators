@@ -19,14 +19,14 @@ from mutation_testing.dyn_run import run_instrumentation, run_analysis, restore_
 from mutation_testing.constants import (
     TEST_SCRIPT_TEMPLATE_PARALLEL, TEST_SCRIPT_TEMPLATE_SERIAL, TEST_SCRIPT_FILE,
     DEFAULT_TEST_PATTERN,
-    PYTEST, TEST_PROCESS_MODULE, RANDOM_SELECTED_PATTERNS_FILENAME,
+    PYTEST, TEST_PROCESS_MODULE, RANDOM_SELECTED_PATTERNS_FILENAME, DIFF_SELECTED_PATTERNS_FILENAME,
     DEFAULT_TIMEOUT,
     RANDOM_STRATEGY, OPERATOR_RANDOM_STRATEGY, OPERATOR_RANDOM_STRATEGY_THRESHOLD, OPERATOR_DIFF_STRATEGY)
 from mutation_testing.mutation_exceptions import MutationException
 from mutation_testing.static_analysis import StaticAnalyzer
 from mutation_testing.config import ConfigManager
 from mutation_testing.detection.utils import store_patterns_to_file
-from mutation_testing.get_diff import get_changes as get_diff_changes, DIFF_TYPE_DELETED, DIFF_TYPE_UNKNOWN
+from mutation_testing.get_diff import get_changed_lines as get_diff_changes, DIFF_TYPE_DELETED, DIFF_TYPE_UNKNOWN
 
 
 
@@ -112,7 +112,9 @@ class MutationTesting:
                 all_patterns,
                 strategy=self.subset_selection,
                 value=self.selection_value,
-                threshold=self.selection_threshold
+                threshold=self.selection_threshold,
+                commit_before=self.commit_before,
+                commit_after=self.commit_after
             )
         else:
             patterns = all_patterns
@@ -176,7 +178,6 @@ class MutationTesting:
                 else:
                     random_selected = operator_patterns[operator]
                 selected_patterns.extend(random_selected)
-            store_patterns_to_file(selected_patterns, RANDOM_SELECTED_PATTERNS_FILENAME)
         elif strategy == OPERATOR_RANDOM_STRATEGY:
             """
             Choosing a percentage of each operator
@@ -203,10 +204,11 @@ class MutationTesting:
                 for change in changes:
                     if change['type'] in [DIFF_TYPE_DELETED, DIFF_TYPE_UNKNOWN]:
                         continue
-                    if  pattern.pattern_location.filename == change['filename']:
+                    if  os.path.relpath(pattern.pattern_location.filename) == os.path.relpath(change['filename']):
                         if pattern.pattern_location.start_line in change['lines'] or\
                             pattern.pattern_location.end_line in change['lines']:
                             selected_patterns.append(pattern)
+            store_patterns_to_file(selected_patterns, DIFF_SELECTED_PATTERNS_FILENAME)
         else:
             selected_patterns = patterns
         return selected_patterns

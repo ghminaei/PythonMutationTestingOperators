@@ -189,10 +189,19 @@ def get_last_line(value):
         return value
 
     value = value.strip()
+
+    all_val_parts = []
     value = value.split('\\n')
-    if len(value) < 2:
+    for v in value:
+        all_val_parts.extend(v.split('\n'))
+
+    if len(all_val_parts) < 2:
         return ''
-    last_line = value[-2].replace('=', '').strip()
+
+    if '=' in all_val_parts[-1]:
+        last_line = all_val_parts[-1].replace('=', '').strip()
+    else:
+        last_line = all_val_parts[-2].replace('=', '').strip()
     return last_line
 
 

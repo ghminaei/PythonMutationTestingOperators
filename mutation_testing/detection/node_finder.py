@@ -25,8 +25,6 @@ class LocationVisitor(ast.NodeVisitor):
                     elif self.node_type_name is None:
                         self.found_node = node
 
-
-
         self.generic_visit(node)
 
     @staticmethod

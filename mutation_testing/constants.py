@@ -21,6 +21,7 @@ UNCOVERED_PATTERN_FILENAME = "uncovered_patterns_list.json"
 EQUIVALENT_PATTERN_FILENAME = "equivalent_patterns_list.json"
 
 RANDOM_SELECTED_PATTERNS_FILENAME = "random_selected_patterns.json"
+DIFF_SELECTED_PATTERNS_FILENAME = "diff_selected_patterns.json"
 
 # report generation
 HTML_REPORT_FILENAME = "mutation_testing_report.html"

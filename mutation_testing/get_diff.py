@@ -80,8 +80,3 @@ def get_changed_lines(commit1, commit2):
                     # change_desc = f"{filename}: Unknown change in hunk {line}"
                 changes.append(change_dict)
     return changes
-
-
-def get_changes(commit1, commit2):
-    changes = get_changed_lines(commit1, commit2)
-    return changes
