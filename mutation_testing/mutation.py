@@ -7,6 +7,8 @@ import glob
 import random
 import math
 
+import astunparse
+
 from mutation_testing.detection import PatternHandler
 from mutation_testing.running_test_cases import UnittestRunner, PytestRunner
 from mutation_testing.mutator import mutate_source_tree
@@ -336,8 +338,10 @@ class MutationTesting:
              source_code_path,
              pattern.pattern_location.start_line,
              mutation_result,
-             ast.unparse(pattern.node),
-             ast.unparse(new_node),
+             astunparse.unparse(pattern.node),
+             # ast.unparse(pattern.node),
+             # ast.unparse(new_node),
+             astunparse.unparse(new_node),
              end_current_mutation - start_current_mutation
              ]
         )

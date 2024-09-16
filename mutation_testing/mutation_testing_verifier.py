@@ -2,6 +2,8 @@ import ast
 import pathlib
 import subprocess
 
+import astunparse
+
 from mutation_testing.detection import PatternHandler
 from mutation_testing.running_test_cases import UnittestRunner
 from mutation_testing.mutator import mutate_source_tree
@@ -88,7 +90,7 @@ class MutationTestingVerifier:
             print("Pattern node is None")
         mutated_tree = mutate_source_tree(
             pattern.node, pattern.operator.mutate(pattern.node, pattern_data=pattern_data), current_source_code_ast)
-        return ast.unparse(mutated_tree)
+        return astunparse.unparse(mutated_tree)
 
     def get_test_result(self):
         test_runner = UnittestRunner()

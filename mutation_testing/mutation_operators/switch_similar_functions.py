@@ -24,6 +24,7 @@ class SwitchSimilarFunctions(BaseMutationOperator):
         super().__init__(
             static_analysis=True,
             dynamic_analysis=False,
+            node_type=ast.Call
         )
 
     @staticmethod

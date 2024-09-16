@@ -13,6 +13,7 @@ class DeleteElementsIterable(BaseMutationOperator):
         super().__init__(
             static_analysis=True,
             dynamic_analysis=False,
+            node_type=ITERABLE_TYPES,
         )
 
     @staticmethod
