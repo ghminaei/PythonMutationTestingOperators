@@ -6,6 +6,7 @@ import os
 import glob
 import random
 import math
+import re
 
 import astunparse
 
@@ -13,9 +14,8 @@ from mutation_testing.detection import PatternHandler
 from mutation_testing.running_test_cases import UnittestRunner, PytestRunner
 from mutation_testing.mutator import mutate_source_tree
 from mutation_testing.utils import revert_source_file, copy_source_file, \
-    change_source_file, MutationLogger, get_python_files, merge_dynamic_results, determine_mutant_result
+    change_source_file, MutationLogger, get_python_files, merge_dynamic_results
 from mutation_testing.dyn_run import run_instrumentation, run_analysis, restore_original_files
-# from mutation_testing.report_generation.html_report_generator import generate_html_report
 from mutation_testing.constants import (
     TEST_SCRIPT_TEMPLATE_PARALLEL, TEST_SCRIPT_TEMPLATE_SERIAL, TEST_SCRIPT_FILE,
     DEFAULT_TEST_PATTERN,
@@ -301,9 +301,10 @@ class MutationTesting:
             return
         change_source_file(source_code_path, new_code)
         try:
-            test_result = subprocess.check_output(
-                ["python", "-m", TEST_PROCESS_MODULE, self.parallel_level],
-                timeout=self.timeout)
+            test_result = subprocess.run(
+            ["python", "-m", TEST_PROCESS_MODULE, self.parallel_level],
+            capture_output=True, text=True, timeout=self.timeout
+        )
         except subprocess.TimeoutExpired:
             test_result = "TIMEOUT"
         revert_source_file(source_code_path)
@@ -323,9 +324,10 @@ class MutationTesting:
                     pattern.pattern_location.start_line,
                     end_current_mutation - start_current_mutation
                 ))
-
+        test_report = {}
         try:
-            mutation_result = determine_mutant_result(test_result)
+            test_report = self.get_test_report(test_result)
+            mutation_result = self.get_mutation_result(test_report)
         except Exception as e:
             mutation_result = "ERROR"
             if ConfigManager.get_config().logging:
@@ -341,22 +343,39 @@ class MutationTesting:
              pattern.pattern_location.start_line,
              mutation_result,
              astunparse.unparse(pattern.node),
-             # ast.unparse(pattern.node),
-             # ast.unparse(new_node),
              astunparse.unparse(new_node),
-             end_current_mutation - start_current_mutation
+             end_current_mutation - start_current_mutation,
+             test_report.get('failed_tests', [])
              ]
         )
 
     @staticmethod
-    def parse_test_result(test_result):
-        test_result = test_result.decode("utf-8")
-        test_result = test_result.split("&&")
-        passed_count = int(test_result[0])
-        failed_count = int(test_result[1])
-        skipped_count = int(test_result[2])
-        failed_names = test_result[3]
-        return passed_count, failed_count, skipped_count, failed_names
+    def get_test_report(test_result):
+        output = test_result.stdout
+        error_output = test_result.stderr
+        passed = int(re.search(r"(\d+) passed", output).group(1)) if re.search(r"(\d+) passed", output) else 0
+        failed = int(re.search(r"(\d+) failed", output).group(1)) if re.search(r"(\d+) failed", output) else 0
+        errors = int(re.search(r"(\d+) error", output).group(1)) if re.search(r"(\d+) error", output) else 0
+
+        failed_tests = re.findall(r"FAILED (.+) -", output)
+
+        return {
+            "passed": passed,
+            "failed": failed,
+            "errors": errors,
+            "failed_tests": failed_tests,
+            "output": output,
+            "error_output": error_output
+        }
+
+    @staticmethod
+    def get_mutation_result(test_report):
+        if test_report['failed'] != 0 or test_report['errors'] != 0:
+            return 'DEAD'
+        if test_report['passed'] > 0:
+            return 'ALIVE'
+        return 'UNKNOWN'
+
 
     def log_results(self, pattern, source_code_path, test_result):
         self.logger.write_to_csv(

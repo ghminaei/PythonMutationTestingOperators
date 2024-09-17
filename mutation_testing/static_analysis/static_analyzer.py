@@ -38,10 +38,10 @@ class StaticAnalyzer:
                 if pattern_status != PatternStatus.NOT_FOUND:
                     pattern_location = PatternLocation(
                         filename=filename,
-                        start_line=node.lineno,
-                        start_col=node.col_offset,
-                        end_line=node.end_lineno,
-                        end_col=node.end_col_offset,
+                        start_line=node.lineno if hasattr(node, 'lineno') else None,
+                        start_col=node.col_offset if hasattr(node, 'col_offset') else None,
+                        end_line=node.end_lineno if hasattr(node, 'end_lineno') else None,
+                        end_col=node.end_col_offset if hasattr(node, 'end_col_offset') else None,
                         node_name=node.func.attr if hasattr(node, 'func') and hasattr(node.func, 'attr') else None
                     )
                     static_pattern = Pattern(node, operator, pattern_status, pattern_location)

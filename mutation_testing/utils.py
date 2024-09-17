@@ -31,7 +31,7 @@ def copy_source_file(source_file):
 
 
 DEFAULT_FIELDNAMES = ['operator', 'source_code_path', 'source_code_line', 'mutant_result', 'before_lines', 'after_lines',
-                      'duration']
+                      'duration', 'failed_tests']
 
 
 class MutationLogger:
@@ -172,68 +172,3 @@ def merge_dynamic_results(
         json.dump(combined_entries, f, indent=4)
 
     print(f"Combined JSON written to {output_file}")
-
-
-def determine_mutant_result(test_result):
-    last_line = get_last_line(test_result)
-    test_parts = extract_test_parts(last_line)
-    status = result_status(last_line, test_parts)
-    return status
-
-
-def get_last_line(value):
-    if isinstance(value, bytes):
-        value = value.decode('utf-8')  # Convert bytes to string
-
-    if value in ['', 'TIMEOUT']:
-        return value
-
-    value = value.strip()
-
-    all_val_parts = []
-    value = value.split('\\n')
-    for v in value:
-        all_val_parts.extend(v.split('\n'))
-
-    if len(all_val_parts) < 2:
-        return ''
-
-    if '=' in all_val_parts[-1]:
-        last_line = all_val_parts[-1].replace('=', '').strip()
-    else:
-        last_line = all_val_parts[-2].replace('=', '').strip()
-    return last_line
-
-
-def extract_test_parts(text):
-    if isinstance(text, bytes):
-        text = text.decode('utf-8')  # Convert bytes to string
-
-    if text != '' and text != 'TIMEOUT':
-        count_time = text.split('in')
-        time = count_time[-1].strip()
-        counts = count_time[0].split(',')
-        counts = [count.strip() for count in counts]
-        count_dict = {}
-        for count in counts:
-            count = count.split(' ')
-            if count[0].isnumeric():
-                count_dict[str('test_' + count[-1])] = int(count[0])
-        count_dict['test_time'] = time
-        return count_dict
-    return {}
-
-
-def result_status(last_line_value, test_parts_values):
-    if last_line_value == 'TIMEOUT':
-        return 'TIMEOUT'
-    if last_line_value == '':
-        return 'DEAD'
-    try:
-        if test_parts_values.get('test_failed', 0) > 0 or test_parts_values.get('test_errors',
-                                                                                0) > 0 or test_parts_values.get(
-                'test_error', 0) > 0:
-            return 'DEAD'
-    except KeyError:
-        return 'ALIVE'
-    return 'ALIVE'
