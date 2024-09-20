@@ -3,16 +3,28 @@ import csv
 import fnmatch
 import json
 import glob
+import time
 
 from mutation_testing.constants import DYNAMIC_PATTERN_FILENAME
 
 
 def change_source_file(source_file, new_code):
+    """
+    Change the contents of a source file to new code.
+    :param source_file:
+    :param new_code:
+    :return:
+    """
     with open(source_file, 'w') as f:
         f.write(new_code)
 
 
 def revert_source_file(source_file):
+    """
+    Revert a source file to its original state.
+    :param source_file:
+    :return:
+    """
     import os
 
     target = source_file + '.bak'
@@ -22,6 +34,11 @@ def revert_source_file(source_file):
 
 
 def copy_source_file(source_file):
+    """
+    Create a backup of a source file before making changes.
+    :param source_file:
+    :return:
+    """
     import shutil
 
     original = source_file
@@ -35,6 +52,9 @@ DEFAULT_FIELDNAMES = ['operator', 'source_code_path', 'source_code_line', 'mutan
 
 
 class MutationLogger:
+    """
+    A class to log mutation testing results to a CSV file
+    """
     def __init__(self,
                  scv_filename='csv_results.csv',
                  txt_filename='txt_results.txt',
@@ -56,6 +76,20 @@ class MutationLogger:
             f.write('')
 
     def write_to_csv(self, data):
+        """
+        Write the final results to a CSV file.
+        Each row in the CSV file will contain the following fields:
+        - operator
+        - source_code_path
+        - source_code_line
+        - mutant_result (dead/alive/timeout)
+        - before_lines (lines of code before mutation)
+        - after_lines (lines of code after mutation)
+        - duration (time taken to run the test)
+        - failed_tests (a list of failed tests)
+        :param data:
+        :return:
+        """
         with open(self.csv_filename, 'a') as f:
             writer = csv.writer(f)
             writer.writerow(data)
@@ -107,6 +141,11 @@ def get_python_files(root_directory, exclude_directories=None, include_directori
 
 
 def hashable_pattern_location(location):
+    """
+    Create a hashable representation of a pattern location to use as a key in a dictionary to avoid duplicates.
+    :param location:
+    :return:
+    """
     return (
         location['filename'],
         location['short_filename'],
@@ -152,6 +191,14 @@ def merge_dynamic_results(
         general_input_name=DYNAMIC_PATTERN_FILENAME,
         glob_pattern='gw*'
 ):
+    """
+    Dynamic analysis may run on different threads and generate different files. This function merges the results and
+    removes duplicates.
+    :param output_file:
+    :param general_input_name:
+    :param glob_pattern:
+    :return:
+    """
     input_files = glob.glob(f"{glob_pattern}_{general_input_name}")
 
     if not input_files:
@@ -172,3 +219,62 @@ def merge_dynamic_results(
         json.dump(combined_entries, f, indent=4)
 
     print(f"Combined JSON written to {output_file}")
+
+
+class TimeReporter:
+    """
+    A class to report the time taken for different parts of the mutation testing
+    """
+    def __init__(self):
+        self.start = 0.0
+        self.end = 0.0
+        self.start_static = 0.0
+        self.end_static = 0.0
+        self.start_dynamic = 0.0
+        self.end_dynamic = 0.0
+        self.start_mutation = 0.0
+        self.end_mutation = 0.0
+        self.start_post_processing = 0.0
+        self.end_post_processing = 0.0
+
+    def start_timer(self):
+        self.start = time.time()
+
+    def end_timer(self):
+        self.end = time.time()
+
+    def set_to_now(self, time_name):
+        setattr(self, time_name, time.time())
+
+    def get_static_time(self):
+        return self.end_static - self.start_static
+
+    def get_dynamic_time(self):
+        return self.end_dynamic - self.start_dynamic
+
+    def get_mutation_time(self):
+        return self.end_mutation - self.start_mutation
+
+    def get_post_processing_time(self):
+        return self.end_post_processing - self.start_post_processing
+
+    def get_total_time(self):
+        return self.end - self.start
+
+    def print_report(self):
+        print("Time report:")
+        print("Time taken for static analysis: ", self.get_static_time())
+        print("Time taken for dynamic analysis: ", self.get_dynamic_time())
+        print("Time taken for mutation: ", self.get_mutation_time())
+        print("Time taken for post processing: ", self.get_post_processing_time())
+        print("Total time taken: ", self.get_total_time())
+
+    def report(self, filename="time_report.csv"):
+        with open(filename, "w") as f:
+            static_time = self.get_static_time()
+            dynamic_time = self.get_dynamic_time()
+            mutation_time = self.get_mutation_time()
+            post_processing_time = self.get_post_processing_time()
+            total_time = self.get_total_time()
+            f.write('static_time,dynamic_time,mutation_time,post_processing_time,total_time\n')
+            f.write(f"{static_time},{dynamic_time},{mutation_time},{post_processing_time},{total_time}")

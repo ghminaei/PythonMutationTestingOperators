@@ -37,46 +37,35 @@ def get_changed_lines(commit1, commit2):
                     "type": ""
                 }
 
-                # Determine the type of change
                 if old_count > 0 and new_count == 0:
                     change_dict["type"] = DIFF_TYPE_DELETED
                     # Deletion
                     old_end = old_start + old_count - 1
                     if old_count == 1:
                         change_dict["lines"] = [old_start]
-                        # change_desc = f"{filename}: Deleted Line {old_start}"
                     else:
                         change_dict["lines"] = list(range(old_start, old_end + 1))
-                        # change_desc = f"{filename}: Deleted Lines {old_start}-{old_end}"
                 elif old_count == 0 and new_count > 0:
                     # Insertion
                     change_dict["type"] = DIFF_TYPE_ADDED
                     new_end = new_start + new_count - 1
                     if new_count == 1:
                         change_dict["lines"] = [new_start]
-                        # change_desc = f"{filename}: Added Line {new_start}"
                     else:
                         change_dict["lines"] = list(range(new_start, new_end + 1))
-                        # change_desc = f"{filename}: Added Lines {new_start}-{new_end}"
                 elif old_count > 0 and new_count > 0:
                     # Modification
                     change_dict["type"] = DIFF_TYPE_MODIFIED
-                    # old_end = old_start + old_count - 1
                     new_end = new_start + new_count - 1
                     if old_count == new_count and old_start == new_start:
                         if old_count == 1:
                             change_dict["lines"] = [new_start]
-                            # change_desc = f"{filename}: Modified Line {new_start}"
                         else:
                             change_dict["lines"] = list(range(new_start, new_end + 1))
-                            # change_desc = f"{filename}: Modified Lines {new_start}-{new_end}"
                     else:
                         change_dict["lines"] = list(range(new_start, new_end + 1))
-                        # change_desc = (f"{filename}: Lines {old_start}-{old_end} "
-                        #                f"changed to Lines {new_start}-{new_end}")
                 else:
                     change_dict["type"] = DIFF_TYPE_UNKNOWN
                     change_dict["lines"] = [line]
-                    # change_desc = f"{filename}: Unknown change in hunk {line}"
                 changes.append(change_dict)
     return changes

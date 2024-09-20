@@ -3,6 +3,9 @@ from dataclasses import dataclass
 
 @dataclass
 class Config:
+    """
+    This class is used to store user configuration for the mutation testing framework.
+    """
     equivalency_check: bool = True
     mutation: bool = True
     detection: bool = True

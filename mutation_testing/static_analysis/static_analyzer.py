@@ -66,9 +66,6 @@ class StaticAnalyzer:
             self.static_patterns.extend(unique_static_patterns)
         store_patterns_to_file(self.static_patterns, STATIC_PATTERN_FILENAME)
 
-    def find_pattern_locations(self, dynamic_patterns):
-        pass
-        # todo: use this instead of utils in detection
 
     def get_unique_static_patterns(self, new_static_patterns):
         unique_static_patterns = []

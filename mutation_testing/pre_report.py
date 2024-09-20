@@ -3,7 +3,11 @@ import coverage
 import json
 import pytest
 
-
+"""
+These functions are used to generate a pre-report for a project before mutation testing.
+In the pre-report, the coverage report, lines of code, number of classes and number of function definitions are
+calculated and saved to a JSON file.
+"""
 def generate_coverage_report(test_dir, parallel_level='8', main_src_dirs=None):
     # Set up coverage
     cov = coverage.Coverage(branch=True, source=main_src_dirs)

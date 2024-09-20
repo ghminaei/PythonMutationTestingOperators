@@ -14,7 +14,7 @@ from mutation_testing.detection import PatternHandler
 from mutation_testing.running_test_cases import UnittestRunner, PytestRunner
 from mutation_testing.mutator import mutate_source_tree
 from mutation_testing.utils import revert_source_file, copy_source_file, \
-    change_source_file, MutationLogger, get_python_files, merge_dynamic_results
+    change_source_file, MutationLogger, get_python_files, merge_dynamic_results, TimeReporter
 from mutation_testing.dyn_run import run_instrumentation, run_analysis, restore_original_files
 from mutation_testing.constants import (
     TEST_SCRIPT_TEMPLATE_PARALLEL, TEST_SCRIPT_TEMPLATE_SERIAL, TEST_SCRIPT_FILE,
@@ -31,7 +31,9 @@ from mutation_testing.get_diff import get_changed_lines as get_diff_changes, DIF
 
 
 class MutationTesting:
-
+    """
+    This is the main class for mutation testing framework.
+    """
     def __init__(
             self, root_directory=None,
             test_file_pattern=DEFAULT_TEST_PATTERN,
@@ -66,18 +68,7 @@ class MutationTesting:
         self.exclude_directories.append(TEST_SCRIPT_FILE)
         self.logger = MutationLogger()
         self.parallel_level = parallel_level
-        self.times = {
-            "start": time.time(),
-            "end": 0.0,
-            "start_static": 0.0,
-            "end_static": 0.0,
-            "start_dynamic": 0.0,
-            "end_dynamic": 0.0,
-            "start_mutation": 0.0,
-            "end_mutation": 0.0,
-            "start_post_processing": 0.0,
-            "end_post_processing": 0.0
-        }
+        self.time_reporter = TimeReporter()
         self.subset_selection = subset_selection
         self.selection_value = selection_value
         self.selection_threshold = selection_threshold
@@ -106,6 +97,11 @@ class MutationTesting:
         self.log_file.flush()
 
     def run(self):
+        """
+        This is the main method to run the mutation testing framework.
+        :return:
+        """
+        self.time_reporter.start_timer()
         all_patterns, _, _ = self.get_patterns()
         if ConfigManager.get_config().subset_selection:
             patterns = self.select_subset(
@@ -123,21 +119,21 @@ class MutationTesting:
             self.log("Total selected patterns: " + str(self.all_patterns_count))
         if ConfigManager.get_config().mutation:
             patterns_per_file = self.get_patterns_per_file(patterns)
-            self.times["start_mutation"] = time.time()
+            self.time_reporter.set_to_now("start_mutation")
             for source_code_path in patterns_per_file.keys():
                 self.run_for_current_file(patterns_per_file[source_code_path], source_code_path)
-            self.times["end_mutation"] = time.time()
-        self.times["end"] = time.time()
+            self.time_reporter.set_to_now("end_mutation")
+        self.time_reporter.end_timer()
         self.report()
 
     def report(self):
-        self.times["start_post_processing"] = time.time()
+        self.time_reporter.set_to_now("start_post_processing")
         if self.mutant_results['ALL'] == 0:
             self.mutant_results['mutation_score'] = 0.0
         else:
             self.mutant_results['mutation_score'] = self.mutant_results['DEAD'] / (self.mutant_results['ALL'])
-        self.times["end_post_processing"] = time.time()
-        self.report_times()
+        self.time_reporter.set_to_now("end_post_processing")
+        self.time_reporter.report()
         self.report_mutant_results()
         self.print_reports()
         # generate_html_report()
@@ -152,6 +148,22 @@ class MutationTesting:
             commit_before=None,
             commit_after=None
     ):
+        """
+        Selecting a subset of patterns based on the strategy.
+        Strategy can be:
+        - RANDOM_STRATEGY: Randomly selecting a percentage of patterns
+        - OPERATOR_RANDOM_STRATEGY: Randomly selecting a percentage of each operator
+        - OPERATOR_RANDOM_STRATEGY_THRESHOLD: Randomly selecting a percentage of each operator with
+            at least threshold mutants from each operator
+        - OPERATOR_DIFF_STRATEGY: choosing mutants from the diff of two commits.
+        :param patterns:
+        :param strategy:
+        :param value:
+        :param threshold:
+        :param commit_before:
+        :param commit_after:
+        :return:
+        """
         if strategy == RANDOM_STRATEGY:
             """
             Randomly selecting a percentage of patterns
@@ -222,39 +234,28 @@ class MutationTesting:
 
     def print_reports(self):
         print("Mutation Score: " + str(self.mutant_results['mutation_score']))
-        print("Time taken for static analysis: ", self.times["end_static"] - self.times["start_static"])
-        print("Time taken for dynamic analysis: ", self.times["end_dynamic"] - self.times["start_dynamic"])
-        print("Time taken for mutation: ", self.times["end_mutation"] - self.times["start_mutation"])
-        print("Time taken for post processing: ",
-              self.times["end_post_processing"] - self.times["start_post_processing"])
-        print("Total time taken: ", self.times["end"] - self.times["start"])
-
-    def report_times(self):
-        with open("time_report.csv", "w") as f:
-            static_time = self.times["end_static"] - self.times["start_static"]
-            dynamic_time = self.times["end_dynamic"] - self.times["start_dynamic"]
-            mutation_time = self.times["end_mutation"] - self.times["start_mutation"]
-            post_processing_time = self.times["end_post_processing"] - self.times["start_post_processing"]
-            total_time = self.times["end"] - self.times["start"]
-            f.write('static_time,dynamic_time,mutation_time,post_processing_time,total_time\n')
-            f.write(f"{static_time},{dynamic_time},{mutation_time},{post_processing_time},{total_time}")
+        self.time_reporter.print_report()
 
     def get_patterns(self):
+        """
+        This method is used to get the patterns from the static analysis and dynamic analysis.
+        :return:
+        """
         python_files = get_python_files(
             self.root_directory, self.exclude_directories, self.include_directories, self.exclude_patterns)
         covered_lines = self.get_covered_lines_per_file()
         static_analyzer = None
         if ConfigManager.get_config().detection:
-            self.times["start_static"] = time.time()
+            self.time_reporter.set_to_now("start_static")
             static_analyzer = self.run_static_analysis(python_files)
-            self.times["end_static"] = time.time()
+            self.time_reporter.set_to_now("end_static")
             if ConfigManager.get_config().logging:
-                self.log("Static analysis done time: " + str(self.times["end_static"] - self.times["start_static"]))
-            self.times["start_dynamic"] = time.time()
+                self.log("Static analysis done time: " + str(self.time_reporter.get_static_time()))
+            self.time_reporter.set_to_now("start_dynamic")
             self.run_dynamic_analysis(python_files)
-            self.times["end_dynamic"] = time.time()
+            self.time_reporter.set_to_now("end_dynamic")
         if ConfigManager.get_config().logging:
-            self.log("Dynamic analysis done time: " + str(self.times["end_dynamic"] - self.times["start_dynamic"]))
+            self.log("Dynamic analysis done time: " + str(self.time_reporter.get_dynamic_time()))
         patterns, equivalents, uncovered = PatternHandler.get_patterns(
             static_analyzer=static_analyzer,
             covered_lines=covered_lines
@@ -279,6 +280,13 @@ class MutationTesting:
             self.mutate_for_current_pattern(current_source_code_ast, pattern, source_code_path)
 
     def mutate_for_current_pattern(self, current_source_code_ast, pattern, source_code_path):
+        """
+        This method is used to mutate the code for a given pattern.
+        :param current_source_code_ast:
+        :param pattern:
+        :param source_code_path:
+        :return:
+        """
         if ConfigManager.get_config().logging:
             self.log("Mutating for operator: {} at {} line {}".format(
                 str(pattern.operator), source_code_path, pattern.pattern_location.start_line))
@@ -351,6 +359,11 @@ class MutationTesting:
 
     @staticmethod
     def get_test_report(test_result):
+        """
+        This method is used to get the test report from the test result.
+        :param test_result:
+        :return:
+        """
         output = test_result.stdout
         error_output = test_result.stderr
         passed = int(re.search(r"(\d+) passed", output).group(1)) if re.search(r"(\d+) passed", output) else 0
@@ -420,6 +433,11 @@ class MutationTesting:
 
 
     def run_dynamic_analysis(self, python_files):
+        """
+        This method is used to run the dynamic analysis using DynaPyt.
+        :param python_files:
+        :return:
+        """
         try:
             run_instrumentation(python_files)
             self.generate_test_script()
